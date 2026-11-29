@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { randomUUID } from "node:crypto";
 import { execute, row } from "@/lib/server/db";
 import { requestIpHash } from "@/lib/server/auth";
+import { sendEnquiryAlert } from "@/lib/server/notify";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
       "INSERT INTO enquiries (id,reference,customer_name,phone,email,service,area,details,status,submission_key,source) VALUES (?,?,?,?,?,?,?,?,'New',?,'website')",
       [id,reference,customer,phone,email,service,area,details,submissionKey || null],
     );
+    after(() => sendEnquiryAlert({ reference, customer, phone, email, service, area, details }));
     return NextResponse.json({ ok: true, reference }, { status: 201 });
   } catch {
     return NextResponse.json({ ok: false, error: "Your request could not be saved. Please contact NGMS on WhatsApp or telephone." }, { status: 500 });

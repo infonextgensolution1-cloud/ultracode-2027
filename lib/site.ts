@@ -2,7 +2,11 @@ export const site = {
   name: "NextGen Maintenance Solutions",
   shortName: "NGMS",
   tagline: "One Call. All Solutions.",
-  domain: "https://nextgen.getmaintenance.co.za",
+  // Both are read at build time. Indexing stays off unless SITE_INDEXABLE=true.
+  url: (process.env.SITE_URL || "https://nextgen.getmaintenance.co.za").replace(/\/$/, ""),
+  indexable: process.env.SITE_INDEXABLE === "true",
+  // The current live website, used by pages that send visitors back to it.
+  domain: "https://www.nextgensolarmaintenance.co.za",
   phoneDisplay: "063 138 7945",
   phoneHref: "+27631387945",
   whatsappHref: "https://wa.me/27631387945?text=Hi%20NextGen%2C%20I%27d%20like%20a%20quote%20please.",

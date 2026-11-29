@@ -10,7 +10,8 @@ Next.js app for NextGen Maintenance Solutions. Runs as a Node.js 22 application 
 4. Upload this repository to the application root, then run `npm ci`, `npm run db:migrate`, `npm run build` and restart. `db:migrate` must have the `DB_*` variables set in the shell.
 5. Install the SSL certificate for the subdomain.
 6. Open `/setup`, enter `NGMS_SETUP_TOKEN`, create the owner account, sign in at `/login`.
-7. Add a nightly cron job for `scripts/backup.sh` (needs `DB_*`, `MEDIA_ROOT`, `BACKUP_DIR`) and test one restore.
+7. For enquiry email alerts, create a mailbox in DirectAdmin and set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` and `NOTIFY_EMAIL`. Send a test enquiry.
+8. Add a nightly cron job for `scripts/backup.sh` (needs `DB_*`, `MEDIA_ROOT`, `BACKUP_DIR`) and test one restore.
 
 ## Local checks
 
@@ -20,11 +21,11 @@ Next.js app for NextGen Maintenance Solutions. Runs as a Node.js 22 application 
 
 ## Not yet migrated from the previous app
 
-The previous application is still on `main`. Not in this app yet: AI quote intake and reply drafts, finance document capture, payslip PDFs, calendar feed, MCP connectors, subcontractor portal, job photo capture in the field, WhatsApp webhook, Resend email notifications, scheduled follow-ups and reminders, maintenance plan sign-up, ROI and paving calculators, campaign pages, sitemap and robots rules.
+The previous application is still on `main`. Not in this app yet: AI quote intake and reply drafts, finance document capture, payslip PDFs, calendar feed, MCP connectors, subcontractor portal, job photo capture in the field, WhatsApp webhook, customer email notifications, scheduled follow-ups and reminders, maintenance plan sign-up, ROI and paving calculators, campaign pages, per-suburb service pages. Old addresses redirect temporarily (`next.config.mjs`).
 
 ## Before production
 
 - No existing records are migrated. Export them first and verify counts after import.
-- The whole site is set to `noindex` (`app/layout.tsx`). Add sitemap, robots and redirects for old URLs, then enable indexing.
+- Search indexing is off. At cutover set `SITE_URL` to the live address and `SITE_INDEXABLE=true`, then rebuild.
 - Replace the draft privacy and terms text.
 - Do not merge to `main` while any host auto-deploys `main`.
