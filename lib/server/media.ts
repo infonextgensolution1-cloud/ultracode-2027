@@ -117,10 +117,12 @@ export async function replaceMedia(id: string, file: File, user: StaffUser): Pro
   if (!(file instanceof File) || file.size < 1 || file.size > MAX_FILE_BYTES || !TYPES[file.type]) throw new Error("Unsupported replacement file. Use an image or PDF up to 10 MB.");
   const replacementIsImage = file.type.startsWith("image/");
   if (!replacementIsImage) {
-    const [projectUsage, slideUsage] = await Promise.all([
+    const [projectUsage, slideUsage, jobUsage] = await Promise.all([
       row("SELECT id FROM project_photos WHERE media_id=? LIMIT 1", [id]),
       row("SELECT id FROM homepage_slides WHERE media_id=? LIMIT 1", [id]),
+      row("SELECT id FROM job_photos WHERE media_id=? LIMIT 1", [id]),
     ]);
+    if (jobUsage) throw new Error("This is a job photo. Replace it with another image.");
     if (projectUsage || slideUsage) {
       throw new Error("This photograph is used by a published or scheduled website placement. Replace it with another image, or remove its project/slide links first.");
     }
@@ -147,10 +149,12 @@ export async function replaceMedia(id: string, file: File, user: StaffUser): Pro
 export async function removeMedia(id: string): Promise<boolean> {
   const current = await row("SELECT object_name FROM media_assets WHERE id=?", [id]);
   if (!current) return false;
-  const [projectUsage, slideUsage] = await Promise.all([
+  const [projectUsage, slideUsage, jobUsage] = await Promise.all([
     row("SELECT id FROM project_photos WHERE media_id=? LIMIT 1", [id]),
     row("SELECT id FROM homepage_slides WHERE media_id=? LIMIT 1", [id]),
+    row("SELECT id FROM job_photos WHERE media_id=? LIMIT 1", [id]),
   ]);
+  if (jobUsage) throw new Error("This photo is linked to a job. Remove it from the job photos first.");
   if (projectUsage) throw new Error("This photo is linked to a project. Remove the project reference before deleting it.");
   if (slideUsage) throw new Error("This photo is linked to a homepage slide. Remove the slide before deleting the media file.");
   const objectName = String(current.object_name);

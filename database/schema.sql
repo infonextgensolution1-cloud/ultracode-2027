@@ -192,6 +192,18 @@ CREATE TABLE IF NOT EXISTS media_assets (
   CONSTRAINT fk_media_uploaded_by FOREIGN KEY (uploaded_by) REFERENCES staff_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS job_photos (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  job_id CHAR(36) NOT NULL,
+  media_id CHAR(36) NOT NULL,
+  stage VARCHAR(10) NOT NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_job_photo_media (media_id),
+  KEY idx_job_photos_job (job_id,stage,created_at),
+  CONSTRAINT fk_job_photos_job FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+  CONSTRAINT fk_job_photos_media FOREIGN KEY (media_id) REFERENCES media_assets(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS projects (
   id CHAR(36) NOT NULL PRIMARY KEY,
   title VARCHAR(180) NOT NULL,

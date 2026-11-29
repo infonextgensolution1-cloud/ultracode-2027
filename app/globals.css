@@ -535,3 +535,14 @@
 @media(max-width:760px){.mobile-signout{display:inline-block;min-height:44px;padding:0 12px;border:1px solid #141414;border-radius:4px;background:#fff;color:#141414;font-weight:700;font-size:.75rem}.preview-pill{display:none}}
 /* Wide tables scroll inside their panel instead of widening the page on phones. */
 @media(max-width:760px){.admin-app{grid-template-columns:minmax(0,1fr)}.admin-main,.admin-content,.admin-content :where(div,section,article,main,form){min-width:0}.table-scroll{max-width:100%;position:relative}}
+
+/* Job photo capture */
+.job-photo-section{margin-top:18px;padding:16px;min-width:0}
+.job-photo-section h2{margin:0 0 12px}
+.job-photo-actions{display:flex;flex-wrap:wrap;gap:10px}
+.job-photo-actions label{flex:1 1 140px;max-width:240px;justify-content:center;position:relative;cursor:pointer}
+.job-photo-actions input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.job-photo-actions label:focus-within{outline:3px solid #39d353;outline-offset:2px}
+.job-photo-grid{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.job-photo-grid li{display:grid;gap:6px}
+.job-photo-grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
