@@ -1,5 +1,6 @@
 "use client";
 
+import CalendarFeedPanel from "@/components/CalendarFeedPanel";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -137,7 +138,8 @@ function displayValue(key: string, value: unknown): string {
     return (value / (1024 * 1024)).toFixed(1) + " MB";
   }
   if ((key === "created_at" || key === "updated_at" || key === "scheduled_start" || key === "scheduled_end" || key === "last_changed") && typeof value === "string" && value !== "System default" && value !== "Managed outside the NGMS dashboard") {
-    const parsed = new Date(value);
+    // Appointment times are stored in UTC without a zone marker.
+    const parsed = new Date(key.startsWith("scheduled_") && /^\d{4}-\d\d-\d\d [\d:]+$/.test(value) ? value.replace(" ", "T") + "Z" : value);
     return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" });
   }
   if (key === "content_json") {
@@ -1062,6 +1064,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
     </div>
 
     {moduleKey === "calendar" && <ScheduleCreatePanel apiConfigured={apiConfigured} writesEnabled={writesEnabled} onCreated={()=>setRefreshVersion((version)=>version+1)}/>}
+    {moduleKey === "calendar" && <CalendarFeedPanel/>}
 
     {canCreate && <section className="action-panel">
       <div className="action-panel-head"><div><strong>Create {moduleKey==="enquiries"?"enquiry":moduleKey==="jobs"?"job":moduleKey==="quotes"?"quotation":"invoice"}</strong><small>New records are created in the isolated HostAfrica staging database.</small></div>

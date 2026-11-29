@@ -173,6 +173,14 @@ CREATE TABLE IF NOT EXISTS schedules (
   CONSTRAINT fk_schedules_user FOREIGN KEY (created_by) REFERENCES staff_users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS calendar_feeds (
+  user_id CHAR(36) NOT NULL PRIMARY KEY,
+  token_hash CHAR(64) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_calendar_token (token_hash),
+  CONSTRAINT fk_calendar_feed_user FOREIGN KEY (user_id) REFERENCES staff_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS media_assets (
   id CHAR(36) NOT NULL PRIMARY KEY,
   object_name VARCHAR(255) NOT NULL,

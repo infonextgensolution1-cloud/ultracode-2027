@@ -546,3 +546,8 @@
 .job-photo-grid{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .job-photo-grid li{display:grid;gap:6px}
 .job-photo-grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+
+/* Calendar feed */
+.calendar-feed>.form-actions,.calendar-feed>input,.calendar-feed>p{margin:12px 14px}
+.calendar-feed>input{width:calc(100% - 28px);min-width:0}
+.calendar-feed>p{font-size:.8rem;line-height:1.5}

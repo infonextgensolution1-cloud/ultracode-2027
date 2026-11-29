@@ -617,6 +617,22 @@ function safeSlideUrl(value:string):string {
     }
   }
 
+  if (resource === "calendar-feed" && !id) {
+    if (method === "GET") return send({active:Boolean(await row("SELECT user_id FROM calendar_feeds WHERE user_id=?",[user.id]))});
+    if (method === "POST") {
+      const token=randomBytes(32).toString("hex");
+      await execute("REPLACE INTO calendar_feeds (user_id,token_hash) VALUES (?,?)",[user.id,createHash("sha256").update(token).digest("hex")]);
+      await audit(user,request,"create_calendar_link","staff_user",user.id);
+      const base=(process.env.APP_BASE_URL||new URL(request.url).origin).replace(/\/$/,"");
+      return send({url:base+"/api/calendar/"+token+".ics"},201);
+    }
+    if (method === "DELETE") {
+      await execute("DELETE FROM calendar_feeds WHERE user_id=?",[user.id]);
+      await audit(user,request,"revoke_calendar_link","staff_user",user.id);
+      return send({deleted:true});
+    }
+  }
+
   if (resource === "media") {
     if (!id && method === "GET") {
       const items=await listMedia();
