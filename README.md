@@ -6,7 +6,7 @@ Next.js app for NextGen Maintenance Solutions. Runs as a Node.js 22 application 
 
 1. DirectAdmin > MySQL: create a new database and user.
 2. DirectAdmin > Setup Node.js App: Node 22, application root outside `public_html`, startup file `server.cjs`.
-3. Add the variables in `.env.example` to the app (never commit real values). Include `NGMS_BANK_ACCOUNT` for printed quotes and invoices.
+3. Add the variables in `.env.example` to the app (never commit real values). Include `NGMS_BANK_ACCOUNT` for printed quotes and invoices and `NGMS_BUSINESS_ADDRESS` for payslips.
 4. Upload this repository to the application root, then run `npm ci`, `npm run db:migrate`, `npm run build` and restart. `db:migrate` must have the `DB_*` variables set in the shell.
 5. Install the SSL certificate for the subdomain.
 6. Open `/setup`, enter `NGMS_SETUP_TOKEN`, create the owner account, sign in at `/login`.
@@ -21,7 +21,7 @@ Next.js app for NextGen Maintenance Solutions. Runs as a Node.js 22 application 
 
 ## Not yet migrated from the previous app
 
-The previous application is still on `main`. Not in this app yet: AI quote intake and reply drafts, finance document capture, payslip PDFs, calendar feed, MCP connectors, subcontractor portal, job photo capture in the field, WhatsApp webhook, customer email notifications, scheduled follow-ups and reminders, maintenance plan sign-up, ROI and paving calculators, campaign pages, per-suburb service pages. Old addresses redirect temporarily (`next.config.mjs`).
+The previous application is still on `main`. Not in this app yet: AI quote intake and reply drafts, finance document capture, calendar feed, MCP connectors, subcontractor portal, job photo capture in the field, WhatsApp webhook, customer email notifications, scheduled follow-ups and reminders, maintenance plan sign-up, ROI and paving calculators, campaign pages, per-suburb service pages. Old addresses redirect temporarily (`next.config.mjs`).
 
 ## Before production
 
