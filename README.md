@@ -21,7 +21,7 @@ Next.js app for NextGen Maintenance Solutions. Runs as a Node.js 22 application 
 
 ## Not yet migrated from the previous app
 
-The previous application is still on `main`. Not in this app yet: AI quote intake and reply drafts, finance document capture, calendar feed, MCP connectors, subcontractor portal, job photo capture in the field, WhatsApp webhook, customer email notifications, scheduled follow-ups and reminders, maintenance plan sign-up, ROI and paving calculators, campaign pages, per-suburb service pages. Old addresses redirect temporarily (`next.config.mjs`).
+The previous application is still on `main`. Not in this app yet: AI quote intake and reply drafts, finance document capture, calendar feed, MCP connectors, subcontractor portal, WhatsApp webhook, customer email notifications, scheduled follow-ups and reminders, maintenance plan sign-up, ROI and paving calculators, campaign pages, per-suburb service pages. Old addresses redirect temporarily (`next.config.mjs`).
 
 ## Before production
 
