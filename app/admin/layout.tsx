@@ -1,16 +1,13 @@
-import type { Metadata } from 'next'
-import AdminApp from '@/components/admin/AdminApp'
+import type {ReactNode} from "react";
+import {redirect} from "next/navigation";
+import {AdminShell} from "@/components/AdminShell";
+import {getSessionUser} from "@/lib/server/auth";
 
-// Admin only: makes /admin installable as "NGMS Admin" on a phone's home screen
-// and viewable offline. The public website gets no manifest or service worker.
-export const metadata: Metadata = {
-  title: 'NGMS Admin',
-  manifest: '/admin.webmanifest',
-  robots: { index: false, follow: false },
-  appleWebApp: { capable: true, title: 'NGMS Admin', statusBarStyle: 'black-translucent' },
-  icons: { apple: '/admin-app/apple-touch-icon.png' },
-}
+export const metadata={title:"NGMS Business Control",robots:{index:false,follow:false}};
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <AdminApp>{children}</AdminApp>
+export default async function AdminLayout({children}:{children:ReactNode}){
+  let user=null;
+  try { user=await getSessionUser(); } catch { user=null; }
+  if(!user || !["owner","admin","manager"].includes(user.role)) redirect("/login");
+  return <AdminShell>{children}</AdminShell>;
 }

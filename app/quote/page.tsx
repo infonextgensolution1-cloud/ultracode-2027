@@ -1,44 +1,40 @@
 import type { Metadata } from "next";
-import QuoteForm from "@/components/QuoteForm";
-import WhatsAppQuoteCTA from "@/components/WhatsAppQuoteCTA";
+import { PageIntro, PublicShell } from "@/components/PublicShell";
+import { site } from "@/lib/site";
+import QuoteRequestForm from "@/components/QuoteRequestForm";
 
 export const metadata: Metadata = {
-  title: "Get a Free Quote | NextGen Solar Clean & Maintenance",
-  description: "Request a free quote from NextGen Solar Clean & Maintenance Solutions — upload a photo, get an instant guide price, and we reply the same day.",
-  alternates: { canonical: "/quote" },
-  openGraph: {
-    title: "Get a Free Quote | NextGen Solar Clean & Maintenance",
-    description: "Photo quote with instant guide price. Solar panel cleaning from R550. Strand, Gordon's Bay, Somerset West.",
-    url: "/quote",
-  },
+  title: "Request a Quote | NextGen Maintenance Solutions",
+  description: "Request a property maintenance quotation from NGMS across the Helderberg and surrounding Western Cape areas.",
 };
 
-export default async function QuotePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ service?: string; area?: string; size?: string }>;
-}) {
-  const query = await searchParams;
+export default function QuotePage() {
   return (
-    <section>
-      <div className="bg-graphite border-b border-line py-14 px-4 text-center">
-        <p className="kicker">Get Started</p>
-        <h1 className="text-3xl md:text-5xl">Request a Free Quote</h1>
-        <p className="text-mist mt-2">We reply the same day — usually within a few hours.</p>
-      </div>
-      <div className="wrap py-10 grid gap-8">
-        <WhatsAppQuoteCTA />
-        <div className="max-w-[520px] mx-auto w-full flex items-center gap-3 text-mist text-xs uppercase tracking-wider">
-          <span className="h-px flex-1 bg-line" />
-          Or fill in the form
-          <span className="h-px flex-1 bg-line" />
-        </div>
-        <QuoteForm
-          initialService={query.service}
-          initialArea={query.area}
-          initialSize={query.size}
+    <PublicShell>
+      <main id="main-content">
+        <PageIntro
+          eyebrow="QUOTE REQUEST"
+          title={"TELL US WHAT\nNEEDS DOING."}
+          intro="Share the service, property location and work required. Your request is sent to the NGMS team for review before a formal quotation is prepared."
         />
-      </div>
-    </section>
+        <section className="page-section">
+          <div className="container form-layout">
+            <QuoteRequestForm />
+            <aside className="form-aside">
+              <p className="eyebrow">WHAT HAPPENS NEXT</p>
+              <h2>FROM REQUEST<br />TO QUOTATION.</h2>
+              <ol className="quote-next-steps">
+                <li><strong>01 / REQUEST RECEIVED</strong><span>Your enquiry is recorded and given a reference.</span></li>
+                <li><strong>02 / NGMS REVIEW</strong><span>An administrator checks the details and may contact you for more information.</span></li>
+                <li><strong>03 / WRITTEN QUOTE</strong><span>NGMS prepares a scope and pricing for your approval.</span></li>
+              </ol>
+              <a className="button button-orange" href={site.whatsappHref} target="_blank" rel="noreferrer">WhatsApp NGMS ↗</a>
+              <a className="button button-outline button-dark-outline" href={"tel:" + site.phoneHref}>Call {site.phoneDisplay}</a>
+              <small>For urgent maintenance requests, contact NGMS directly. The preview form does not accept photo attachments yet.</small>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </PublicShell>
   );
 }

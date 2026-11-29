@@ -10,5 +10,5 @@ cd "$CLAUDE_PROJECT_DIR"
 
 # Install npm dependencies exactly as locked. `npm ci` never rewrites
 # package-lock.json (`npm install` did, leaving an uncommitted diff on every
-# session start), and it matches what CI and Vercel install.
+# session start), and it matches what CI installs.
 npm ci --no-audit --no-fund
