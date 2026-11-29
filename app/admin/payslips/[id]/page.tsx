@@ -23,13 +23,25 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
   const address = process.env.NGMS_BUSINESS_ADDRESS?.trim();
   const final = wage.status === "Approved" || wage.status === "Paid";
 
+  const earnings = [
+    ["Ordinary hours", wage.hours_worked, wage.rate_cents],
+    ["Overtime", wage.overtime_hours, wage.overtime_rate_cents],
+    ["Sunday / public holiday", wage.holiday_hours, wage.holiday_rate_cents],
+  ].filter(([, hours]) => Number(hours) > 0);
+  const deductions = [
+    ["UIF", wage.uif_cents],
+    ["PAYE", wage.paye_cents],
+    ["Advance repayment", wage.advance_cents],
+    ["Other deductions", wage.other_deductions_cents],
+  ].filter(([, amount]) => Number(amount) > 0);
+
   return <div className="doc-page">
     <div className="doc-toolbar">
       <PrintButton />
       {!address && <p role="alert">Business address is not configured (NGMS_BUSINESS_ADDRESS). Add it before issuing payslips.</p>}
       {!final && <p role="alert">This wage record is {String(wage.status).toLowerCase()}. Approve it before issuing the payslip.</p>}
       {!wage.position && <p role="alert">This staff member has no position recorded. A payslip should show their occupation.</p>}
-      {Number(wage.deductions_cents) > 0 && !wage.notes && <p role="alert">Deductions are not itemised. List each one in the wage record notes.</p>}
+      {Number(wage.other_deductions_cents) > 0 && !wage.notes && <p role="alert">Explain the other deductions in the wage record notes.</p>}
     </div>
     <article className="doc-sheet">
       <header>
@@ -42,14 +54,15 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
       </section>
       <table>
         <thead><tr><th>Earnings</th><th>Hours</th><th>Hourly rate</th><th>Amount</th></tr></thead>
-        <tbody><tr><td>Wages</td><td>{Number(wage.hours_worked)}</td><td>{zar(wage.rate_cents)}</td><td>{zar(wage.gross_cents)}</td></tr></tbody>
+        <tbody>{earnings.map(([label, hours, rate]) => <tr key={String(label)}><td>{label}</td><td>{Number(hours)}</td><td>{zar(rate)}</td><td>{zar(Math.round(Number(hours) * Number(rate)))}</td></tr>)}</tbody>
       </table>
       <dl className="doc-totals">
         <div><dt>Gross pay</dt><dd>{zar(wage.gross_cents)}</dd></div>
+        {deductions.map(([label, amount]) => <div key={String(label)}><dt>{label}</dt><dd>-{zar(amount)}</dd></div>)}
         <div><dt>Total deductions</dt><dd>-{zar(wage.deductions_cents)}</dd></div>
         <div className="doc-total"><dt>Net pay</dt><dd>{zar(wage.net_cents)}</dd></div>
       </dl>
-      {wage.notes && <section><h2>Notes and deduction details</h2><p className="doc-notes">{wage.notes}</p></section>}
+      {wage.notes && <section><h2>Notes</h2><p className="doc-notes">{wage.notes}</p></section>}
       <footer>One Call. All Solutions.</footer>
     </article>
   </div>;

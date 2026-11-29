@@ -387,17 +387,22 @@ async function createOperation(category:string,input:Body,user:StaffUser,request
       [id,name,text(input.contact_name,160),text(input.phone,40),text(input.email,254).toLowerCase(),text(input.service,180),text(input.compliance_notes,4000),status,createdBy]);
   } else if(category==="wages"){
     if(!OPERATION_STATUS.wages.includes(text(input.status,30)||"Draft"))throw new Error("Invalid wage status.");
-    const staffId=text(input.staff_profile_id,36),hours=Number(input.hours_worked),rate=cents(input.rate ?? 0);
-    if(!/^[0-9a-f-]{36}$/i.test(staffId)||!Number.isFinite(hours)||hours<=0||hours>744)throw new Error("Choose a staff profile and enter valid hours worked.");
+    const staffId=text(input.staff_profile_id,36);
+    const hours=Number(input.hours_worked ?? 0),overtime=Number(input.overtime_hours ?? 0),holiday=Number(input.holiday_hours ?? 0);
+    if(!/^[0-9a-f-]{36}$/i.test(staffId)||![hours,overtime,holiday].every(value=>Number.isFinite(value)&&value>=0)||hours+overtime+holiday<=0||hours+overtime+holiday>744)throw new Error("Choose a staff profile and enter valid hours worked.");
     const profile=await row("SELECT id,hourly_rate_cents FROM staff_profiles WHERE id=?",[staffId]);
     if(!profile)throw new Error("Staff profile was not found.");
-    const selectedRate=Number.isFinite(Number(input.rate))&&Number(input.rate)>0?rate:Number(profile.hourly_rate_cents);
-    const gross=Math.round(hours*selectedRate),deductions=cents(input.deductions ?? 0);
+    const rate=cents(input.rate ?? 0),selectedRate=rate>0?rate:Number(profile.hourly_rate_cents);
+    const overtimeRate=cents(input.overtime_rate ?? 0),holidayRate=cents(input.holiday_rate ?? 0);
+    if((overtime>0&&overtimeRate<=0)||(holiday>0&&holidayRate<=0))throw new Error("Enter an hourly rate for the overtime and Sunday/public holiday hours.");
+    const gross=Math.round(hours*selectedRate)+Math.round(overtime*overtimeRate)+Math.round(holiday*holidayRate);
+    const uif=cents(input.uif ?? 0),paye=cents(input.paye ?? 0),advance=cents(input.advance ?? 0),other=cents(input.other_deductions ?? 0);
+    const deductions=uif+paye+advance+other;
     if(deductions>gross)throw new Error("Deductions cannot exceed gross wages.");
     const start=text(input.period_start,20),end=text(input.period_end,20);
     if(!start||!end||end<start)throw new Error("Enter a valid wage period.");
-    await execute("INSERT INTO wage_records (id,staff_profile_id,period_start,period_end,hours_worked,rate_cents,gross_cents,deductions_cents,net_cents,status,notes,created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-      [id,staffId,start,end,hours,selectedRate,gross,deductions,gross-deductions,text(input.status,30)||"Draft",text(input.notes,4000),createdBy]);
+    await execute("INSERT INTO wage_records (id,staff_profile_id,period_start,period_end,hours_worked,rate_cents,overtime_hours,overtime_rate_cents,holiday_hours,holiday_rate_cents,gross_cents,uif_cents,paye_cents,advance_cents,other_deductions_cents,deductions_cents,net_cents,status,notes,created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      [id,staffId,start,end,hours,selectedRate,overtime,overtimeRate,holiday,holidayRate,gross,uif,paye,advance,other,deductions,gross-deductions,text(input.status,30)||"Draft",text(input.notes,4000),createdBy]);
   } else if(category==="maintenance"){
     const customerName=text(input.customer_name,180),service=text(input.service,180),frequency=text(input.frequency,40);
     if(customerName.length<2||!service||!frequency)throw new Error("Enter a customer, service and maintenance frequency.");
