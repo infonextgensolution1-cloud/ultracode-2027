@@ -9,7 +9,7 @@ export type Photo = { src: string; caption: string }
 export const d = (i: number): CSSProperties => ({ ['--d' as string]: `${Math.min(i, 8) * 70}ms` }) as CSSProperties
 
 /** Remote hosts that are not in next.config images.remotePatterns are served as-is. */
-export const needsUnoptimized = (src: string) => src.includes('.supabase.co') || src.includes('images.unsplash.com')
+export const needsUnoptimized = (src: string) => src.includes('images.unsplash.com')
 
 export function Arrow() {
   return (
