@@ -2,6 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Shared hosting kills builds that fork many workers.
+  experimental: { cpus: 1 },
   images: {
     deviceSizes: [360, 480, 640, 750, 828, 1080, 1200, 1920],
     formats: ["image/avif", "image/webp"],
