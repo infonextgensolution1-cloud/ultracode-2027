@@ -1,0 +1,79 @@
+/* One heading scale for every public page. Loaded last, so it wins over the
+   older per-page stylesheets and Tailwind size classes. */
+:root {
+  --ngms-h1: clamp(1.75rem, 1rem + 4vw, 4rem);
+  --ngms-h2: clamp(1.5rem, 1rem + 2.4vw, 3rem);
+  --ngms-h3: clamp(1.25rem, 2.4vw, 2rem);
+}
+
+/* Headings wrap between words only. */
+body :is(h1, h2, h3, h4),
+body :is(h1, h2, h3, h4) :is(span, a, strong, em) {
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  hyphens: manual !important;
+}
+
+html body h1:is(h1, #hero-title, .ng26-hero__title, [class]),
+html body main h1 {
+  font-size: var(--ngms-h1) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -.03em !important;
+  max-width: min(100%, 20ch);
+  text-wrap: balance;
+}
+
+html body :is(
+  h2[class*="text-3xl"], h2[class*="text-4xl"], h2[class*="text-5xl"], h2[class*="text-[clamp"],
+  .ng26-h-lg, .ng26-h-xl, .ng26-h-md-lg,
+  .ngms-sd-intro h2, .ngms-sd-included h2, .ngms-sd-pricing h2, .ngms-sd-faq h2, .ngms-sd-areas h2, .ngms-sd-final h2,
+  .ngms-solar-editorial h2, .ngms-solar-editorial__contact-title,
+  .ngms-about-proof-top h2, .ngms-about-owner-copy h2, .ngms-about-contact-top h2,
+  .ngms-mp-section__heading h2, .ngms-mp-signup__copy h2, .ngms-mp-services__intro h2, .ngms-mp-final-cta__main h2,
+  .ngms-services-reference .ngms-services-intro h2,
+  .portal-hero h2, main section > h2:only-of-type
+) {
+  font-size: var(--ngms-h2) !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.025em !important;
+}
+
+html body h3:is([class*="text-4xl"], [class*="text-5xl"]) {
+  font-size: var(--ngms-h3) !important;
+  line-height: 1.12 !important;
+}
+
+/* Home hero keeps a larger display size. */
+html body main h1:is(#hero-title, .ng26-hero__title) { font-size: clamp(2.5rem, 1rem + 6vw, 5.5rem) !important; line-height: .98 !important; }
+
+/* Two-column badge grids on very narrow phones. */
+@media (max-width: 360px) {
+  html body .wrap.grid-cols-2:has(> div > h3) { grid-template-columns: minmax(0, 1fr) !important; }
+  html body main #about-proof-title { font-size: 1.3rem !important; }
+}
+
+/* Same orange header button on every page. */
+html body :is(header, div[data-site-marketing].fixed) a.btn-quote, html body :is(header, div[data-site-marketing].fixed) a.btn-quote:hover { background: #FF6A00 !important; border-color: #FF6A00 !important; color: #0B0B0C !important; }
+
+/* Outlined headline text was hard to read over photos and dark panels. */
+body h1 span[style*="text-stroke"], body h2 span[style*="text-stroke"] { color: #FF6A00 !important; -webkit-text-stroke: 0 !important; }
+
+
+/* Price list category names sit in a narrow column. */
+html body main h2[class*="text-3xl"][class*="max-w-sm"] { font-size: clamp(1.4rem, 1rem + 1.4vw, 2rem) !important; }
+
+/* Services hero: stack the stat tiles under the text on phones and tablets. */
+@media (max-width: 1023px) {
+  html body .ngms-services-hero > .mx-auto { display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; min-height: 0 !important; padding: 48px 20px 32px !important; }
+  html body .ngms-services-hero > .mx-auto > div { width: 100% !important; max-width: 40rem !important; }
+  html body .ngms-services-hero > .mx-auto > div:last-child { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  html body .ngms-services-hero > .mx-auto > div:last-child > div { aspect-ratio: auto !important; min-height: 130px; padding: .75rem !important; min-width: 0; }
+}
+@media (max-width: 559px) {
+  html body .ngms-services-hero > .mx-auto > div:last-child { grid-template-columns: minmax(0, 1fr) !important; }
+  html body .ngms-services-hero > .mx-auto > div:last-child > div { min-height: 104px; }
+}
+html body .ngms-services-hero strong.uppercase { font-size: clamp(1rem, .6rem + 1vw, 1.5rem) !important; overflow-wrap: normal !important; word-break: normal !important; }
+@media (max-width: 359px) {
+  html body .ngms-services-hero > .mx-auto > div:last-child span.uppercase { font-size: .6rem !important; letter-spacing: 0 !important; }
+}

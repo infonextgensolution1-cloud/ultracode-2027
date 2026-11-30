@@ -201,7 +201,7 @@ export default async function MaintenancePackagesPage() {
         <div className="ngms-mp2-final__stamp">NGMS<br /><span>2026</span></div>
         <p className="ngms-mp2-eyebrow">NEXTGEN SOLAR CLEAN & MAINTENANCE SOLUTIONS / WESTERN CAPE</p>
         <h2>YOUR PROPERTY.<br /><em>OUR NEXT PROJECT.</em></h2>
-        <div className="ngms-mp2-final__links"><Link href="#join-plan">START A PLAN ↗</Link><a href="https://wa.me/27631387945" target="_blank" rel="noopener noreferrer">WHATSAPP US ↗</a><Link href="/price-list">VIEW PRICE LIST ↗</Link></div>
+        <div className="ngms-mp2-final__links"><Link href="#join">START A PLAN ↗</Link><a href="https://wa.me/27631387945" target="_blank" rel="noopener noreferrer">WHATSAPP US ↗</a><Link href="/price-list">VIEW PRICE LIST ↗</Link></div>
       </section>
       <footer className="ngms-mp2-footer"><span>ONE CALL. ALL SOLUTIONS.</span><span>STRAND / GORDON’S BAY / SOMERSET WEST</span><Link href="/contact">CONTACT NGMS ↗</Link></footer>
     </main>

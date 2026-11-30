@@ -106,7 +106,7 @@ export default function AboutPage() {
           <p>ONE CALL.<br />ALL SOLUTIONS.</p>
           <div className="ngms-about-socials">
             <a href={whatsappLink()} aria-label="WhatsApp NextGen">WA ↗</a>
-            <a href="https://www.facebook.com/" aria-label="Facebook">FB ↗</a>
+            <a href="https://www.facebook.com/p/Nextgen-Solar-Maintenance-Solutions-61590183304623/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">FB ↗</a>
           </div>
         </div>
         <div className="ngms-about-footer-portrait">

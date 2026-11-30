@@ -22,13 +22,13 @@ export default async function PortfolioPage() {
     <main className="ngms-projects-page bg-[#f1f0ec] text-[#111111]">
       <div className="mx-auto max-w-[1500px] px-3 py-3 sm:px-6 sm:py-6 lg:px-8">
         <div className="overflow-hidden border border-[#222222] bg-[#f8f7f3]">
-          <header className="grid grid-cols-2 border-b border-[#222222] sm:grid-cols-[1fr_auto_auto_auto]">
+          <header className="grid grid-cols-3 border-b border-[#222222] sm:grid-cols-[1fr_auto_auto_auto]">
             <Link href="/" aria-label="NextGen home" className="flex items-center px-4 py-4 text-lg font-black tracking-[0.16em] sm:px-6">
               NGMS<span className="ml-2 text-[#ed4b26]">↗</span>
             </Link>
             <Link href="/services" className="flex items-center justify-center border-l border-[#222222] px-3 py-4 text-[10px] font-bold uppercase tracking-[0.14em] hover:bg-[#ed4b26] hover:text-white sm:px-5">Services</Link>
             <Link href="/portfolio" aria-current="page" className="flex items-center justify-center border-l border-[#222222] px-3 py-4 text-[10px] font-bold uppercase tracking-[0.14em] sm:px-5">Projects</Link>
-            <Link href="/contact" className="col-span-2 flex items-center justify-between border-t border-[#222222] bg-[#ed4b26] px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white hover:bg-[#c93618] sm:col-span-1 sm:border-l sm:border-t-0 sm:px-5">
+            <Link href="/contact" className="col-span-3 flex items-center justify-between border-t border-[#222222] bg-[#ed4b26] px-4 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white hover:bg-[#c93618] sm:col-span-1 sm:border-l sm:border-t-0 sm:px-5">
               Start a project <span aria-hidden="true">↗</span>
             </Link>
           </header>

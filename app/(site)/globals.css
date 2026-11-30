@@ -3735,7 +3735,7 @@ body:has(.ngms-about-editorial) footer[data-site-marketing] { display:none !impo
 html { overflow-x: clip; }
 body { min-width: 320px; overflow-x: clip; }
 img, video, iframe, canvas, svg { max-width: 100%; }
-h1, h2, h3, h4, p, li, a, strong, span { overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, li, a, strong, span { overflow-wrap: break-word; }
 button, a, input, select, textarea { max-width: 100%; }
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid #FF6A00;
