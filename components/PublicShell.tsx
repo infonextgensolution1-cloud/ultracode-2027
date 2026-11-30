@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { publicNav, site } from "@/lib/site";
+import { publicNav, site } from "@/lib/office-site";
 import { LOGO_DATA_URI } from "@/lib/logo";
 
 export function Brand() {

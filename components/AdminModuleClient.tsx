@@ -10,7 +10,7 @@ import {
   readInvoicePayments, recordInvoicePayment, updateAdminMediaMetadata, replaceAdminMedia, deleteAdminMedia, updateAdminStatus, updateCommercialDocumentStatus, uploadAdminMedia,
   AdminPublishingSnapshot, cmsWritesEnabled, readAdminPublishing, saveAdminCmsDraft, requestAdminPublication, reviewAdminPublication, rollbackAdminPublication,
 } from "@/lib/admin-api";
-import { services } from "@/lib/site";
+import { services } from "@/lib/office-site";
 
 export type AdminModuleKey =
   | "enquiries" | "jobs" | "quotes" | "invoices" | "calendar"

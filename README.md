@@ -29,3 +29,9 @@ The previous application is still on `main`. Not in this app yet: AI quote intak
 - Search indexing is off. At cutover set `SITE_URL` to the live address and `SITE_INDEXABLE=true`, then rebuild.
 - Replace the draft privacy and terms text.
 - Do not merge to `main` while any host auto-deploys `main`.
+
+## Website pictures
+The public pages use the live site's design. Upload pictures in the admin Media Library, publish them, and add a tag for the position:
+`hero_slide_01` to `hero_slide_12`, `hero_solar`, `hero_feature`, `mission_left`, `mission_right`, `solar_service_feature`,
+`maintenance_*`, `body_corporate_*`, `service_card_<service>`, `portfolio_photo_01` to `portfolio_photo_12`, `gallery`.
+All keys are listed in `lib/ngms-media-slots.ts`. Without a tagged picture the page shows stock imagery (the Projects page shows none).

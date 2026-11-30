@@ -1,4 +1,15 @@
 /** NGMS HostAfrica-native Node.js deployment. No third-party Worker or serverless API origins. */
+// Old duplicate solar area pages → the full per-town solar pages (keeps SEO in one place).
+const SOLAR_AREA_REDIRECTS = {
+  strand: 'strand',
+  'gordons-bay': 'gordons-bay',
+  'somerset-west': 'somerset-west',
+  kleinmond: 'kleinmond',
+  grabouw: 'grabouw-elgin',
+  elgin: 'grabouw-elgin',
+  'bot-river': 'bot-river',
+}
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -12,19 +23,35 @@ const nextConfig = {
     NEXT_PUBLIC_NGMS_ENV: "hostafrica",
     NEXT_PUBLIC_NGMS_CMS_WRITES_ENABLED: "true",
   },
-  // Old addresses from the previous site. Temporary (307) until each page is rebuilt or retired.
   async redirects() {
     return [
-      ["/projects", "/portfolio"], ["/maintenance", "/maintenance-packages"], ["/packages", "/maintenance-packages"],
-      ["/corporate", "/body-corporate-maintenance"], ["/security-complex-maintenance", "/body-corporate-maintenance"],
-      ["/prices", "/price-list"], ["/reviews", "/"], ["/areas", "/services"], ["/spring-solar", "/services/solar-panel-cleaning"],
-      ["/campaign/solar", "/services/solar-panel-cleaning"], ["/campaign/:slug", "/services"],
-      ["/services/:slug/:suburb", "/services/:slug"],
-      ["/solar-panel-cleaning/:location((?!helderberg$).*)", "/solar-panel-cleaning/helderberg"],
-      ["/solar-panel-cleaning-helderberg", "/solar-panel-cleaning/helderberg"],
-      ["/solar-maintenance-somerset-west", "/solar-panel-cleaning/helderberg"],
-      ["/solar-cleaning-gordons-bay-overberg", "/solar-panel-cleaning/helderberg"],
-    ].map(([source, destination]) => ({ source, destination, permanent: false }));
+      // Quote buttons point at /quote; the enquiry form lives on the contact page.
+      { source: '/quote', destination: '/contact', permanent: false },
+      { source: '/before-after', destination: '/portfolio', permanent: false },
+      { source: '/projects', destination: '/portfolio', permanent: true },
+      // Legacy public paths observed failing in production. Use canonical destinations.
+      { source: '/maintenance', destination: '/maintenance-packages', permanent: true },
+      { source: '/corporate', destination: '/body-corporate-maintenance', permanent: true },
+      { source: '/reviews', destination: '/#reviews', permanent: true },
+      ...Object.entries(SOLAR_AREA_REDIRECTS).map(([from, to]) => ({
+        source: `/services/solar-panel-cleaning/${from}`,
+        destination: `/solar-panel-cleaning/${to}`,
+        permanent: true,
+      })),
+      // Older standalone solar pages that competed with the per-town pages for the same searches.
+      { source: '/solar-panel-cleaning-helderberg', destination: '/services/solar-panel-cleaning', permanent: true },
+      { source: '/solar-maintenance-somerset-west', destination: '/solar-panel-cleaning/somerset-west', permanent: true },
+      { source: '/solar-cleaning-gordons-bay-overberg', destination: '/solar-panel-cleaning/gordons-bay', permanent: true },
+      // Duplicate price and package pages.
+      { source: '/prices', destination: '/price-list', permanent: true },
+      { source: '/packages', destination: '/maintenance-packages', permanent: true },
+    ]
+  },
+  async rewrites() {
+    return [
+      // Campaign landing pages: standalone HTML in public/, served without the site header/footer.
+      { source: '/spring-solar', destination: '/spring-solar.html' },
+    ]
   },
   async headers() {
     return [

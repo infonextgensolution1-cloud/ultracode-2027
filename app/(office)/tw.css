@@ -1,0 +1,6 @@
+/* Utility classes for the sign-in and setup screens. */
+.tw, .tw * { box-sizing: border-box; border-width: 0; border-style: solid; }
+:where(.tw h1, .tw p) { margin: 0; }
+:where(.tw input, .tw button) { font: inherit; }
+:where(.tw button) { cursor: pointer; }
+@tailwind utilities;

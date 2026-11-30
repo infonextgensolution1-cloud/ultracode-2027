@@ -1,0 +1,53 @@
+// Site-wide FAQ shown on /faq.
+// Edit here to change both.
+
+export const FAQS = [
+  {
+    q: 'What areas do you service?',
+    a: 'We’re based in Strand, Gordon’s Bay and Somerset West, with no callout fee there. We also work in the Overberg, Stellenbosch, Paarl, Worcester and Cape Town for a flat R350 callout.',
+  },
+  {
+    q: 'Do you charge a callout fee?',
+    a: 'Not in Strand, Gordon’s Bay or Somerset West. Anywhere outside the Helderberg (Overberg, Stellenbosch, Paarl, Worcester, Cape Town) is a flat R350 callout.',
+  },
+  {
+    q: 'How much does solar panel cleaning cost?',
+    a: 'Pricing depends on system size, starting from R550 for up to 10 panels. See our full price list for all tiers, or use the ROI Calculator to see what dirty panels might be costing you.',
+  },
+  {
+    q: 'Are prices confirmed before work starts?',
+    a: 'The scope and applicable price are discussed and agreed directly with you before work starts.',
+  },
+  {
+    q: 'How often should solar panels be cleaned?',
+    a: 'We recommend every 4–6 months for most Helderberg homes, more often near dusty roads or under trees. Our maintenance plans build this in automatically at a discount.',
+  },
+  {
+    q: 'What happens if it rains on the day of my booking?',
+    a: 'If rain or wind makes outdoor work unsafe, we move your booking to the next suitable day at no charge.',
+  },
+  {
+    q: 'How can I get service and pricing information?',
+    a: 'Contact NGMS by WhatsApp, phone or email. For larger or more complex work, we may recommend a site assessment before confirming the scope and price.',
+  },
+  {
+    q: 'Do you offer a first-booking discount?',
+    a: 'Yes — use code NGX10 for 10% off your first booking on any service except solar panel cleaning.',
+  },
+  {
+    q: 'How do I pay?',
+    a: 'EFT or cash. We take a 70% deposit to confirm your booking and cover materials, and the remaining 30% on completion.',
+  },
+  {
+    q: 'What materials do you use?',
+    a: 'We use Builders Warehouse as our primary supplier for paint, waterproofing and paving materials, so quality and availability are consistent.',
+  },
+  {
+    q: 'Can you handle multiple services on the same property?',
+    a: 'Yes — that’s the whole idea behind NextGen. One call covers all 12 trade services, coordinated by a single point of contact instead of juggling separate contractors.',
+  },
+  {
+    q: 'Do you offer recurring maintenance plans?',
+    a: 'Yes — see our Maintenance Packages for bundled, recurring visits at a discounted rate.',
+  },
+]
