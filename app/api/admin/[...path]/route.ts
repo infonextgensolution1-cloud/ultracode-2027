@@ -983,7 +983,17 @@ async function dispatch(request: Request, context: Context) {
     const {path} = await context.params;
     return await handleAdmin(request,path,user);
   } catch (error) {
-    if (error instanceof AuthError) return send({error:error.message},error.status);
+    if (error instanceof AuthError) {
+      // The session cookie is SameSite=Strict, so it is not sent on the redirect back from Google.
+      // Re-request the same URL from our own page (same-site) once, so the cookie is included.
+      const url = new URL(request.url);
+      if (request.method === "GET" && url.pathname.endsWith("/drive/callback") && !url.searchParams.has("r")) {
+        url.searchParams.set("r","1");
+        const target = url.pathname + url.search;
+        return new NextResponse(`<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${target.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}"><title>Connecting…</title><p>Connecting Google Drive…</p>`,{status:200,headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
+      }
+      return send({error:error.message},error.status);
+    }
     console.error("NGMS admin API error:",error);
     const message = error instanceof Error && error.message && !/sql|mysql|database|constraint|duplicate entry/i.test(error.message)
       ? error.message
