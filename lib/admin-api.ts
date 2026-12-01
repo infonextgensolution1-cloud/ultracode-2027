@@ -692,6 +692,7 @@ export type CommercialDocumentLine = {
 };
 
 export type CommercialDocumentDetail = {
+  materials?: Array<{ id: string; name: string; unit: string; quantity: number; unit_cost_cents: number }>;
   item: AdminRow;
   lines: CommercialDocumentLine[];
 };

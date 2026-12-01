@@ -117,6 +117,7 @@ export async function replaceMedia(id: string, file: File, user: StaffUser): Pro
   if (!(file instanceof File) || file.size < 1 || file.size > MAX_FILE_BYTES || !TYPES[file.type]) throw new Error("Unsupported replacement file. Use an image or PDF up to 10 MB.");
   const replacementIsImage = file.type.startsWith("image/");
   if (!replacementIsImage) {
+    if (await row("SELECT id FROM claim_photos WHERE media_id=? LIMIT 1", [id])) throw new Error("This file belongs to an insurance claim. Replace it from the claim.");
     const [projectUsage, slideUsage, jobUsage] = await Promise.all([
       row("SELECT id FROM project_photos WHERE media_id=? LIMIT 1", [id]),
       row("SELECT id FROM homepage_slides WHERE media_id=? LIMIT 1", [id]),
@@ -149,6 +150,7 @@ export async function replaceMedia(id: string, file: File, user: StaffUser): Pro
 export async function removeMedia(id: string): Promise<boolean> {
   const current = await row("SELECT object_name FROM media_assets WHERE id=?", [id]);
   if (!current) return false;
+  if (await row("SELECT id FROM claim_photos WHERE media_id=? LIMIT 1", [id])) throw new Error("This file is linked to an insurance claim. Remove it from the claim first.");
   const [projectUsage, slideUsage, jobUsage] = await Promise.all([
     row("SELECT id FROM project_photos WHERE media_id=? LIMIT 1", [id]),
     row("SELECT id FROM homepage_slides WHERE media_id=? LIMIT 1", [id]),

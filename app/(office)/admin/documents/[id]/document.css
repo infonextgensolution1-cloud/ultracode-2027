@@ -19,6 +19,7 @@
 @media (max-width:600px){.doc-sheet{padding:12px;font-size:12px}.doc-parties{grid-template-columns:1fr}}
 @media print{
   @page{size:A4;margin:10mm}
+  html,body{background:#fff!important}
   .admin-sidebar,.admin-topbar,.preview-data-banner,.doc-toolbar{display:none!important}
   .admin-app,.admin-main,.admin-content{display:block!important;margin:0!important;padding:0!important;background:#fff!important}
   .doc-sheet{max-width:none;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}

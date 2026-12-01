@@ -8,7 +8,7 @@ const STAGES: Array<{ key: Stage; label: string }> = [{ key: "before", label: "B
 const MAX_EDGE = 2048;
 
 // Shrinks phone photos before upload. Re-encoding also drops location metadata.
-async function prepare(file: File): Promise<File> {
+export async function prepare(file: File): Promise<File> {
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();

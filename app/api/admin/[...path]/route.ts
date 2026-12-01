@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { assertSameOrigin, AuthError, requireAdmin, type StaffUser, requestIpHash } from "@/lib/server/auth";
 import { execute, executeOn, getDb, row, rows, transaction } from "@/lib/server/db";
+import { handleClaims } from "@/lib/server/claims";
+import { handleCatalog } from "@/lib/server/pricing";
 import { getMediaRecord, listMedia, readMediaBytes, removeMedia, replaceMedia, saveMedia, updateMedia } from "@/lib/server/media";
 
 export const runtime = "nodejs";
@@ -152,6 +154,22 @@ async function createCommercialDocument(input: Body, user: StaffUser, request: R
         "INSERT INTO documents (id,reference,customer_id,customer_name,kind,amount_cents,subtotal_cents,discount_cents,vat_enabled,vat_rate_basis_points,vat_cents,status,issue_date,notes) VALUES (?,?,?,?, 'Quotation',?,?,?,?,?,?,'Draft',UTC_DATE(),?)",
         [id,ref,customer.id,customer.display_name,total,subtotal,discount,vatEnabled?1:0,vatRate,vat,text(input.notes,4000)],
       );
+      const materials = Array.isArray(input.materials) ? input.materials as Body[] : [];
+      if (materials.length > 200) throw new Error("The buying list can hold up to 200 materials.");
+      for (const [index,material] of materials.entries()) {
+        const name = text(material.name,220);
+        const quantity = Number(material.quantity);
+        if (!name || !Number.isFinite(quantity) || quantity <= 0 || quantity > 100000) throw new Error("Check each material name and quantity.");
+        await executeOn(connection,
+          "INSERT INTO document_materials (id,document_id,name,unit,quantity,unit_cost_cents,sort_order) VALUES (?,?,?,?,?,?,?)",
+          [randomUUID(),id,name,text(material.unit,40) || "each",quantity,cents(material.unit_cost ?? 0),index],
+        );
+      }
+      const claimId = text(input.claim_id,36);
+      if (claimId) {
+        const [linked] = await executeOn(connection,"UPDATE insurance_claims SET quote_document_id=? WHERE id=? AND customer_id=?",[id,claimId,customer.id]);
+        if (!linked.affectedRows) throw new Error("The insurance claim was not found for this customer.");
+      }
       for (const line of normalized) {
         await executeOn(connection,
           "INSERT INTO document_lines (id,document_id,description,quantity,unit,unit_price_cents,line_total_cents,sort_order) VALUES (?,?,?,?,?,?,?,?)",
@@ -188,7 +206,8 @@ async function commercialDetails(id: string) {
   const item = await row("SELECT * FROM documents WHERE id=? LIMIT 1", [id]);
   if (!item) return null;
   const lines = await rows("SELECT * FROM document_lines WHERE document_id=? ORDER BY sort_order,description", [id]);
-  return { item, lines };
+  const materials = await rows("SELECT * FROM document_materials WHERE document_id=? ORDER BY sort_order", [id]);
+  return { item, lines, materials };
 }
 
 async function updateDocumentStatus(id: string, status: string, user: StaffUser, request: Request) {
@@ -431,6 +450,15 @@ async function handleAdmin(request: Request, path: string[], user: StaffUser): P
   const method = request.method.toUpperCase();
   const [resource, id, action, extraId] = path;
   const input = method === "POST" || method === "PATCH" || method === "PUT" ? await bodyOf(request) : {};
+
+  if (resource === "price-items" || resource === "service-materials" || resource === "claims") {
+    const result = resource === "claims"
+      ? await handleClaims(request,method,id,action,extraId,input,user)
+      : await handleCatalog(resource,method,id,input);
+    if (!result) return send({error:"The requested administration endpoint is not available."},404);
+    if (result.audit) await audit(user,request,result.audit.action,result.audit.type,result.audit.id);
+    return send(result.data,result.status ?? 200);
+  }
 
   if(resource==="slides"){
     if(!id&&method==="GET"){

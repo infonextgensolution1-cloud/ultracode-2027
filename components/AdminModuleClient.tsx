@@ -1,6 +1,8 @@
 "use client";
 
 import CalendarFeedPanel from "@/components/CalendarFeedPanel";
+import QuoteLinesEditor from "@/components/QuoteLinesEditor";
+import { BuyingItem, emptyQuoteLine, QuoteLineDraft } from "@/lib/catalog";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -230,6 +232,10 @@ function CommercialDocumentDetails({ id }: { id: string }) {
           <div className="flex justify-between gap-4"><span>VAT</span><strong>{displayValue("amount_cents",detail.item.vat_cents)}</strong></div>
           <div className="flex justify-between gap-4 border-t border-darkgrey pt-1"><span>Total</span><strong>{displayValue("amount_cents",detail.item.amount_cents)}</strong></div>
         </div>
+        {detail.materials && detail.materials.length > 0 && <div className="mt-2 text-xs">
+          <strong>Buying list (internal, not shown to the client)</strong>
+          <ul>{detail.materials.map((m)=><li key={m.id}>{m.quantity} {m.unit} · {m.name} · {m.unit_cost_cents ? displayValue("amount_cents",m.unit_cost_cents * m.quantity) : "no cost set"}</li>)}</ul>
+        </div>}
         {typeof detail.item.notes === "string" && detail.item.notes && <p className="mt-2 text-xs text-mist whitespace-pre-wrap">{detail.item.notes}</p>}
       </> : <small>No document details returned.</small>}
     </div>}
@@ -795,9 +801,8 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
   const [customers, setCustomers] = useState<AdminRow[]>([]);
   const [acceptedQuotes, setAcceptedQuotes] = useState<AdminRow[]>([]);
   const [enquiryRows, setEnquiryRows] = useState<AdminRow[]>([]);
-  const [quoteLines, setQuoteLines] = useState<Array<{ description: string; quantity: string; unit: string; unit_price: string }>>([
-    { description: "", quantity: "1", unit: "item", unit_price: "" },
-  ]);
+  const [quoteLines, setQuoteLines] = useState<QuoteLineDraft[]>([emptyQuoteLine()]);
+  const [buyingList, setBuyingList] = useState<BuyingItem[]>([]);
   const [showCustomerForm, setShowCustomerForm] = useState(false);
   const [newCustomerId, setNewCustomerId] = useState("");
   const [loading, setLoading] = useState(false);
@@ -917,12 +922,14 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
           kind: "Quotation",
           customer_id: customerId,
           lines,
+          materials: buyingList,
           discount_amount: discount,
           vat_enabled: data.get("vat_enabled") === "on",
           notes: String(data.get("notes") ?? "").trim(),
         });
         setActionMessage("Formal quotation created in HostAfrica MySQL. Its NGMS reference and item lines have been saved.");
-        setQuoteLines([{ description: "", quantity: "1", unit: "item", unit_price: "" }]);
+        setQuoteLines([emptyQuoteLine()]);
+        setBuyingList([]);
         form.reset();
         setShowCreate(false);
         setRefreshVersion((version) => version + 1);
@@ -1083,17 +1090,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
             </select>
           </label>
           {!customers.length && <p className="admin-form-wide guardrail-message">There are no CRM customers in the HostAfrica database yet. Add a customer before creating a formal quotation.</p>}
-          <div className="admin-form-wide">
-            <strong>Quotation line items</strong>
-            {quoteLines.map((line,index)=><div key={index} className="admin-form-grid mt-3 border border-darkgrey rounded-card p-3">
-              <label className="admin-form-wide">Description<input value={line.description} onChange={(event)=>setQuoteLines((current)=>current.map((item,i)=>i===index?{...item,description:event.target.value}:item))} required maxLength={240} placeholder="e.g. Solar panel cleaning — labour"/></label>
-              <label>Quantity<input type="number" min="0.001" max="100000" step="0.001" value={line.quantity} onChange={(event)=>setQuoteLines((current)=>current.map((item,i)=>i===index?{...item,quantity:event.target.value}:item))} required/></label>
-              <label>Unit<input value={line.unit} onChange={(event)=>setQuoteLines((current)=>current.map((item,i)=>i===index?{...item,unit:event.target.value}:item))} maxLength={24}/></label>
-              <label>Unit price (ZAR)<input type="number" min="0" max="10000000" step="0.01" value={line.unit_price} onChange={(event)=>setQuoteLines((current)=>current.map((item,i)=>i===index?{...item,unit_price:event.target.value}:item))} required/></label>
-              <div className="form-actions"><button type="button" className="button button-small button-outline button-dark-outline" onClick={()=>setQuoteLines((current)=>current.filter((_,i)=>i!==index))} disabled={quoteLines.length===1}>Remove line</button></div>
-            </div>)}
-            <button type="button" className="button button-small button-outline button-dark-outline mt-3" onClick={()=>setQuoteLines((current)=>[...current,{description:"",quantity:"1",unit:"item",unit_price:""}])}>+ Add line item</button>
-          </div>
+          <QuoteLinesEditor lines={quoteLines} setLines={setQuoteLines} buying={buyingList} setBuying={setBuyingList}/>
           <label>Discount (ZAR)<input name="discount_amount" type="number" min="0" step="0.01" defaultValue="0"/></label>
           <label className="flex items-center gap-2"><input name="vat_enabled" type="checkbox" className="w-4 h-4"/> Apply VAT using saved NGMS settings</label>
           <label className="admin-form-wide">Quotation notes<textarea name="notes" rows={3} maxLength={4000} placeholder="Scope, exclusions, access notes or payment terms"/></label>

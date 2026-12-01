@@ -12,6 +12,8 @@ const items = [
   {href:"/admin/projects",label:"Projects & before/after",glyph:"▧"},
   {href:"/admin/quotes",label:"Quotations",glyph:"▤"},
   {href:"/admin/invoices",label:"Invoices",glyph:"R"},
+  {href:"/admin/claims",label:"Insurance claims",glyph:"◈"},
+  {href:"/admin/price-list",label:"Price list & materials",glyph:"▤"},
   {href:"/admin/calendar",label:"Calendar",glyph:"▦"},
   {href:"/admin/operations/maintenance",label:"Maintenance plans",glyph:"↻"},
   {href:"/admin/operations/suppliers",label:"Suppliers",glyph:"▣"},

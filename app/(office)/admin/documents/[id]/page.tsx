@@ -17,10 +17,12 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const doc = await row("SELECT * FROM documents WHERE id=? LIMIT 1", [id]);
   if (!doc) notFound();
-  const [lines, customer, paid] = await Promise.all([
+  const [lines, customer, paid, claim] = await Promise.all([
     rows("SELECT * FROM document_lines WHERE document_id=? ORDER BY sort_order,description", [id]),
     row("SELECT * FROM customers WHERE id=? LIMIT 1", [doc.customer_id]),
     row("SELECT COALESCE(SUM(amount_cents),0) AS total FROM invoice_payments WHERE document_id=?", [id]),
+    // An invoice takes the claim details from the quotation it was raised from.
+    row("SELECT * FROM insurance_claims WHERE quote_document_id IN (?,?) LIMIT 1", [id, doc.source_document_id ?? id]),
   ]);
   const invoice = doc.kind === "Invoice";
   const total = Number(doc.amount_cents);
@@ -41,6 +43,12 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
         <div><h2>From</h2><p>{site.name}</p><p>{site.phoneDisplay}</p><p>{site.serviceArea}</p></div>
         <div><h2>To</h2><p>{doc.customer_name}</p><p>{customer?.service_address}</p><p>{customer?.primary_phone}</p><p>{customer?.primary_email}</p></div>
       </section>
+      {claim && <section>
+        <h2>Insurance claim</h2>
+        <p>{claim.insurer}{claim.claim_number ? " · Claim " + claim.claim_number : ""}{claim.policy_number ? " · Policy " + claim.policy_number : ""}</p>
+        <p>NGMS ref {claim.reference} · {claim.damage_type}{claim.incident_date ? " · Incident " + claim.incident_date : ""}</p>
+        {Number(claim.excess_cents) > 0 && <p>Policy excess: {zar(claim.excess_cents)}</p>}
+      </section>}
       <table>
         <thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead>
         <tbody>{lines.map(line => <tr key={line.id}><td>{line.description}</td><td>{Number(line.quantity)} {line.unit}</td><td>{zar(line.unit_price_cents)}</td><td>{zar(line.line_total_cents)}</td></tr>)}</tbody>
