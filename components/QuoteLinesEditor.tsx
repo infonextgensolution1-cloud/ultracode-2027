@@ -51,7 +51,7 @@ export default function QuoteLinesEditor({ lines, setLines, buying, setBuying }:
   }
   function addPriced() {
     if (!item || !(Number(quantity) > 0) || !(Number(rate) >= 0) || rate === "") { setError("Choose an item and enter a quantity and rate."); return; }
-    append([{ description: item.name, quantity, unit: item.unit, unit_price: rate }]);
+    append([{ description: item.name, quantity, unit: item.unit, unit_price: rate, service: item.service }]);
     setError(""); setNotice("Added: " + item.name);
   }
   function chosenMaterials(): BuyingItem[] | null {
@@ -68,8 +68,10 @@ export default function QuoteLinesEditor({ lines, setLines, buying, setBuying }:
     const factor = 1 + Number(markup || 0) / 100;
     if (!(factor >= 1)) { setError("Markup must be 0% or more."); return; }
     if (chosen.some(m => m.unit_cost <= 0)) { setError("Enter a cost for each ticked material before adding it as a priced line."); return; }
-    append(chosen.map(m => ({ description: m.name, quantity: String(m.quantity), unit: m.unit, unit_price: (m.unit_cost * factor).toFixed(2) })));
-    setPicked({}); setNotice(chosen.length + " material line(s) added to the quotation.");
+    append(chosen.map(m => ({ description: m.name, quantity: String(m.quantity), unit: m.unit, unit_price: (m.unit_cost * factor).toFixed(2), service })));
+    // Keep the cost so the profit figure includes it.
+    setBuying(current => [...current, ...chosen]);
+    setPicked({}); setNotice(chosen.length + " material line(s) added to the quotation and costed in the buying list.");
   }
   function materialsToBuying() {
     const chosen = chosenMaterials();

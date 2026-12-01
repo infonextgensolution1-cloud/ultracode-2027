@@ -533,7 +533,7 @@ export async function createCommercialShareLink(
   id: string,
   enquiryId: string
 ): Promise<{ url: string; expires_at: string; reference: string }> {
-  if (!/^[A-Za-z0-9-]{1,100}$/.test(id) || !/^[A-Za-z0-9-]{1,120}$/.test(enquiryId)) {
+  if (!/^[A-Za-z0-9-]{1,100}$/.test(id) || (enquiryId && !/^[A-Za-z0-9-]{1,120}$/.test(enquiryId))) {
     throw new AdminApiError("The quotation or enquiry identifier is not valid.", "invalid-response");
   }
   return requestPreviewJson(
@@ -587,7 +587,7 @@ export async function readPublicQuotation(token: string, signal?: AbortSignal): 
 export async function submitPublicQuotationDecision(
   token: string,
   decision: "Accepted" | "Declined"
-): Promise<{ saved: boolean; decision: string; reference: string; job_id?: string | null }> {
+): Promise<{ saved: boolean; decision: string; reference: string; job_id?: string | null; job_reference?: string | null }> {
   if (!validPublicQuoteToken(token)) throw new AdminApiError("This quotation link is not valid.", "invalid-response");
   return requestPreviewJson(`/api/public/quotes/${token}`, {
     method: "POST",
@@ -695,6 +695,7 @@ export type CommercialDocumentDetail = {
   materials?: Array<{ id: string; name: string; unit: string; quantity: number; unit_cost_cents: number }>;
   item: AdminRow;
   lines: CommercialDocumentLine[];
+  costs?: { labour_cents: number; transport_cents: number } | null;
 };
 
 export async function readCommercialDocument(id: string, signal?: AbortSignal): Promise<CommercialDocumentDetail> {

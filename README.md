@@ -13,6 +13,13 @@ Next.js app for NextGen Maintenance Solutions. Runs as a Node.js 22 application 
 7. For enquiry email alerts, create a mailbox in DirectAdmin and set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` and `NOTIFY_EMAIL`. Send a test enquiry.
 8. Add a nightly cron job for `scripts/backup.sh` (needs `DB_*`, `MEDIA_ROOT`, `BACKUP_DIR`) and test one restore.
 
+## Updating an existing install (quote and invoice flow)
+
+1. Back up first: run `scripts/backup.sh` and keep the files.
+2. Upload the code, then run `npm ci`, `npm run db:migrate` (needs the `DB_*` variables), `npm run build` and restart. Run the migration before restarting.
+3. Nightly backup cron (put the variables in a file only your account can read):
+   `15 2 * * * set -a; . $HOME/ngms-backup.env; bash /path/to/app/scripts/backup.sh >> $HOME/ngms-backup.log 2>&1`
+
 ## Local checks
 
     npm ci

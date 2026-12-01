@@ -3,6 +3,9 @@ import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { assertSameOrigin, AuthError, requireAdmin, type StaffUser, requestIpHash } from "@/lib/server/auth";
 import { execute, executeOn, getDb, row, rows, transaction } from "@/lib/server/db";
 import { handleClaims } from "@/lib/server/claims";
+import { createStageInvoice, ensureJob } from "@/lib/server/billing";
+import { handleTemplates } from "@/lib/server/templates";
+import { actionList } from "@/lib/server/action-list";
 import { handleCatalog } from "@/lib/server/pricing";
 import { getMediaRecord, listMedia, readMediaBytes, removeMedia, replaceMedia, saveMedia, updateMedia } from "@/lib/server/media";
 
@@ -165,6 +168,10 @@ async function createCommercialDocument(input: Body, user: StaffUser, request: R
           [randomUUID(),id,name,text(material.unit,40) || "each",quantity,cents(material.unit_cost ?? 0),index],
         );
       }
+      const labourCost = cents(input.labour_cost ?? 0), transportCost = cents(input.transport_cost ?? 0);
+      if (labourCost || transportCost) {
+        await executeOn(connection,"INSERT INTO document_costs (document_id,labour_cents,transport_cents) VALUES (?,?,?)",[id,labourCost,transportCost]);
+      }
       const claimId = text(input.claim_id,36);
       if (claimId) {
         const [linked] = await executeOn(connection,"UPDATE insurance_claims SET quote_document_id=? WHERE id=? AND customer_id=?",[id,claimId,customer.id]);
@@ -194,9 +201,11 @@ async function commercialList(url: URL) {
   if (status && !allowed.includes(status)) throw new Error("Invalid document status.");
   const items = await rows(
     `SELECT d.*, (SELECT COUNT(*) FROM document_lines l WHERE l.document_id=d.id) AS line_item_count,
+     (SELECT COALESCE(SUM(p.amount_cents),0) FROM invoice_payments p WHERE p.document_id=d.id) AS paid_cents,
+     c.primary_phone AS customer_phone, c.primary_email AS customer_email,
      CASE WHEN d.kind='Invoice' AND d.amount_cents < (SELECT COALESCE(SUM(p.amount_cents),0) FROM invoice_payments p WHERE p.document_id=d.id) THEN 'OVERPAID'
           ELSE 'OK' END AS integrity_status
-     FROM documents d WHERE d.kind=? AND (? IS NULL OR d.status=?) ORDER BY d.created_at DESC LIMIT 300`,
+     FROM documents d LEFT JOIN customers c ON c.id=d.customer_id WHERE d.kind=? AND (? IS NULL OR d.status=?) ORDER BY d.created_at DESC LIMIT 300`,
     [kind,status,status],
   );
   return items;
@@ -207,7 +216,8 @@ async function commercialDetails(id: string) {
   if (!item) return null;
   const lines = await rows("SELECT * FROM document_lines WHERE document_id=? ORDER BY sort_order,description", [id]);
   const materials = await rows("SELECT * FROM document_materials WHERE document_id=? ORDER BY sort_order", [id]);
-  return { item, lines, materials };
+  const costs = await row("SELECT labour_cents,transport_cents FROM document_costs WHERE document_id=?", [id]);
+  return { item, lines, materials, costs };
 }
 
 async function updateDocumentStatus(id: string, status: string, user: StaffUser, request: Request) {
@@ -295,12 +305,14 @@ async function shareQuotation(id: string, input: Body, user: StaffUser, request:
   const quotation = await row("SELECT * FROM documents WHERE id=? AND kind='Quotation'",[id]);
   if (!quotation || !quotation.customer_id) throw new Error("Quotation or CRM customer not found.");
   if (!["Draft","Sent"].includes(String(quotation.status))) throw new Error("Only a draft or previously sent quotation can be shared.");
-  const enquiry = await row("SELECT id,customer_id FROM enquiries WHERE id=?",[enquiryId]);
-  if (!enquiry || String(enquiry.customer_id) !== String(quotation.customer_id)) throw new Error("Choose an originating enquiry belonging to the quotation's customer.");
+  if (enquiryId) {
+    const enquiry = await row("SELECT id,customer_id FROM enquiries WHERE id=?",[enquiryId]);
+    if (!enquiry || String(enquiry.customer_id) !== String(quotation.customer_id)) throw new Error("Choose an originating enquiry belonging to the quotation's customer.");
+  }
   const token = randomBytes(32).toString("hex");
   const expires = new Date(Date.now()+30*86400000).toISOString().slice(0,19).replace("T"," ");
   await execute("INSERT INTO quote_public_links (token_hash,document_id,enquiry_id,customer_id,expires_at) VALUES (?,?,?,?,?)",
-    [createHash("sha256").update(token).digest("hex"),id,enquiryId,quotation.customer_id,expires]);
+    [createHash("sha256").update(token).digest("hex"),id,enquiryId || null,quotation.customer_id,expires]);
   await execute("UPDATE documents SET status='Sent' WHERE id=?",[id]);
   await execute("UPDATE enquiries SET status='Quoted' WHERE id=?",[enquiryId]);
   await audit(user,request,"share","quotation",id,{enquiry_id:enquiryId,expires_at:expires});
@@ -308,24 +320,17 @@ async function shareQuotation(id: string, input: Body, user: StaffUser, request:
   return {url:base+"/quote/"+token,expires_at:new Date(expires+"Z").toISOString(),reference:quotation.reference};
 }
 
-async function convertAcceptedQuote(id: string, user: StaffUser, request: Request) {
+async function convertAcceptedQuote(id: string, user: StaffUser) {
   return transaction(async connection => {
     const [documents] = await executeOn(connection,"SELECT * FROM documents WHERE id=? AND kind='Quotation' FOR UPDATE",[id]);
     const doc = (documents as Array<Record<string,unknown>>)[0];
     if (!doc || doc.status !== "Accepted") throw new Error("Only an accepted quotation can be converted into a job.");
-    const [existing] = await executeOn(connection,"SELECT * FROM jobs WHERE source_document_id=? LIMIT 1",[id]);
-    const found = (existing as Array<Record<string,unknown>>)[0];
-    if (found) return found;
-    const jobId = randomUUID();
-    const ref = "JOB-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + jobId.slice(0,6).toUpperCase();
-    const [enquiries] = await executeOn(connection,"SELECT service,area,details FROM enquiries WHERE customer_id=? ORDER BY created_at DESC LIMIT 1",[doc.customer_id]);
-    const enquiry = (enquiries as Array<Record<string,unknown>>)[0];
-    await executeOn(connection,
-      "INSERT INTO jobs (id,reference,customer_id,source_document_id,customer_name,service,area,details,status) VALUES (?,?,?,?,?,?,?,?, 'New')",
-      [jobId,ref,doc.customer_id,id,doc.customer_name,enquiry?.service || "Property maintenance",enquiry?.area || "",enquiry?.details || doc.notes || ""],
-    );
-    await audit(user,request,"convert_quote_to_job","quotation",id,{job_id:jobId});
-    const [jobRows] = await executeOn(connection,"SELECT * FROM jobs WHERE id=?",[jobId]);
+    const [enquiries] = await executeOn(connection,"SELECT e.service,e.area,e.details FROM quote_public_links l JOIN enquiries e ON e.id=l.enquiry_id WHERE l.document_id=? ORDER BY l.created_at DESC LIMIT 1",[id]);
+    const job = await ensureJob(connection,id,(enquiries as Array<Record<string,unknown>>)[0] ?? {});
+    const invoice = await createStageInvoice(connection,id,"deposit");
+    await executeOn(connection,"INSERT INTO audit_logs (id,actor_id,action,entity_type,entity_id,details_json) VALUES (UUID(),?,'convert_quote_to_job','quotation',?,?)",
+      [user.id,id,JSON.stringify({job_id:job.id,deposit_invoice:invoice})]);
+    const [jobRows] = await executeOn(connection,"SELECT * FROM jobs WHERE id=?",[job.id]);
     return (jobRows as Array<Record<string,unknown>>)[0];
   });
 }
@@ -450,6 +455,14 @@ async function handleAdmin(request: Request, path: string[], user: StaffUser): P
   const method = request.method.toUpperCase();
   const [resource, id, action, extraId] = path;
   const input = method === "POST" || method === "PATCH" || method === "PUT" ? await bodyOf(request) : {};
+
+  if (resource === "action-list" && !id && method === "GET") return send(await actionList());
+  if (resource === "quote-templates") {
+    const result = await handleTemplates(method,id,input,user.id);
+    if (!result) return send({error:"The requested administration endpoint is not available."},404);
+    if (result.audit) await audit(user,request,result.audit.action,result.audit.type,result.audit.id);
+    return send(result.data,result.status ?? 200);
+  }
 
   if (resource === "price-items" || resource === "service-materials" || resource === "claims") {
     const result = resource === "claims"
@@ -719,7 +732,7 @@ function safeSlideUrl(value:string):string {
       return send(data,method==="POST"?201:200);
     }
     if (id && action === "share" && method === "POST") return send(await shareQuotation(id,input,user,request),201);
-    if (id && action === "convert-to-job" && method === "POST") return send({item:await convertAcceptedQuote(id,user,request)},201);
+    if (id && action === "convert-to-job" && method === "POST") return send({item:await convertAcceptedQuote(id,user)},201);
   }
 
   if (resource === "enquiries" && id && action === "convert-to-customer" && method === "POST") {
@@ -903,10 +916,18 @@ function safeSlideUrl(value:string):string {
     };
     const status = text(input.status,30);
     if (!allowed[resource].includes(status)) return send({error:"Unsupported status."},400);
-    const result = await execute(`UPDATE ${resource} SET status=? WHERE id=?`,[status,id]);
-    if (!result.affectedRows) return send({error:"Record not found."},404);
-    await audit(user,request,"status_change",resource,id,{status});
-    return send({item:await row(`SELECT * FROM ${resource} WHERE id=?`,[id])});
+    // Completing a job raises the draft balance invoice in the same transaction.
+    const outcome = await transaction(async connection => {
+      const [result] = await executeOn(connection,`UPDATE ${resource} SET status=? WHERE id=?`,[status,id]);
+      if (!result.affectedRows) return null;
+      if (resource !== "jobs" || status !== "Completed") return {invoice:null};
+      const [jobs] = await executeOn(connection,"SELECT source_document_id FROM jobs WHERE id=?",[id]);
+      const quoteId = (jobs as Array<Record<string,unknown>>)[0]?.source_document_id;
+      return {invoice: quoteId ? await createStageInvoice(connection,String(quoteId),"balance") : null};
+    });
+    if (!outcome) return send({error:"Record not found."},404);
+    await audit(user,request,"status_change",resource,id,{status,balance_invoice:outcome.invoice});
+    return send({item:await row(`SELECT * FROM ${resource} WHERE id=?`,[id]),balance_invoice:outcome.invoice});
   }
   if (id && !action && method === "DELETE" && ["enquiries","jobs","schedules"].includes(resource)) {
     const result = await execute(`DELETE FROM ${resource} WHERE id=?`,[id]);

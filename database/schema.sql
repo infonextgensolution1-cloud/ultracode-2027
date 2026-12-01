@@ -766,3 +766,22 @@ INSERT IGNORE INTO service_materials (id,code,service,name,unit,sort_order) VALU
 ('d6fd334f-9f96-593b-9641-90773e3cf5d5','handyman-services-filler','Handyman Services','Filler','kg',85);
 
 INSERT IGNORE INTO schema_migrations (version) VALUES ('005_pricing_and_insurance_claims');
+
+-- Quote templates and internal quote costs.
+CREATE TABLE IF NOT EXISTS quote_templates (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  lines_json LONGTEXT NOT NULL,
+  created_by CHAR(36) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_quote_template_name (name),
+  CONSTRAINT fk_quote_template_user FOREIGN KEY (created_by) REFERENCES staff_users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS document_costs (
+  document_id CHAR(36) NOT NULL PRIMARY KEY,
+  labour_cents BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  transport_cents BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  CONSTRAINT fk_document_costs_document FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO schema_migrations (version) VALUES ('006_quote_invoice_flow');

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import "./quoting.css";
 import { readPublicQuotation, submitPublicQuotationDecision, type PublicQuotationResponse } from "@/lib/admin-api";
 
 function money(cents: unknown): string {
@@ -42,7 +43,7 @@ export default function QuotePublicDecisionClient({ token }: { token: string }) 
       setDecision(next);
       setMessage(response.decision==="Accepted"
         ? (response.job_id
-          ? "Thank you. Your acceptance has been recorded and a job has been created for NGMS. Your job reference is " + response.job_id + ". Our team will contact you to arrange the work."
+          ? "Thank you. Your acceptance has been recorded and a job has been created for NGMS. Your job reference is " + (response.job_reference ?? "") + ". We will send your 70% deposit invoice. Our team will contact you to arrange the work."
           : "Thank you. Your acceptance has been recorded. NGMS can now arrange the next steps.")
         : "Your response has been recorded. Contact NGMS if you would like to discuss changes.");
       setResult((current)=>current?{...current,quote:{...current.quote,status:response.decision,decision:response.decision as "Accepted"|"Declined",job_id:response.job_id ?? null,used_at:new Date().toISOString()}}:current);
@@ -68,9 +69,9 @@ export default function QuotePublicDecisionClient({ token }: { token: string }) 
           </div>
           {quote.notes && <div className="mt-5"><h3 className="font-semibold">Scope and notes</h3><p className="whitespace-pre-wrap mt-1">{quote.notes}</p></div>}
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm quote-lines">
               <thead><tr className="border-b border-darkgrey text-left"><th className="py-2 pr-3">Description</th><th className="py-2 px-2 text-right">Qty</th><th className="py-2 px-2 text-right">Unit price</th><th className="py-2 pl-2 text-right">Total</th></tr></thead>
-              <tbody>{result.lines.map((line,index)=><tr key={index} className="border-b border-darkgrey/60"><td className="py-3 pr-3">{line.description}</td><td className="py-3 px-2 text-right">{line.quantity} {line.unit}</td><td className="py-3 px-2 text-right">{money(line.unit_price_cents)}</td><td className="py-3 pl-2 text-right">{money(line.line_total_cents)}</td></tr>)}</tbody>
+              <tbody>{result.lines.map((line,index)=><tr key={index} className="border-b border-darkgrey/60"><td className="py-3 pr-3">{line.description}</td><td data-label="Qty" className="py-3 px-2 text-right">{line.quantity} {line.unit}</td><td data-label="Unit price" className="py-3 px-2 text-right">{money(line.unit_price_cents)}</td><td data-label="Total" className="py-3 pl-2 text-right">{money(line.line_total_cents)}</td></tr>)}</tbody>
             </table>
           </div>
           <div className="ml-auto mt-5 max-w-sm space-y-2 text-sm">
@@ -78,7 +79,10 @@ export default function QuotePublicDecisionClient({ token }: { token: string }) 
             {quote.discount_cents>0 && <div className="flex justify-between gap-4"><span>Discount</span><strong>−{money(quote.discount_cents)}</strong></div>}
             {quote.vat_enabled===1 && <div className="flex justify-between gap-4"><span>VAT ({(quote.vat_rate_basis_points/100).toFixed(2)}%)</span><strong>{money(quote.vat_cents)}</strong></div>}
             <div className="flex justify-between gap-4 border-t border-darkgrey pt-3 text-lg"><span>Total</span><strong>{money(quote.amount_cents)}</strong></div>
+            <div className="flex justify-between gap-4"><span>70% deposit</span><strong>{money(Math.round(quote.amount_cents * 0.7))}</strong></div>
+            <div className="flex justify-between gap-4"><span>30% on completion</span><strong>{money(quote.amount_cents - Math.round(quote.amount_cents * 0.7))}</strong></div>
           </div>
+          <div className="mt-5 quote-noprint"><button type="button" className="button button-small button-outline button-dark-outline" onClick={() => window.print()}>Save as PDF</button></div>
           {error && <p className="mt-5 text-orange" role="alert">{error}</p>}
           {message && <div className="mt-5 action-result" role="status"><strong>{decision==="Accepted"?"Quotation accepted":"Response recorded"}</strong><p>{message}</p></div>}
           {canDecide ? <div className="mt-7 border-t border-darkgrey pt-5">

@@ -20,7 +20,9 @@ export type PriceItem = {
 export type ServiceMaterial = {
   id: string; service: string; name: string; unit: string; note: string; unit_cost_cents: number; is_active: number;
 };
-export type QuoteLineDraft = { description: string; quantity: string; unit: string; unit_price: string };
+export type QuoteLineDraft = { description: string; quantity: string; unit: string; unit_price: string; service?: string };
+export type QuoteCosts = { labourHours: string; labourRate: string; transport: string };
+export const emptyCosts = (): QuoteCosts => ({ labourHours: "", labourRate: "", transport: "" });
 export type BuyingItem = { name: string; unit: string; quantity: number; unit_cost: number };
 
 export const emptyQuoteLine = (): QuoteLineDraft => ({ description: "", quantity: "1", unit: "item", unit_price: "" });

@@ -551,3 +551,5 @@
 .calendar-feed>.form-actions,.calendar-feed>input,.calendar-feed>p{margin:12px 14px}
 .calendar-feed>input{width:calc(100% - 28px);min-width:0}
 .calendar-feed>p{font-size:.8rem;line-height:1.5}
+
+@media print{.quote-noprint,.contact-actions{display:none!important}}
