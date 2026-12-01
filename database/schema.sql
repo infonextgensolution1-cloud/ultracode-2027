@@ -896,3 +896,34 @@ CREATE TABLE IF NOT EXISTS import_items (
   CONSTRAINT fk_import_item_document FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT IGNORE INTO schema_migrations (version) VALUES ('007_pdf_import');
+
+-- Google Drive file manager: one connection, a folder cache and a record of every file filed to Drive.
+CREATE TABLE IF NOT EXISTS drive_settings (
+  id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  refresh_token_enc TEXT NOT NULL,
+  account_email VARCHAR(254) NOT NULL DEFAULT '',
+  root_folder_id VARCHAR(120) NOT NULL DEFAULT '',
+  connected_by CHAR(36) NULL,
+  connected_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS drive_folders (
+  path_key CHAR(64) NOT NULL PRIMARY KEY,
+  path_text VARCHAR(600) NOT NULL,
+  folder_id VARCHAR(120) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS drive_files (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  media_id CHAR(36) NOT NULL,
+  drive_file_id VARCHAR(120) NOT NULL DEFAULT '',
+  drive_path VARCHAR(600) NOT NULL DEFAULT '',
+  status VARCHAR(20) NOT NULL DEFAULT 'Synced',
+  error_text VARCHAR(500) NOT NULL DEFAULT '',
+  synced_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_drive_media (media_id),
+  KEY idx_drive_status (status,synced_at),
+  CONSTRAINT fk_drive_media FOREIGN KEY (media_id) REFERENCES media_assets(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO schema_migrations (version) VALUES ('008_drive_files');

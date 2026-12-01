@@ -1,3 +1,4 @@
+import { fileMediaQuietly } from "@/lib/server/drive";
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import type { StaffUser } from "@/lib/server/auth";
@@ -135,6 +136,8 @@ async function approve(id: string, user: StaffUser): Promise<Result> {
     await executeOn(connection, "UPDATE import_items SET status='Imported',document_id=? WHERE id=?", [documentId, id]);
     return ref;
   });
+  const mediaRow = await row("SELECT media_id FROM import_items WHERE id=?", [id]);
+  if (mediaRow?.media_id) await fileMediaQuietly(String(mediaRow.media_id));
   return { data: { imported: true, document_id: documentId, reference }, audit: { action: "import", type: "document", id: documentId } };
 }
 

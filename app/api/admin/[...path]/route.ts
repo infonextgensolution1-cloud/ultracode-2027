@@ -4,6 +4,7 @@ import { assertSameOrigin, AuthError, requireAdmin, type StaffUser, requestIpHas
 import { execute, executeOn, getDb, row, rows, transaction } from "@/lib/server/db";
 import { handleClaims } from "@/lib/server/claims";
 import { handleImports } from "@/lib/server/imports";
+import { authUrl, completeConnection, driveConfigured, driveStatus, fileAllPending, fileMedia, fileMediaQuietly, redirectUri } from "@/lib/server/drive";
 import { createStageInvoice, ensureJob } from "@/lib/server/billing";
 import { handleTemplates } from "@/lib/server/templates";
 import { actionList } from "@/lib/server/action-list";
@@ -465,6 +466,33 @@ async function handleAdmin(request: Request, path: string[], user: StaffUser): P
     return send(result.data,result.status ?? 200);
   }
 
+  if (resource === "drive") {
+    if (id === "callback" && method === "GET") {
+      const url = new URL(request.url), cookie = request.headers.get("cookie") || "";
+      const expected = /(?:^|;\s*)ngms_drive_state=([^;]+)/.exec(cookie)?.[1];
+      const done = (flag: string) => { const r = NextResponse.redirect(redirectUri(request).replace("/api/admin/drive/callback", "/admin/files?" + flag)); r.cookies.set("ngms_drive_state", "", { maxAge: 0, path: "/" }); return r; };
+      if (url.searchParams.get("error") || !expected || expected !== url.searchParams.get("state") || !url.searchParams.get("code")) return done("drive=cancelled");
+      if (!["owner","admin"].includes(user.role)) return done("drive=denied");
+      try { await completeConnection(String(url.searchParams.get("code")), redirectUri(request), user.id); } catch (error) { return done("drive_error=" + encodeURIComponent(error instanceof Error ? error.message : "failed")); }
+      await audit(user,request,"connect","drive","1");
+      return done("drive=connected");
+    }
+    if (!id && method === "GET") return send(await driveStatus());
+    if (id === "connect" && method === "POST") {
+      if (!["owner","admin"].includes(user.role)) return send({error:"Only an owner or administrator can connect Google Drive."},403);
+      if (!driveConfigured()) return send({error:"GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are not set on the server."},400);
+      const state = randomBytes(24).toString("hex");
+      const res = send({ url: authUrl(request, state) });
+      res.cookies.set("ngms_drive_state", state, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 600, path: "/" });
+      return res;
+    }
+    if (id === "sync" && method === "POST") {
+      if (!(await driveStatus()).connected) return send({error:"Connect Google Drive first."},400);
+ const out = await fileAllPending(25); await audit(user,request,"sync","drive","1",out); return send(out); }
+    if (id === "file" && action && method === "POST") return !(await driveStatus()).connected ? send({error:"Connect Google Drive first."},400) : send(await fileMedia(action));
+    return send({error:"The requested administration endpoint is not available."},404);
+  }
+
   if (resource === "imports") {
     const result = await handleImports(request,method,id,action,input,user);
     if (!result) return send({error:"The requested administration endpoint is not available."},404);
@@ -651,6 +679,7 @@ function safeSlideUrl(value:string):string {
         await removeMedia(String(media.id));
         throw error;
       }
+      await fileMediaQuietly(String(media.id));
       await audit(user,request,"attach_photo","job",id,{media_id:media.id,stage});
       return send({item:{id:photoId,stage,media_id:media.id}},201);
     }

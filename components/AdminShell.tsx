@@ -13,6 +13,7 @@ const items = [
   {href:"/admin/quotes",label:"Quotations",glyph:"▤"},
   {href:"/admin/invoices",label:"Invoices",glyph:"R"},
   {href:"/admin/import",label:"Import old PDFs",glyph:"⇪"},
+  {href:"/admin/files",label:"File manager",glyph:"▤"},
   {href:"/admin/claims",label:"Insurance claims",glyph:"◈"},
   {href:"/admin/price-list",label:"Price list & materials",glyph:"▤"},
   {href:"/admin/calendar",label:"Calendar",glyph:"▦"},
