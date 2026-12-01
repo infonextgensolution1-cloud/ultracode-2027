@@ -3,6 +3,7 @@ import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { assertSameOrigin, AuthError, requireAdmin, type StaffUser, requestIpHash } from "@/lib/server/auth";
 import { execute, executeOn, getDb, row, rows, transaction } from "@/lib/server/db";
 import { handleClaims } from "@/lib/server/claims";
+import { handleImports } from "@/lib/server/imports";
 import { createStageInvoice, ensureJob } from "@/lib/server/billing";
 import { handleTemplates } from "@/lib/server/templates";
 import { actionList } from "@/lib/server/action-list";
@@ -459,6 +460,13 @@ async function handleAdmin(request: Request, path: string[], user: StaffUser): P
   if (resource === "action-list" && !id && method === "GET") return send(await actionList());
   if (resource === "quote-templates") {
     const result = await handleTemplates(method,id,input,user.id);
+    if (!result) return send({error:"The requested administration endpoint is not available."},404);
+    if (result.audit) await audit(user,request,result.audit.action,result.audit.type,result.audit.id);
+    return send(result.data,result.status ?? 200);
+  }
+
+  if (resource === "imports") {
+    const result = await handleImports(request,method,id,action,input,user);
     if (!result) return send({error:"The requested administration endpoint is not available."},404);
     if (result.audit) await audit(user,request,result.audit.action,result.audit.type,result.audit.id);
     return send(result.data,result.status ?? 200);

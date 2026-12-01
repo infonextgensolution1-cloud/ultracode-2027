@@ -867,3 +867,32 @@ INSERT IGNORE INTO service_materials (id,code,service,name,unit,unit_cost_cents,
 ('2b495ccc-0852-5ed4-b5ca-fd75b0613395','builders-m02','Handyman Services','Alcolin contractors silicone white 300 ml','tube',8000,'Builders Somerset West, 1 Dec 2026.',175),
 ('769242b2-55cc-56c8-a4b3-62569dcf0a92','builders-m03','Handyman Services','TAL Professional ceramic tile adhesive 20 kg','bag',10500,'Builders Somerset West, 1 Dec 2026. Entry level.',176),
 ('dcbd8b01-c8e9-5ead-ac64-9f43f4ce4659','builders-m04','Handyman Services','TAL Goldstar 12 quick-set adhesive 20 kg','bag',18900,'Builders Somerset West, 1 Dec 2026. Premium.',177);
+
+-- Import of old quotation and invoice PDFs (reviewed by the owner before anything is saved).
+CREATE TABLE IF NOT EXISTS import_batches (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  created_by CHAR(36) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_import_batch_user FOREIGN KEY (created_by) REFERENCES staff_users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS import_items (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  batch_id CHAR(36) NOT NULL,
+  original_name VARCHAR(240) NOT NULL,
+  file_hash CHAR(64) NOT NULL,
+  media_id CHAR(36) NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'Review',
+  method VARCHAR(10) NOT NULL DEFAULT 'rules',
+  confidence TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  data_json LONGTEXT NOT NULL,
+  warnings_json TEXT NULL,
+  error_text VARCHAR(500) NOT NULL DEFAULT '',
+  document_id CHAR(36) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_import_items_batch (batch_id,status),
+  KEY idx_import_items_hash (file_hash),
+  CONSTRAINT fk_import_item_batch FOREIGN KEY (batch_id) REFERENCES import_batches(id) ON DELETE CASCADE,
+  CONSTRAINT fk_import_item_document FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO schema_migrations (version) VALUES ('007_pdf_import');
