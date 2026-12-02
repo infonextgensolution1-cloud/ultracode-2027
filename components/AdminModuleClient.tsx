@@ -1107,7 +1107,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
     {moduleKey === "calendar" && <CalendarFeedPanel/>}
 
     {canCreate && <section className="action-panel">
-      <div className="action-panel-head"><div><strong>Create {moduleKey==="enquiries"?"enquiry":moduleKey==="jobs"?"job":moduleKey==="quotes"?"quotation":"invoice"}</strong><small>New records are created in the isolated HostAfrica staging database.</small></div>
+      <div className="action-panel-head"><div><strong>Create {moduleKey==="enquiries"?"enquiry":moduleKey==="jobs"?"job":moduleKey==="quotes"?"quotation":"invoice"}</strong><small>New records are saved to the NGMS database.</small></div>
         <div className="flex gap-2 flex-wrap">
           {(moduleKey === "quotes" || moduleKey === "invoices") && <button type="button" className="button button-outline button-dark-outline" onClick={()=>{setShowCustomerForm(v=>!v);setActionError("");}} disabled={!writesEnabled||!apiConfigured}>{showCustomerForm?"Close customer form":"+ Add customer"}</button>}
           <button type="button" className="button button-orange" onClick={()=>{setShowCreate(v=>!v);setActionMessage("");setActionError("");}} disabled={!writesEnabled||!apiConfigured}>{showCreate?"Close form":"+ New record"}</button>
@@ -1147,7 +1147,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
           <label>Area / suburb<input name="area" maxLength={160} autoComplete="off"/></label>
           {moduleKey==="enquiries"&&<><label>Phone<input name="phone" type="tel" maxLength={40} autoComplete="off"/></label><label>Email<input name="email" type="email" maxLength={254} autoComplete="off"/></label></>}
           <label className="admin-form-wide">Job details<textarea name="details" rows={3} maxLength={4000}/></label>
-          <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Create record"}</button><span>Records are written only to the separate HostAfrica staging database.</span></div>
+          <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Create record"}</button><span>Records are saved to the NGMS database.</span></div>
         </>}
       </form>}
       {showCustomerForm&&writesEnabled&&apiConfigured&&(moduleKey==="quotes"||moduleKey==="invoices")&&<form className="admin-form-grid mt-4 border-t border-darkgrey pt-4" onSubmit={handleCustomerCreate}>
@@ -1158,7 +1158,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
         <label>Email<input name="primary_email" type="email" maxLength={254}/></label>
         <label className="admin-form-wide">Service address<input name="service_address" maxLength={1000}/></label>
         <label className="admin-form-wide">Billing address<input name="billing_address" maxLength={1000}/></label>
-        <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Save customer"}</button><span>Customer details are stored in the separate HostAfrica staging CRM.</span></div>
+        <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Save customer"}</button><span>Customer details are saved to the NGMS CRM.</span></div>
       </form>}
     </section>}
 
@@ -1193,6 +1193,6 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
     {moduleKey==="settings"&&<p className="module-footnote">This screen does not expose Access policies, API secrets, DNS, or production credentials. VAT preferences are reviewed here; changes to financial settings remain a separately guarded action.</p>}
     {moduleKey==="invoices"&&<p className="module-footnote">Invoices are generated only from accepted quotations. The payment ledger tracks partial payments, prevents overpayment and marks an invoice Paid only when its allocated payments cover the full value. Refunds, reversals and credit-note allocation remain separate work.</p>}
     {moduleKey==="content"&&<p className="module-footnote">The CMS has versioned drafts, independent approval, publication history, audit logging and rollback controls. Editing and publishing remain blocked until the CMS-specific preview gate is approved.</p>}
-    <p className="module-footnote">Preview write controls require NEXT_PUBLIC_NGMS_ENABLE_PREVIEW_WRITES=true. Every protected action verifies the NGMS administrator session on the server.</p>
+    <p className="module-footnote">Every protected action verifies the NGMS administrator session on the server.</p>
   </div>;
 }

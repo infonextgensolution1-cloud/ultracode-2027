@@ -108,7 +108,7 @@ export default function OperationsModuleClient({category}:{category:Category}){
   {message&&<p className="inline-feedback" role="status">{message}</p>}
   {error&&<p className="action-result action-result-error" role="alert">{error}</p>}
   {showForm&&<section className="action-panel">
-   <div className="action-panel-head"><div><strong>New {definition.title.toLowerCase()} record</strong><small>All values are stored in the isolated HostAfrica staging database.</small></div><span className="preview-pill">HOSTAFRICA</span></div>
+   <div className="action-panel-head"><div><strong>New {definition.title.toLowerCase()} record</strong><small>All values are stored in the NGMS database.</small></div><span className="preview-pill">HOSTAFRICA</span></div>
    <form className="admin-form-grid" onSubmit={create}>
     {definition.fields.map(field=><label key={field.name} className={field.type==="textarea"?"admin-form-wide block text-xs":"block text-xs"}>
      {field.label}
