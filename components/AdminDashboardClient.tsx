@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ActionList from "@/components/ActionList";
 import { useEffect, useMemo, useState } from "react";
 import { AdminRow, adminApiConfigurationMessage, adminApiErrorMessage, getAdminApiBase, getAdminApiHealthUrl, readAdminCollection, readCommercialDocuments } from "@/lib/admin-api";
 
@@ -97,6 +98,8 @@ export default function AdminDashboardClient() {
       <div><p className="eyebrow">NGMS / OPERATIONS OVERVIEW</p><h1>GOOD WORK<br/><span>STARTS HERE.</span></h1><p>One workspace for the enquiry-to-invoice lifecycle.</p></div>
       <div className="admin-head-actions"><Link className="button button-orange" href="/admin/enquiries">Review enquiries ↗</Link><button className="button button-outline button-dark-outline" type="button" onClick={() => setRefreshVersion(v=>v+1)} disabled={state.status==="loading"}>Refresh data</button></div>
     </div>
+
+    <ActionList version={refreshVersion}/>
 
     <div className="api-notice" role="status"><span className="notice-dot" aria-hidden="true"/><div><strong>{state.status==="ready"?"HostAfrica API connected":state.status==="loading"?"Connecting to HostAfrica":state.status==="error"?"Live data unavailable":"HostAfrica integration pending"}</strong><p>{state.message}</p>{apiHealthUrl&&<p><a className="text-link" href={apiHealthUrl} target="_blank" rel="noopener noreferrer">Check HostAfrica database health ↗</a> <span className="module-footnote">This checks the application database connection; sign-in is handled on this website.</span></p>}</div></div>
 

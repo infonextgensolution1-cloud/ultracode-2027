@@ -1,10 +1,16 @@
 "use client";
 
 import CalendarFeedPanel from "@/components/CalendarFeedPanel";
+import QuoteLinesEditor from "@/components/QuoteLinesEditor";
+import QuoteSummary from "@/components/QuoteSummary";
+import SendButtons from "@/components/SendButtons";
+import { emptyCosts, QuoteCosts } from "@/lib/catalog";
+import { invoiceMessage, quoteMessage } from "@/lib/messages";
+import { BuyingItem, emptyQuoteLine, QuoteLineDraft } from "@/lib/catalog";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
-  AdminRow, adminApiConfigurationMessage, adminApiErrorMessage, convertAcceptedQuotationToJob, createAdminCustomer, createAdminRecord, createAdminSchedule,
+  AdminRow, adminApiConfigurationMessage, adminApiErrorMessage, billInvoiceFullAmount, convertAcceptedQuotationToJob, createAdminCustomer, createAdminRecord, createAdminSchedule,
   createCommercialDocument, createCommercialShareLink, convertEnquiryToCustomer, getAdminApiBase, getAdminApiHealthUrl, getAdminMediaDownloadUrl,
   previewWritesEnabled, readAdminCollection, readAdminCustomers, readCommercialDocument, readCommercialDocuments,
   readInvoicePayments, recordInvoicePayment, updateAdminMediaMetadata, replaceAdminMedia, deleteAdminMedia, updateAdminStatus, updateCommercialDocumentStatus, uploadAdminMedia,
@@ -230,13 +236,23 @@ function CommercialDocumentDetails({ id }: { id: string }) {
           <div className="flex justify-between gap-4"><span>VAT</span><strong>{displayValue("amount_cents",detail.item.vat_cents)}</strong></div>
           <div className="flex justify-between gap-4 border-t border-darkgrey pt-1"><span>Total</span><strong>{displayValue("amount_cents",detail.item.amount_cents)}</strong></div>
         </div>
+        {detail.materials && detail.materials.length > 0 && <div className="mt-2 text-xs">
+          <strong>Buying list (internal, not shown to the client)</strong>
+          <ul>{detail.materials.map((m)=><li key={m.id}>{m.quantity} {m.unit} · {m.name} · {m.unit_cost_cents ? displayValue("amount_cents",m.unit_cost_cents * m.quantity) : "no cost set"}</li>)}</ul>
+        </div>}
+        {detail.item.kind === "Quotation" && (detail.costs || Boolean(detail.materials?.length)) && (() => {
+          const labour = Number(detail.costs?.labour_cents ?? 0), transport = Number(detail.costs?.transport_cents ?? 0);
+          const materials = Math.round((detail.materials ?? []).reduce((sum, m) => sum + Number(m.quantity) * Number(m.unit_cost_cents), 0));
+          const profit = Number(detail.item.amount_cents) - Number(detail.item.vat_cents) - labour - transport - materials;
+          return <p className="mt-2 text-xs"><strong>Internal:</strong> labour {displayValue("amount_cents",labour)}, materials {displayValue("amount_cents",materials)}, transport {displayValue("amount_cents",transport)}, profit {displayValue("amount_cents",profit)}</p>;
+        })()}
         {typeof detail.item.notes === "string" && detail.item.notes && <p className="mt-2 text-xs text-mist whitespace-pre-wrap">{detail.item.notes}</p>}
       </> : <small>No document details returned.</small>}
     </div>}
   </div>;
 }
 
-function ShareQuotationAction({ row, onUpdated, enquiries }: { row: AdminRow; onUpdated: () => void; enquiries: AdminRow[] }) {
+function ShareQuotationAction({ row, enquiries }: { row: AdminRow; enquiries: AdminRow[] }) {
   const [saving,setSaving] = useState(false);
   const [share,setShare] = useState<{url:string;expires_at:string;reference:string} | null>(null);
   const [message,setMessage] = useState("");
@@ -246,12 +262,12 @@ function ShareQuotationAction({ row, onUpdated, enquiries }: { row: AdminRow; on
     item.customer_id === row.customer_id && ["Contacted", "Quoted"].includes(String(item.status ?? ""))
   );
   async function shareQuote() {
-    if (!previewWritesEnabled() || !row.id || !canShare || !enquiryId || share) return;
+    if (!previewWritesEnabled() || !row.id || !canShare || share) return;
     setSaving(true); setMessage("");
     try {
       setShare(await createCommercialShareLink(String(row.id), enquiryId));
-      setMessage("Customer quotation link created. The originating enquiry is now marked Quoted.");
-      onUpdated();
+      // No list reload here: it would remove the new link and its send buttons.
+      setMessage("Link created and quotation marked Sent. Now send it with WhatsApp or Email.");
     } catch (error) { setMessage(adminApiErrorMessage(error)); }
     finally { setSaving(false); }
   }
@@ -261,15 +277,16 @@ function ShareQuotationAction({ row, onUpdated, enquiries }: { row: AdminRow; on
     catch { setMessage("Copy is unavailable here. Select and copy the link below."); }
   }
   return <div className="mt-2">
-    {matchingEnquiries.length > 0 ? <label className="block mb-2 text-xs">Originating enquiry
+    {matchingEnquiries.length > 0 && <label className="block mb-2 text-xs">Originating enquiry (optional)
       <select className="w-full mt-1" value={enquiryId} onChange={(event)=>setEnquiryId(event.target.value)} disabled={!previewWritesEnabled()||saving||Boolean(share)}>
-        <option value="">Select the enquiry for this quotation</option>
-        {matchingEnquiries.map((item)=><option key={String(item.id)} value={String(item.id)}>{String(item.id)} · {String(item.service ?? "Service")} · {String(item.area ?? "Area")}</option>)}
+        <option value="">Not linked to an enquiry</option>
+        {matchingEnquiries.map((item)=><option key={String(item.id)} value={String(item.id)}>{String(item.reference ?? item.id)} · {String(item.service ?? "Service")} · {String(item.area ?? "Area")}</option>)}
       </select>
-    </label> : <small className="module-footnote block mb-2">No Contacted/Quoted enquiry is linked to this CRM customer. Convert the originating enquiry to CRM first.</small>}
-    <button type="button" className="button button-small button-orange" onClick={shareQuote} disabled={!previewWritesEnabled()||saving||!row.id||!canShare||!enquiryId||Boolean(share)}>{saving ? "Creating link…" : share ? "Link created" : "Approve & issue quotation"}</button>
+    </label>}
+    <button type="button" className="button button-small button-orange" onClick={shareQuote} disabled={!previewWritesEnabled()||saving||!row.id||!canShare||Boolean(share)}>{saving ? "Creating link…" : share ? "Link created" : "Approve & create link"}</button>
     {share && <div className="mt-2 max-w-[340px]">
       <a className="text-link break-all text-xs" href={share.url} target="_blank" rel="noopener noreferrer">{share.url}</a>
+      <div className="my-2"><SendButtons phone={row.customer_phone} email={row.customer_email} subject={"NGMS quotation " + share.reference} message={quoteMessage(row.customer_name, share.reference, share.url)}/></div>
       <div className="mt-1 flex items-center gap-2">
         <button type="button" className="button button-small button-outline button-dark-outline" onClick={copyLink}>Copy link</button>
         <span className="text-xs text-mist">Expires {new Date(share.expires_at).toLocaleDateString("en-ZA")}</span>
@@ -396,18 +413,55 @@ function ConvertEnquiryToCrmAction({ row, onUpdated }: { row: AdminRow; onUpdate
   </div>;
 }
 
+function BillFullAmountAction({ row, onUpdated }: { row: AdminRow; onUpdated: () => void }) {
+  const [saving,setSaving] = useState(false);
+  const [message,setMessage] = useState("");
+  if (row.invoice_stage !== "deposit" || row.status !== "Draft" || Number(row.paid_cents ?? 0) > 0) return null;
+  async function billFull() {
+    if (!previewWritesEnabled() || !row.id || saving) return;
+    if (!window.confirm("Change " + String(row.reference) + " from the 70% deposit to the full quotation amount?")) return;
+    setSaving(true); setMessage("");
+    try {
+      await billInvoiceFullAmount(String(row.id));
+      onUpdated();
+    } catch (error) { setMessage(adminApiErrorMessage(error)); }
+    finally { setSaving(false); }
+  }
+  return <div className="mt-2">
+    <button type="button" className="button button-small button-orange" onClick={billFull} disabled={!previewWritesEnabled()||saving||!row.id}>{saving ? "Updating…" : "Bill full amount"}</button>
+    {message && <small className="inline-feedback block mt-1" role="status">{message}</small>}
+  </div>;
+}
+
+function InvoiceState({ row }: { row: AdminRow }) {
+  const paid = Number(row.paid_cents ?? 0), balance = Number(row.amount_cents ?? 0) - paid;
+  if (balance <= 0 || row.status === "Cancelled") return null;
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" });
+  const overdue = row.status !== "Draft" && typeof row.due_date === "string" && row.due_date < today;
+  const stage = row.invoice_stage === "deposit" ? "Deposit invoice" : row.invoice_stage === "balance" ? "Balance invoice" : "";
+  return <div className="mt-2">
+    <small className="block mb-1">{stage}{overdue && <em className="tag-overdue">Overdue</em>}{paid > 0 && <em className="tag-part">Part-paid</em>}</small>
+    <SendButtons phone={row.customer_phone} email={row.customer_email} subject={"NGMS invoice " + String(row.reference)} message={invoiceMessage(row.customer_name, row.reference, balance, row.due_date)}/>
+    <small className="module-footnote block">Save the PDF and attach it to the message.</small>
+  </div>;
+}
+
 function CommercialDocumentActions({ moduleKey, row, onUpdated, enquiries }: { moduleKey: "quotes"|"invoices"; row: AdminRow; onUpdated: () => void; enquiries: AdminRow[] }) {
   const documentComplete = Boolean(row.reference) && ["Complete","OK"].includes(String(row.integrity_status ?? "")) && Number(row.line_item_count) > 0;
   return <div className="min-w-[260px]">
-    <CommercialDocumentDetails id={String(row.id ?? "")}/>
+    <CommercialDocumentDetails key={String(row.amount_cents)} id={String(row.id ?? "")}/>
     {!documentComplete ? <small className="module-footnote block mt-2">Legacy record — {String(row.integrity_status ?? "incomplete")}. Customer issue, payment and job-conversion actions are blocked until the document is accurately reconstructed.</small>
     : moduleKey === "quotes" ? <>
-      {(row.status === "Draft" || row.status === "Sent") && <ShareQuotationAction row={row} onUpdated={onUpdated} enquiries={enquiries}/>}
+      {(row.status === "Draft" || row.status === "Sent") && <ShareQuotationAction row={row} enquiries={enquiries}/>}
       {row.status === "Accepted" && (row.job_id
         ? <div className="mt-2"><span className="preview-pill">JOB CREATED</span><small className="module-footnote block mt-1">{String(row.job_id)}</small></div>
         : <ConvertQuotationToJobAction row={row} onUpdated={onUpdated}/>) }
       {row.status === "Declined" && <small className="text-mist block mt-2">Customer declined this quotation.</small>}
-    </> : <InvoicePaymentsPanel row={row} onUpdated={onUpdated}/>}
+    </> : <>
+      <InvoiceState row={row}/>
+      <BillFullAmountAction row={row} onUpdated={onUpdated}/>
+      <InvoicePaymentsPanel row={row} onUpdated={onUpdated}/>
+    </>}
   </div>;
 }
 
@@ -795,9 +849,10 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
   const [customers, setCustomers] = useState<AdminRow[]>([]);
   const [acceptedQuotes, setAcceptedQuotes] = useState<AdminRow[]>([]);
   const [enquiryRows, setEnquiryRows] = useState<AdminRow[]>([]);
-  const [quoteLines, setQuoteLines] = useState<Array<{ description: string; quantity: string; unit: string; unit_price: string }>>([
-    { description: "", quantity: "1", unit: "item", unit_price: "" },
-  ]);
+  const [quoteLines, setQuoteLines] = useState<QuoteLineDraft[]>([emptyQuoteLine()]);
+  const [buyingList, setBuyingList] = useState<BuyingItem[]>([]);
+  const [discount, setDiscount] = useState("0");
+  const [costs, setCosts] = useState<QuoteCosts>(emptyCosts());
   const [showCustomerForm, setShowCustomerForm] = useState(false);
   const [newCustomerId, setNewCustomerId] = useState("");
   const [loading, setLoading] = useState(false);
@@ -917,12 +972,18 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
           kind: "Quotation",
           customer_id: customerId,
           lines,
+          materials: buyingList,
+          labour_cost: Math.round(Number(costs.labourHours || 0) * Number(costs.labourRate || 0) * 100) / 100,
+          transport_cost: Number(costs.transport || 0),
           discount_amount: discount,
           vat_enabled: data.get("vat_enabled") === "on",
           notes: String(data.get("notes") ?? "").trim(),
         });
         setActionMessage("Formal quotation created in HostAfrica MySQL. Its NGMS reference and item lines have been saved.");
-        setQuoteLines([{ description: "", quantity: "1", unit: "item", unit_price: "" }]);
+        setQuoteLines([emptyQuoteLine()]);
+        setBuyingList([]);
+        setDiscount("0");
+        setCosts(emptyCosts());
         form.reset();
         setShowCreate(false);
         setRefreshVersion((version) => version + 1);
@@ -1067,7 +1128,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
     {moduleKey === "calendar" && <CalendarFeedPanel/>}
 
     {canCreate && <section className="action-panel">
-      <div className="action-panel-head"><div><strong>Create {moduleKey==="enquiries"?"enquiry":moduleKey==="jobs"?"job":moduleKey==="quotes"?"quotation":"invoice"}</strong><small>New records are created in the isolated HostAfrica staging database.</small></div>
+      <div className="action-panel-head"><div><strong>Create {moduleKey==="enquiries"?"enquiry":moduleKey==="jobs"?"job":moduleKey==="quotes"?"quotation":"invoice"}</strong><small>New records are saved to the NGMS database.</small></div>
         <div className="flex gap-2 flex-wrap">
           {(moduleKey === "quotes" || moduleKey === "invoices") && <button type="button" className="button button-outline button-dark-outline" onClick={()=>{setShowCustomerForm(v=>!v);setActionError("");}} disabled={!writesEnabled||!apiConfigured}>{showCustomerForm?"Close customer form":"+ Add customer"}</button>}
           <button type="button" className="button button-orange" onClick={()=>{setShowCreate(v=>!v);setActionMessage("");setActionError("");}} disabled={!writesEnabled||!apiConfigured}>{showCreate?"Close form":"+ New record"}</button>
@@ -1083,18 +1144,8 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
             </select>
           </label>
           {!customers.length && <p className="admin-form-wide guardrail-message">There are no CRM customers in the HostAfrica database yet. Add a customer before creating a formal quotation.</p>}
-          <div className="admin-form-wide">
-            <strong>Quotation line items</strong>
-            {quoteLines.map((line,index)=><div key={index} className="admin-form-grid mt-3 border border-darkgrey rounded-card p-3">
-              <label className="admin-form-wide">Description<input value={line.description} onChange={(event)=>setQuoteLines((current)=>current.map((item,i)=>i===index?{...item,description:event.target.value}:item))} required maxLength={240} placeholder="e.g. Solar panel cleaning — labour"/></label>
-              <label>Quantity<input type="number" min="0.001" max="100000" step="0.001" value={line.quantity} onChange={(event)=>setQuoteLines((current)=>current.map((item,i)=>i===index?{...item,quantity:event.target.value}:item))} required/></label>
-              <label>Unit<input value={line.unit} onChange={(event)=>setQuoteLines((current)=>current.map((item,i)=>i===index?{...item,unit:event.target.value}:item))} maxLength={24}/></label>
-              <label>Unit price (ZAR)<input type="number" min="0" max="10000000" step="0.01" value={line.unit_price} onChange={(event)=>setQuoteLines((current)=>current.map((item,i)=>i===index?{...item,unit_price:event.target.value}:item))} required/></label>
-              <div className="form-actions"><button type="button" className="button button-small button-outline button-dark-outline" onClick={()=>setQuoteLines((current)=>current.filter((_,i)=>i!==index))} disabled={quoteLines.length===1}>Remove line</button></div>
-            </div>)}
-            <button type="button" className="button button-small button-outline button-dark-outline mt-3" onClick={()=>setQuoteLines((current)=>[...current,{description:"",quantity:"1",unit:"item",unit_price:""}])}>+ Add line item</button>
-          </div>
-          <label>Discount (ZAR)<input name="discount_amount" type="number" min="0" step="0.01" defaultValue="0"/></label>
+          <QuoteLinesEditor lines={quoteLines} setLines={setQuoteLines} buying={buyingList} setBuying={setBuyingList}/>
+          <QuoteSummary lines={quoteLines} setLines={setQuoteLines} buying={buyingList} discount={discount} setDiscount={setDiscount} costs={costs} setCosts={setCosts}/>
           <label className="flex items-center gap-2"><input name="vat_enabled" type="checkbox" className="w-4 h-4"/> Apply VAT using saved NGMS settings</label>
           <label className="admin-form-wide">Quotation notes<textarea name="notes" rows={3} maxLength={4000} placeholder="Scope, exclusions, access notes or payment terms"/></label>
           <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving||!customers.length}>{saving?"Saving…":"Create formal quotation"}</button><span>Creates an NGMS reference and stores the itemised lines in HostAfrica MySQL.</span></div>
@@ -1117,7 +1168,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
           <label>Area / suburb<input name="area" maxLength={160} autoComplete="off"/></label>
           {moduleKey==="enquiries"&&<><label>Phone<input name="phone" type="tel" maxLength={40} autoComplete="off"/></label><label>Email<input name="email" type="email" maxLength={254} autoComplete="off"/></label></>}
           <label className="admin-form-wide">Job details<textarea name="details" rows={3} maxLength={4000}/></label>
-          <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Create record"}</button><span>Records are written only to the separate HostAfrica staging database.</span></div>
+          <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Create record"}</button><span>Records are saved to the NGMS database.</span></div>
         </>}
       </form>}
       {showCustomerForm&&writesEnabled&&apiConfigured&&(moduleKey==="quotes"||moduleKey==="invoices")&&<form className="admin-form-grid mt-4 border-t border-darkgrey pt-4" onSubmit={handleCustomerCreate}>
@@ -1128,7 +1179,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
         <label>Email<input name="primary_email" type="email" maxLength={254}/></label>
         <label className="admin-form-wide">Service address<input name="service_address" maxLength={1000}/></label>
         <label className="admin-form-wide">Billing address<input name="billing_address" maxLength={1000}/></label>
-        <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Save customer"}</button><span>Customer details are stored in the separate HostAfrica staging CRM.</span></div>
+        <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Save customer"}</button><span>Customer details are saved to the NGMS CRM.</span></div>
       </form>}
     </section>}
 
@@ -1156,13 +1207,13 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
       :!apiConfigured?<div className="table-empty"><span aria-hidden="true">⌁</span><h2>NGMS API UNAVAILABLE.</h2><p>The same-origin HostAfrica API is not responding. Check the Node.js application and MySQL configuration.</p></div>
       :rows.length===0?<div className="table-empty"><span aria-hidden="true">▤</span><h2>NO RECORDS RETURNED.</h2><p>The HostAfrica API returned an empty collection for this module.</p></div>
       :visibleRows.length===0?<div className="table-empty"><span aria-hidden="true">⌕</span><h2>NO MATCHES.</h2><p>Try a different search term.</p></div>
-      :<div className="table-scroll"><table><thead><tr>{module.columns.map((column)=><th key={column.key}>{column.label}</th>)}{moduleKey==="media"&&<><th>Preview</th><th>Asset management</th></>}{(moduleKey==="quotes"||moduleKey==="invoices")&&<th>Document workflow</th>}{moduleKey==="enquiries"&&<th>CRM / quotation workflow</th>}{moduleKey==="jobs"&&<th>Photos</th>}{writesEnabled&&["enquiries","jobs","quotes","invoices","calendar"].includes(moduleKey)&&module.resource&&["enquiries","jobs","documents","schedules"].includes(module.resource)&&<th>Status action</th>}</tr></thead>
-        <tbody>{visibleRows.map((row,index)=><tr key={String(row.id??row.content_key??index)}>{module.columns.map((column)=><td key={column.key}>{displayValue(column.key,row[column.key])}</td>)}{moduleKey==="media"&&<><td><AdminMediaPreview key={String(row.id)+"-"+String(row.updated_at??row.size_bytes)} row={row}/></td><td><MediaItemActions key={String(row.id)} row={row} apiConfigured={apiConfigured} writesEnabled={writesEnabled} onUpdated={()=>setRefreshVersion((version)=>version+1)}/></td></>}{(moduleKey==="quotes"||moduleKey==="invoices")&&<td><CommercialDocumentActions moduleKey={moduleKey} row={row} enquiries={enquiryRows} onUpdated={()=>setRefreshVersion((version)=>version+1)}/></td>}{moduleKey==="jobs"&&<td><a className="button button-small button-orange" href={"/admin/job-photos/"+encodeURIComponent(String(row.id))}>Photos</a></td>}{moduleKey==="enquiries"&&<td><ConvertEnquiryToCrmAction row={row} onUpdated={()=>setRefreshVersion((version)=>version+1)}/></td>}{writesEnabled&&["enquiries","jobs","quotes","invoices","calendar"].includes(moduleKey)&&module.resource&&["enquiries","jobs","documents","schedules"].includes(module.resource)&&<td>{module.resource === "documents" && !row.reference ? <small className="module-footnote">Legacy document — read-only</small> : <StatusEditor key={String(row.id)+"-"+String(row.status)} resource={module.resource as "enquiries"|"jobs"|"documents"|"schedules"} statusOptions={module.resource === "documents" ? (module.kind === "Quotation" ? QUOTE_STATUS_OPTIONS : INVOICE_STATUS_OPTIONS) : module.resource === "schedules" ? SCHEDULE_STATUS_OPTIONS : STATUS_OPTIONS[module.resource as "enquiries"|"jobs"]} row={row} onSaved={()=>setRefreshVersion((version)=>version+1)}/>}</td>}</tr>)}</tbody></table></div>}
+      :<div className={"table-scroll"+(moduleKey==="quotes"||moduleKey==="invoices"?" doc-cards":"")}><table><thead><tr>{module.columns.map((column)=><th key={column.key}>{column.label}</th>)}{moduleKey==="media"&&<><th>Preview</th><th>Asset management</th></>}{(moduleKey==="quotes"||moduleKey==="invoices")&&<th>Document workflow</th>}{moduleKey==="enquiries"&&<th>CRM / quotation workflow</th>}{moduleKey==="jobs"&&<th>Photos</th>}{writesEnabled&&["enquiries","jobs","quotes","invoices","calendar"].includes(moduleKey)&&module.resource&&["enquiries","jobs","documents","schedules"].includes(module.resource)&&<th>Status action</th>}</tr></thead>
+        <tbody>{visibleRows.map((row,index)=><tr key={String(row.id??row.content_key??index)}>{module.columns.map((column)=><td key={column.key} data-label={column.label}>{displayValue(column.key,row[column.key])}</td>)}{moduleKey==="media"&&<><td><AdminMediaPreview key={String(row.id)+"-"+String(row.updated_at??row.size_bytes)} row={row}/></td><td><MediaItemActions key={String(row.id)} row={row} apiConfigured={apiConfigured} writesEnabled={writesEnabled} onUpdated={()=>setRefreshVersion((version)=>version+1)}/></td></>}{(moduleKey==="quotes"||moduleKey==="invoices")&&<td><CommercialDocumentActions moduleKey={moduleKey} row={row} enquiries={enquiryRows} onUpdated={()=>setRefreshVersion((version)=>version+1)}/></td>}{moduleKey==="jobs"&&<td><a className="button button-small button-orange" href={"/admin/job-photos/"+encodeURIComponent(String(row.id))}>Photos</a></td>}{moduleKey==="enquiries"&&<td><ConvertEnquiryToCrmAction row={row} onUpdated={()=>setRefreshVersion((version)=>version+1)}/></td>}{writesEnabled&&["enquiries","jobs","quotes","invoices","calendar"].includes(moduleKey)&&module.resource&&["enquiries","jobs","documents","schedules"].includes(module.resource)&&<td>{module.resource === "documents" && !row.reference ? <small className="module-footnote">Legacy document — read-only</small> : <StatusEditor key={String(row.id)+"-"+String(row.status)} resource={module.resource as "enquiries"|"jobs"|"documents"|"schedules"} statusOptions={module.resource === "documents" ? (module.kind === "Quotation" ? QUOTE_STATUS_OPTIONS : INVOICE_STATUS_OPTIONS) : module.resource === "schedules" ? SCHEDULE_STATUS_OPTIONS : STATUS_OPTIONS[module.resource as "enquiries"|"jobs"]} row={row} onSaved={()=>setRefreshVersion((version)=>version+1)}/>}</td>}</tr>)}</tbody></table></div>}
     </section>
     {moduleKey==="reports"&&<p className="module-footnote">Commercial value figures include only referenced documents with at least one line item whose total equals the saved subtotal. Incomplete legacy documents are counted separately, not treated as verified turnover or revenue.</p>}
     {moduleKey==="settings"&&<p className="module-footnote">This screen does not expose Access policies, API secrets, DNS, or production credentials. VAT preferences are reviewed here; changes to financial settings remain a separately guarded action.</p>}
     {moduleKey==="invoices"&&<p className="module-footnote">Invoices are generated only from accepted quotations. The payment ledger tracks partial payments, prevents overpayment and marks an invoice Paid only when its allocated payments cover the full value. Refunds, reversals and credit-note allocation remain separate work.</p>}
     {moduleKey==="content"&&<p className="module-footnote">The CMS has versioned drafts, independent approval, publication history, audit logging and rollback controls. Editing and publishing remain blocked until the CMS-specific preview gate is approved.</p>}
-    <p className="module-footnote">Preview write controls require NEXT_PUBLIC_NGMS_ENABLE_PREVIEW_WRITES=true. Every protected action verifies the NGMS administrator session on the server.</p>
+    <p className="module-footnote">Every protected action verifies the NGMS administrator session on the server.</p>
   </div>;
 }

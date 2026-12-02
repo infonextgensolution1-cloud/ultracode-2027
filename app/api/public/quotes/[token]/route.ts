@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { execute, executeOn, row, rows, transaction } from "@/lib/server/db";
 import { assertSameOrigin } from "@/lib/server/auth";
+import { createStageInvoice, ensureJob } from "@/lib/server/billing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,22 +58,18 @@ export async function POST(request: Request, context: Context) {
       if (link.used_at || link.decision) throw new Error("A decision has already been recorded for this quotation.");
       if (link.kind !== "Quotation" || link.document_status !== "Sent") throw new Error("This quotation is no longer awaiting a decision.");
 
-      let jobId: string | null = null;
+      let job: { id: string; reference: string } | null = null;
       if (decision === "Accepted") {
-        jobId = randomUUID();
-        const jobReference = "JOB-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + jobId.slice(0,6).toUpperCase();
-        await executeOn(connection,
-          "INSERT INTO jobs (id,reference,customer_id,source_document_id,customer_name,service,area,details,status) VALUES (?,?,?,?,?,?,?,?, 'New')",
-          [jobId,jobReference,link.customer_id,link.document_id,link.customer_name,link.service || "Property maintenance",link.area || "",link.details || ""],
-        );
         await executeOn(connection,"UPDATE documents SET status='Accepted' WHERE id=?",[link.document_id]);
+        job = await ensureJob(connection,String(link.document_id),link);
+        await createStageInvoice(connection,String(link.document_id),"deposit");
         await executeOn(connection,"UPDATE enquiries SET status='Converted' WHERE id=?",[link.enquiry_id]);
       } else {
         await executeOn(connection,"UPDATE documents SET status='Declined' WHERE id=?",[link.document_id]);
         await executeOn(connection,"UPDATE enquiries SET status='Closed' WHERE id=?",[link.enquiry_id]);
       }
-      await executeOn(connection,"UPDATE quote_public_links SET decision=?,used_at=UTC_TIMESTAMP(),job_id=? WHERE token_hash=?",[decision,jobId,hash]);
-      return {saved:true,decision,reference:String(link.reference),job_id:jobId};
+      await executeOn(connection,"UPDATE quote_public_links SET decision=?,used_at=UTC_TIMESTAMP(),job_id=? WHERE token_hash=?",[decision,job?.id ?? null,hash]);
+      return {saved:true,decision,reference:String(link.reference),job_id:job?.id ?? null,job_reference:job?.reference ?? null};
     });
     return NextResponse.json(result,{headers:{"Cache-Control":"no-store"}});
   } catch(error) {

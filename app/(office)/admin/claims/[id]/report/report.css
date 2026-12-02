@@ -1,0 +1,6 @@
+.report-photos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.report-photos figure{margin:0;break-inside:avoid}
+.report-photos img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f3f2ef}
+.report-photos figcaption{font-size:12px}
+.report-sign{display:flex;gap:24px;flex-wrap:wrap;margin-top:36px}
+@media (max-width:600px){.report-photos{grid-template-columns:1fr}}

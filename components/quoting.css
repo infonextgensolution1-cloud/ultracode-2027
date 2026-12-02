@@ -1,0 +1,64 @@
+.quote-builder{display:flex;flex-direction:column;gap:12px;min-width:0}
+.quote-builder fieldset{border:1px solid #d6d3ce;border-top:3px solid #ff6a00;border-radius:4px;padding:12px;margin:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.quote-builder legend{font-weight:800;padding:0 6px}
+.quote-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.quote-row>label{flex:1 1 130px}
+.quote-row>.quote-grow{flex:3 1 240px}
+.quote-line{border:1px solid #d6d3ce;border-radius:4px;padding:10px}
+.quote-rates{display:flex;gap:6px}
+.quote-materials{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.admin-form-grid .quote-check,.quote-check{flex-direction:row;align-items:center;gap:8px;min-height:32px}
+.admin-form-grid .quote-check input{width:18px;min-height:18px;flex:none}
+.quote-builder summary{cursor:pointer;font-weight:800;min-height:32px}
+.quote-warning{color:#b3261e;font-weight:700}
+.quote-total{margin-left:auto}
+.claim-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;list-style:none;margin:10px 0;padding:0}
+.claim-photos li{border:1px solid #d6d3ce;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.claim-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px}
+.claim-photos input{width:100%;min-height:36px;padding:6px;border:1px solid #c9c9c9}
+.claim-block{padding:18px;margin-top:20px}
+
+.quote-send{display:inline-flex;gap:8px;flex-wrap:wrap}
+.action-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:24px}
+.action-group{background:#fff;color:#0b0b0c;border:1px solid #d6d3ce;border-top:4px solid #ff6a00;border-radius:8px;padding:16px;min-width:0}
+.action-group-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.action-group h3{font-size:16px;margin:0}
+.action-group h3 span{background:#0b0b0c;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;margin-left:6px}
+.action-group ul{list-style:none;margin:8px 0 0;padding:0;max-height:360px;overflow:auto}
+.action-group li{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 0;border-top:1px solid #d6d3ce;overflow-wrap:anywhere}
+.action-group p,.action-group li span{color:#55534f;font-size:14px}
+.action-group li .quote-send .button-orange{background:var(--orange);border-color:var(--orange);color:#0b0b0c}
+.action-group li .quote-send .button-outline{background:#fff;border-color:#8a8a8a;color:#0b0b0c}
+.tag-overdue,.tag-part{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;color:#fff;background:#b3261e}
+.tag-part{background:#8a5300}
+.quote-profit{max-width:340px;margin:8px 0}
+.quote-profit div{display:flex;justify-content:space-between;gap:12px}
+.quote-profit dd{margin:0}
+.quote-profit-total{font-weight:700;border-top:2px solid #ff6a00}
+
+/* Quotations and invoices become stacked cards on phones. */
+@media (max-width:640px){
+  .table-scroll.doc-cards table,.doc-cards tbody,.doc-cards tr,.doc-cards td{display:block;width:100%;min-width:0}
+  .doc-cards thead{display:none}
+  .doc-cards tr{border-bottom:4px solid #d6d3ce;padding:8px 0}
+  .doc-cards td{border:0;padding:4px 16px;overflow-wrap:anywhere}
+  .doc-cards td[data-label]{display:flex;justify-content:space-between;gap:12px;text-align:right}
+  .doc-cards td[data-label]::before{content:attr(data-label);font-weight:700;text-align:left}
+  .doc-cards td>div{min-width:0!important;max-width:100%}
+}
+
+/* Client quotation: stacked lines on phones, clean page when saved as PDF. */
+@media screen and (max-width:640px){
+  .quote-lines,.quote-lines tbody,.quote-lines tr,.quote-lines td{display:block;width:100%;min-width:0}
+  .quote-lines thead{display:none}
+  .quote-lines td[data-label]{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+  .quote-lines td[data-label]::before{content:attr(data-label)}
+}
+@media print{
+  html:has(.quote-lines),body:has(.quote-lines){background:#fff!important}
+  .public-app:has(.quote-lines) .prose-panel div:has(> h3){display:none!important}
+  .public-app:has(.quote-lines) :is(.site-header,.site-footer,.mobile-quick-cta,.page-intro,.skip-link){display:none!important}
+  .public-app:has(.quote-lines),.public-app:has(.quote-lines) :is(.page-section,.prose-panel){background:#fff!important;border:0!important;box-shadow:none!important;padding:0!important}
+  .public-app:has(.quote-lines) .prose-panel *{color:#0b0b0c!important}
+  .quote-lines{min-width:0!important}
+}
