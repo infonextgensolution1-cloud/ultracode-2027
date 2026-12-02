@@ -632,3 +632,9 @@
   .ng26-marquee__row { flex-wrap: wrap; }
   body:has(.ng26) a[data-site-marketing].fixed { animation: none; }
 }
+
+/* Desktop only: hero photo at about double the area. */
+@media (min-width: 1280px) {
+  .ng26-hero .ng26-hero__grid { max-width: 1560px; width: calc(100% - 64px); grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr); gap: 48px; }
+  .ng26-hero .ng26-hero__media { aspect-ratio: auto; height: clamp(560px, calc(100vh - 280px), 780px); }
+}
