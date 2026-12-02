@@ -7,6 +7,7 @@ import { handleImports } from "@/lib/server/imports";
 import { authUrl, completeConnection, driveConfigured, driveStatus, fileAllPending, fileMedia, fileMediaQuietly, redirectUri } from "@/lib/server/drive";
 import { billFullAmount, createStageInvoice, ensureJob } from "@/lib/server/billing";
 import { handleTemplates } from "@/lib/server/templates";
+import { handleCommandCentre } from "@/lib/server/insights";
 import { actionList } from "@/lib/server/action-list";
 import { handleCatalog } from "@/lib/server/pricing";
 import { getMediaRecord, listMedia, readMediaBytes, removeMedia, replaceMedia, saveMedia, updateMedia } from "@/lib/server/media";
@@ -457,6 +458,9 @@ async function handleAdmin(request: Request, path: string[], user: StaffUser): P
   const method = request.method.toUpperCase();
   const [resource, id, action, extraId] = path;
   const input = method === "POST" || method === "PATCH" || method === "PUT" ? await bodyOf(request) : {};
+
+  const centre = await handleCommandCentre(request, method, path, input, user);
+  if (centre) return centre as NextResponse;
 
   if (resource === "action-list" && !id && method === "GET") return send(await actionList());
   if (resource === "quote-templates") {

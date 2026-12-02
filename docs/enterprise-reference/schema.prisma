@@ -1,0 +1,493 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  SUPERADMIN
+  OPERATIONS_MANAGER
+  FIELD_SUPERVISOR
+  TECHNICIAN
+  SUBCONTRACTOR
+  CUSTOMER
+}
+
+enum CustomerType {
+  RESIDENTIAL
+  COMMERCIAL
+  BODY_CORPORATE
+  INDUSTRIAL
+  AGRICULTURAL
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  ASSESSMENT
+  QUOTE_REQUIRED
+  QUOTE_SENT
+  WON
+  LOST
+  ON_HOLD
+}
+
+enum LeadPriority {
+  HOT
+  WARM
+  COLD
+}
+
+enum QuoteStatus {
+  DRAFT
+  AWAITING_APPROVAL
+  SENT_TO_CLIENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum JobStatus {
+  READY_TO_SCHEDULE
+  SCHEDULED
+  EN_ROUTE
+  IN_PROGRESS
+  ON_HOLD_WEATHER
+  ON_HOLD_MATERIALS
+  COMPLETED
+  AUDITED_AND_CLOSED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID_IN_FULL
+  OVERDUE
+  VOID
+}
+
+enum InvoiceKind {
+  DEPOSIT
+  BALANCE
+  FULL
+}
+
+enum ServiceCategory {
+  SOLAR_CLEANING
+  PAINTING
+  WATERPROOFING
+  PLUMBING
+  ELECTRICAL
+  PAVING
+  POOL_FIBRE_LINING
+  HIGH_PRESSURE_CLEANING
+  STEELWORK_WELDING
+  HANDYMAN
+  RUBBLE_REMOVAL
+  BODY_CORPORATE_FACILITIES
+}
+
+enum DocumentFolder {
+  QUOTES
+  INVOICES
+  PURCHASE_RECEIPTS
+  COC_CERTIFICATES
+  SAFETY_FILES
+  JOB_COMPLETION_REPORTS
+  CUSTOMER_DOCUMENTS
+  OTHER
+}
+
+enum MediaStatus {
+  DRAFT
+  APPROVED
+  ARCHIVED
+}
+
+enum ReviewSource {
+  GOOGLE
+  WEBSITE
+  IMPORTED
+}
+
+model User {
+  id             String       @id @default(uuid())
+  email          String       @unique
+  passwordHash   String
+  fullName       String
+  phone          String?
+  role           Role         @default(TECHNICIAN)
+  isActive       Boolean      @default(true)
+  customerId     String?      @unique
+  customer       Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  portalInvitesCreated CustomerPortalInvite[] @relation("PortalInviteCreator")
+  assignedJobs   JobWorker[]
+  uploadedMedia  MediaAsset[] @relation("MediaUploader")
+  assignedServiceImages ServiceImage[] @relation("ServiceImageAssigner")
+  uploadedDocs   VaultDocument[] @relation("DocumentUploader")
+  assignedLeads  Enquiry[]    @relation("LeadAssignee")
+  auditLogs      AuditLog[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Customer {
+  id            String       @id @default(uuid())
+  type          CustomerType @default(RESIDENTIAL)
+  companyName   String?
+  contactPerson String
+  email         String?
+  phone         String
+  whatsapp      String?
+  taxNumber     String?
+  notes         String?      @db.Text
+  properties    Property[]
+  enquiries     Enquiry[]
+  quotes        Quote[]
+  jobs          Job[]
+  invoices      Invoice[]
+  portalUser    User?
+  portalInvites CustomerPortalInvite[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([phone])
+  @@index([email])
+}
+
+model CustomerPortalInvite {
+  id          String    @id @default(uuid())
+  customerId  String
+  customer    Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  email       String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  revokedAt   DateTime?
+  createdById String
+  createdBy   User      @relation("PortalInviteCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime  @default(now())
+
+  @@index([customerId, createdAt])
+  @@index([email, expiresAt])
+  @@index([createdById])
+}
+
+model Property {
+  id           String    @id @default(uuid())
+  customerId   String
+  customer     Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  addressLine1 String
+  addressLine2 String?
+  suburb       String
+  city         String    @default("Western Cape")
+  postalCode   String?
+  accessNotes  String?   @db.Text
+  jobs         Job[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Enquiry {
+  id                 String          @id @default(uuid())
+  customerId         String?
+  customer           Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerName       String
+  email              String?
+  phone              String
+  suburb             String
+  targetCategory     ServiceCategory
+  customerType       CustomerType    @default(RESIDENTIAL)
+  message            String          @db.Text
+  status             LeadStatus      @default(NEW)
+  priority           LeadPriority?
+  assignedToId       String?
+  assignedTo         User?           @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  privacyAcceptedAt  DateTime
+  aiSummary          String?         @db.Text
+  estimatedValue     Decimal?        @db.Decimal(12, 2)
+  quotes             Quote[]
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([phone])
+  @@index([assignedToId])
+}
+
+model Quote {
+  id              String      @id @default(uuid())
+  quoteNumber     String      @unique
+  customerId      String
+  customer        Customer    @relation(fields: [customerId], references: [id])
+  enquiryId       String?
+  enquiry         Enquiry?    @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  status          QuoteStatus @default(DRAFT)
+  items           QuoteItem[]
+  subtotalAmount  Decimal     @db.Decimal(12, 2)
+  vatRatePercent  Decimal     @default(15.00) @db.Decimal(5, 2)
+  vatAmount       Decimal     @db.Decimal(12, 2)
+  totalAmount     Decimal     @db.Decimal(12, 2)
+  termsConditions String      @db.Text
+  validUntil      DateTime
+  job             Job?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model QuoteItem {
+  id          String  @id @default(uuid())
+  quoteId     String
+  quote       Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Decimal @db.Decimal(10, 2)
+  unit        String
+  unitPrice   Decimal @db.Decimal(12, 2)
+  lineTotal   Decimal @db.Decimal(12, 2)
+  isLabour    Boolean @default(false)
+}
+
+model Job {
+  id             String          @id @default(uuid())
+  jobNumber      String          @unique
+  quoteId        String?         @unique
+  quote          Quote?          @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  customerId     String
+  customer       Customer        @relation(fields: [customerId], references: [id])
+  propertyId     String
+  property       Property        @relation(fields: [propertyId], references: [id])
+  category       ServiceCategory
+  status         JobStatus       @default(READY_TO_SCHEDULE)
+  scheduledStart DateTime?
+  scheduledEnd   DateTime?
+  actualStart    DateTime?
+  actualEnd      DateTime?
+  scopeOfWork    String          @db.Text
+  safetyNotes    String?         @db.Text
+  workers        JobWorker[]
+  expenses       JobExpense[]
+  invoices       Invoice[]
+  purchaseOrders PurchaseOrder[]
+  mediaPairs     BeforeAfterPair[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([status, scheduledStart])
+}
+
+model JobWorker {
+  id       String  @id @default(uuid())
+  jobId    String
+  job      Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User    @relation(fields: [userId], references: [id])
+  isLead   Boolean @default(false)
+  wageRate Decimal? @db.Decimal(10, 2)
+
+  @@unique([jobId, userId])
+}
+
+model Supplier {
+  id           String             @id @default(uuid())
+  name         String
+  contactName  String?
+  email        String?
+  phone        String?
+  address      String?
+  accountRef   String?
+  materials    SupplierMaterial[]
+  purchases    PurchaseOrder[]
+  expenses     JobExpense[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+}
+
+model SupplierMaterial {
+  id              String   @id @default(uuid())
+  supplierId      String
+  supplier        Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  skuCode         String   @unique
+  name            String
+  unitOfMeasure   String
+  costPriceZAR    Decimal  @db.Decimal(12, 2)
+  defaultMarkup   Decimal  @default(20.00) @db.Decimal(5, 2)
+  stockOnHand     Decimal  @default(0) @db.Decimal(12, 2)
+  updatedAt       DateTime @updatedAt
+}
+
+model PurchaseOrder {
+  id              String              @id @default(uuid())
+  poNumber        String              @unique
+  supplierId      String
+  supplier        Supplier            @relation(fields: [supplierId], references: [id])
+  jobId           String?
+  job             Job?                @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  receiptDocumentId String?            @unique
+  invoiceNumber   String?
+  items           PurchaseOrderItem[]
+  totalAmountZAR  Decimal             @db.Decimal(12, 2)
+  vatAmountZAR    Decimal             @db.Decimal(12, 2)
+  purchasedBy     String?
+  purchaseDate    DateTime            @default(now())
+  receipt         VaultDocument?       @relation(fields: [receiptDocumentId], references: [id], onDelete: SetNull)
+}
+
+model PurchaseOrderItem {
+  id              String        @id @default(uuid())
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  description     String
+  quantity        Decimal       @db.Decimal(10, 2)
+  unitPriceZAR    Decimal       @db.Decimal(12, 2)
+  lineTotalZAR    Decimal       @db.Decimal(12, 2)
+}
+
+model JobExpense {
+  id          String    @id @default(uuid())
+  jobId       String
+  job         Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  supplierId  String?
+  supplier    Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  description String
+  amountZAR   Decimal   @db.Decimal(12, 2)
+  receiptPath String?
+  createdAt   DateTime  @default(now())
+}
+
+model Invoice {
+  id            String        @id @default(uuid())
+  invoiceNumber String        @unique
+  customerId    String
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  jobId         String
+  job           Job           @relation(fields: [jobId], references: [id])
+  kind          InvoiceKind   @default(FULL)
+  description   String        @db.Text
+  vatEnabled    Boolean       @default(true)
+  subtotalZAR   Decimal       @db.Decimal(12, 2)
+  vatRate       Decimal       @default(15.00) @db.Decimal(5, 2)
+  vatAmountZAR  Decimal       @db.Decimal(12, 2)
+  totalZAR      Decimal       @db.Decimal(12, 2)
+  status        PaymentStatus @default(UNPAID)
+  dueDate       DateTime
+  payments      Payment[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([jobId, kind])
+}
+
+model Payment {
+  id          String   @id @default(uuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amountZAR   Decimal  @db.Decimal(12, 2)
+  paymentDate DateTime @default(now())
+  reference   String
+  receiptSent Boolean  @default(false)
+}
+
+model MediaAsset {
+  id             String      @id @default(uuid())
+  fileName       String
+  originalName   String
+  mimeType       String
+  sizeBytes      Int
+  storageKey     String      @unique
+  thumbStorageKey String?
+  category       ServiceCategory?
+  caption        String?
+  altText        String?
+  status         MediaStatus @default(DRAFT)
+  uploadedById   String?
+  uploadedBy     User?       @relation("MediaUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  beforePairs    BeforeAfterPair[] @relation("BeforeMedia")
+  afterPairs     BeforeAfterPair[] @relation("AfterMedia")
+  serviceImage    ServiceImage?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model BeforeAfterPair {
+  id           String     @id @default(uuid())
+  title        String
+  suburb       String?
+  category     ServiceCategory
+  jobId        String?
+  job          Job?       @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  beforeId     String
+  before       MediaAsset @relation("BeforeMedia", fields: [beforeId], references: [id])
+  afterId      String
+  after        MediaAsset @relation("AfterMedia", fields: [afterId], references: [id])
+  isPublished  Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+}
+
+model VaultDocument {
+  id             String         @id @default(uuid())
+  folder         DocumentFolder @default(OTHER)
+  fileName       String
+  originalName   String
+  fileExtension  String
+  fileSizeBytes  Int
+  storageKey     String         @unique
+  mimeType       String
+  title          String
+  entityType     String?
+  entityId       String?
+  purchaseOrder  PurchaseOrder?
+  uploadedById   String?
+  uploadedBy     User?          @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime       @default(now())
+
+  @@index([folder, createdAt])
+}
+
+model Review {
+  id              String         @id @default(uuid())
+  clientName      String
+  suburb          String?
+  serviceCategory ServiceCategory?
+  rating          Int
+  reviewText      String         @db.Text
+  source          ReviewSource   @default(WEBSITE)
+  sourceUrl       String?
+  isApproved      Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+}
+
+model BusinessSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+model ServiceImage {
+  id           String         @id @default(uuid())
+  category     ServiceCategory @unique
+  mediaAssetId String         @unique
+  mediaAsset   MediaAsset     @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  assignedById String?
+  assignedBy   User?          @relation("ServiceImageAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([assignedById])
+}

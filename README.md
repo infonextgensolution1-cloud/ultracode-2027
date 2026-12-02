@@ -20,10 +20,14 @@ Next.js app for NextGen Maintenance Solutions. Runs as a Node.js 22 application 
 3. Nightly backup cron (put the variables in a file only your account can read):
    `15 2 * * * set -a; . $HOME/ngms-backup.env; bash /path/to/app/scripts/backup.sh >> $HOME/ngms-backup.log 2>&1`
 
+## Admin upgrades
+See `docs/UPGRADES.md`.
+
 ## Local checks
 
     npm ci
     npm run typecheck
+    npm test
     npm run build
 
 ## Not yet migrated from the previous app
