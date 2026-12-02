@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import "./files.css";
 
 type Status = {
   configured: boolean; connected: boolean; account_email: string; connected_at: string | null;
@@ -47,11 +48,10 @@ export default function FilesClient() {
     await load(); setBusy(false);
   }
 
-  if (!status) return <section className="import-page"><p>Loading…</p></section>;
+  if (!status) return <section className="admin-page files-page"><p>Loading…</p></section>;
   return (
-    <section className="import-page">
-      <h1>File manager – Google Drive</h1>
-      <p className="muted">Every imported quote and invoice and every job photo is filed automatically into one folder tree in Google Drive. Drive on your PC and phone shows the same folders.</p>
+    <section className="admin-page files-page">
+      <div className="admin-page-top"><div><p className="eyebrow">NGMS / Files</p><h1>File manager</h1><p>Every imported quote and invoice and every job photo is filed automatically into one folder tree in Google Drive. Drive on your PC and phone shows the same folders.</p></div></div>
       {message && <p role="status"><strong>{message}</strong></p>}
 
       {!status.configured && <p className="import-warn">Google keys are not set on the server yet (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET).</p>}
@@ -61,7 +61,7 @@ export default function FilesClient() {
           <p>Connected as <strong>{status.account_email || "your Google account"}</strong>. Filed: <strong>{status.counts.Synced ?? 0}</strong>. Waiting: <strong>{status.unfiled}</strong>.</p>
           <p>
             <button className="button button-orange" disabled={busy || status.unfiled === 0} onClick={sync}>File {status.unfiled} waiting {status.unfiled === 1 ? "file" : "files"} now</button>{" "}
-            <button className="button" disabled={busy} onClick={connect}>Reconnect</button>
+            <button className="button button-dark-outline" disabled={busy} onClick={connect}>Reconnect</button>
           </p>
         </>
       )}
