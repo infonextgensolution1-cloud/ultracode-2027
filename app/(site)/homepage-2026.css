@@ -640,3 +640,6 @@
   /* Keep the headline on two lines in the narrower text column. */
   html body main h1#ng26-hero-title.ng26-hero__title { font-size: clamp(3.4rem, 5.2vw, 5.5rem) !important; }
 }
+
+/* Ticker under the hero: black band, lime words. */
+.ng26-marquee { background: var(--ink); color: #b7f34a; border-block-color: #b7f34a; }
