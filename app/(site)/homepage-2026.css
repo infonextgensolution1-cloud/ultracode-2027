@@ -637,4 +637,6 @@
 @media (min-width: 1280px) {
   .ng26-hero .ng26-hero__grid { max-width: 1560px; width: calc(100% - 64px); grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr); gap: 48px; }
   .ng26-hero .ng26-hero__media { aspect-ratio: auto; height: clamp(560px, calc(100vh - 280px), 780px); }
+  /* Keep the headline on two lines in the narrower text column. */
+  html body main h1#ng26-hero-title.ng26-hero__title { font-size: clamp(3.4rem, 5.2vw, 5.5rem) !important; }
 }
