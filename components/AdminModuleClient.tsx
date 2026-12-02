@@ -10,7 +10,7 @@ import { BuyingItem, emptyQuoteLine, QuoteLineDraft } from "@/lib/catalog";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
-  AdminRow, adminApiConfigurationMessage, adminApiErrorMessage, convertAcceptedQuotationToJob, createAdminCustomer, createAdminRecord, createAdminSchedule,
+  AdminRow, adminApiConfigurationMessage, adminApiErrorMessage, billInvoiceFullAmount, convertAcceptedQuotationToJob, createAdminCustomer, createAdminRecord, createAdminSchedule,
   createCommercialDocument, createCommercialShareLink, convertEnquiryToCustomer, getAdminApiBase, getAdminApiHealthUrl, getAdminMediaDownloadUrl,
   previewWritesEnabled, readAdminCollection, readAdminCustomers, readCommercialDocument, readCommercialDocuments,
   readInvoicePayments, recordInvoicePayment, updateAdminMediaMetadata, replaceAdminMedia, deleteAdminMedia, updateAdminStatus, updateCommercialDocumentStatus, uploadAdminMedia,
@@ -413,6 +413,26 @@ function ConvertEnquiryToCrmAction({ row, onUpdated }: { row: AdminRow; onUpdate
   </div>;
 }
 
+function BillFullAmountAction({ row, onUpdated }: { row: AdminRow; onUpdated: () => void }) {
+  const [saving,setSaving] = useState(false);
+  const [message,setMessage] = useState("");
+  if (row.invoice_stage !== "deposit" || row.status !== "Draft" || Number(row.paid_cents ?? 0) > 0) return null;
+  async function billFull() {
+    if (!previewWritesEnabled() || !row.id || saving) return;
+    if (!window.confirm("Change " + String(row.reference) + " from the 70% deposit to the full quotation amount?")) return;
+    setSaving(true); setMessage("");
+    try {
+      await billInvoiceFullAmount(String(row.id));
+      onUpdated();
+    } catch (error) { setMessage(adminApiErrorMessage(error)); }
+    finally { setSaving(false); }
+  }
+  return <div className="mt-2">
+    <button type="button" className="button button-small button-orange" onClick={billFull} disabled={!previewWritesEnabled()||saving||!row.id}>{saving ? "Updating…" : "Bill full amount"}</button>
+    {message && <small className="inline-feedback block mt-1" role="status">{message}</small>}
+  </div>;
+}
+
 function InvoiceState({ row }: { row: AdminRow }) {
   const paid = Number(row.paid_cents ?? 0), balance = Number(row.amount_cents ?? 0) - paid;
   if (balance <= 0 || row.status === "Cancelled") return null;
@@ -429,7 +449,7 @@ function InvoiceState({ row }: { row: AdminRow }) {
 function CommercialDocumentActions({ moduleKey, row, onUpdated, enquiries }: { moduleKey: "quotes"|"invoices"; row: AdminRow; onUpdated: () => void; enquiries: AdminRow[] }) {
   const documentComplete = Boolean(row.reference) && ["Complete","OK"].includes(String(row.integrity_status ?? "")) && Number(row.line_item_count) > 0;
   return <div className="min-w-[260px]">
-    <CommercialDocumentDetails id={String(row.id ?? "")}/>
+    <CommercialDocumentDetails key={String(row.amount_cents)} id={String(row.id ?? "")}/>
     {!documentComplete ? <small className="module-footnote block mt-2">Legacy record — {String(row.integrity_status ?? "incomplete")}. Customer issue, payment and job-conversion actions are blocked until the document is accurately reconstructed.</small>
     : moduleKey === "quotes" ? <>
       {(row.status === "Draft" || row.status === "Sent") && <ShareQuotationAction row={row} enquiries={enquiries}/>}
@@ -439,6 +459,7 @@ function CommercialDocumentActions({ moduleKey, row, onUpdated, enquiries }: { m
       {row.status === "Declined" && <small className="text-mist block mt-2">Customer declined this quotation.</small>}
     </> : <>
       <InvoiceState row={row}/>
+      <BillFullAmountAction row={row} onUpdated={onUpdated}/>
       <InvoicePaymentsPanel row={row} onUpdated={onUpdated}/>
     </>}
   </div>;

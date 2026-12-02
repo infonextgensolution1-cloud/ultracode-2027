@@ -5,7 +5,7 @@ import { execute, executeOn, getDb, row, rows, transaction } from "@/lib/server/
 import { handleClaims } from "@/lib/server/claims";
 import { handleImports } from "@/lib/server/imports";
 import { authUrl, completeConnection, driveConfigured, driveStatus, fileAllPending, fileMedia, fileMediaQuietly, redirectUri } from "@/lib/server/drive";
-import { createStageInvoice, ensureJob } from "@/lib/server/billing";
+import { billFullAmount, createStageInvoice, ensureJob } from "@/lib/server/billing";
 import { handleTemplates } from "@/lib/server/templates";
 import { actionList } from "@/lib/server/action-list";
 import { handleCatalog } from "@/lib/server/pricing";
@@ -767,6 +767,11 @@ function safeSlideUrl(value:string):string {
       const data = await invoicePayments(id,input,request,user);
       if (!data) return send({error:"Invoice not found."},404);
       return send(data,method==="POST"?201:200);
+    }
+    if (id && action === "bill-full" && method === "POST") {
+      await transaction(connection => billFullAmount(connection,id));
+      await audit(user,request,"bill_full_amount","invoice",id);
+      return send({item:await row("SELECT * FROM documents WHERE id=?",[id])});
     }
     if (id && action === "share" && method === "POST") return send(await shareQuotation(id,input,user,request),201);
     if (id && action === "convert-to-job" && method === "POST") return send({item:await convertAcceptedQuote(id,user)},201);

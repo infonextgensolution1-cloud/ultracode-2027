@@ -564,6 +564,11 @@ export async function recordInvoicePayment(
   }, true);
 }
 
+export async function billInvoiceFullAmount(id: string): Promise<void> {
+  if (!/^[A-Za-z0-9-]{1,100}$/.test(id)) throw new AdminApiError("The invoice identifier is not valid.", "invalid-response");
+  await requestPreviewJson<{ item?: AdminRow }>(`/api/admin/commercial-documents/${encodeURIComponent(id)}/bill-full`, { method: "POST" }, true);
+}
+
 export async function convertAcceptedQuotationToJob(id: string): Promise<AdminRow> {
   if (!/^[A-Za-z0-9-]{1,100}$/.test(id)) throw new AdminApiError("The quotation identifier is not valid.", "invalid-response");
   const result = await requestPreviewJson<{ item?: AdminRow }>(
