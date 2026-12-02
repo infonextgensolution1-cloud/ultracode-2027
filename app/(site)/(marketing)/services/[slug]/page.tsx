@@ -107,7 +107,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
         <div className="ngms-sd-section-label"><span>03</span><span>{isSolar ? "STRAIGHTFORWARD PRICING" : "SCOPE & DELIVERY"}</span></div>
         {isSolar ? (
           <div className="ngms-sd-pricing__layout">
-            <div><p className="ngms-sd-eyebrow">Solar panel cleaning</p><h2>Know where<br />you stand.</h2><p>Send a roof photo and your panel count on WhatsApp. We’ll confirm a price for your property, usually the same day.</p><a className="ngms-sd-text-link" href={whatsappLink("Hi NextGen, I'd like information about solar panel cleaning. I have ___ panels. Photo attached.")}>Send a photo for service information ↗</a></div>
+            <div><p className="ngms-sd-eyebrow">Solar panel cleaning</p><h2>Know where<br />you stand.</h2><p>Send a roof photo and your panel count on WhatsApp. We’ll confirm a price for your property, usually the same day.</p><a className="ngms-sd-text-link" href={whatsappLink("Hi NextGen, I'd like information about solar panel cleaning. I'll send a photo of my roof and the number of panels now.")}>Send a photo for service information ↗</a></div>
             <div className="ngms-sd-price-table"><div className="ngms-sd-price-table__head"><span>Panel / job size</span><span>Price</span></div>{SOLAR_TIERS.map((tier) => <div className="ngms-sd-price-table__row" key={tier.size}><span>{tier.size}</span><strong>{tier.price}</strong></div>)}<p>Prices exclude VAT. No callout fee in Strand, Gordon’s Bay or Somerset West. R350 callout outside the Helderberg Basin. Maintenance plans every 4–6 months qualify for 15% off and priority booking.</p></div>
           </div>
         ) : (
