@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
-import NgmsIcon from '@/components/NgmsIcon'
+import Image from 'next/image'
 import WhatsAppEnquiryForm from './WhatsAppEnquiryForm'
 import { SITE, whatsappLink } from '@/lib/site'
+import { Arrow, PhoneGlyph, SectionHead, WhatsAppGlyph } from '@/components/home2027/shared'
 
 const CONTACT_TITLE = 'Contact NextGen Solar Clean & Maintenance | Strand, Gordon’s Bay, Somerset West'
-const CONTACT_DESC = 'Call, WhatsApp or contact NextGen Solar Clean & Maintenance Solutions — Strand, Gordon’s Bay, Somerset West and the Overberg.'
+const CONTACT_DESC =
+  'Call, WhatsApp or contact NextGen Solar Clean & Maintenance Solutions — Strand, Gordon’s Bay, Somerset West and the Overberg.'
 
 export const metadata = {
   title: CONTACT_TITLE,
@@ -13,19 +15,10 @@ export const metadata = {
   openGraph: { title: CONTACT_TITLE, description: CONTACT_DESC, url: '/contact' },
 }
 
-const AREAS = [
-  'Strand',
-  'Gordon’s Bay',
-  'Somerset West',
-  'Helderberg Basin',
-  'Overberg',
-  'Stellenbosch',
-  'Paarl',
-  'Worcester',
-  'Cape Town',
-]
+const CORE_AREAS = ['Strand', 'Gordon’s Bay', 'Somerset West']
+const EXTENDED_AREAS = ['Helderberg Basin', 'Overberg', 'Stellenbosch', 'Paarl', 'Worcester', 'Cape Town']
 
-function ContactCard({
+function DirectCard({
   href,
   label,
   value,
@@ -39,16 +32,12 @@ function ContactCard({
   external?: boolean
 }) {
   return (
-    <a
-      href={href}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="group flex min-w-0 items-center justify-between gap-4 border border-white/15 bg-white/[0.035] px-4 py-4 transition duration-200 hover:-translate-y-1 hover:border-[#FF6A00] hover:bg-white/[0.07] sm:px-5"
-    >
-      <span className="min-w-0">
-        <span className="block font-heading text-lg font-bold uppercase tracking-wide text-white sm:text-xl">{label}</span>
-        <span className="block break-all text-sm text-white/65">{value}</span>
+    <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="ngx-direct__card">
+      <span>
+        <strong>{label}</strong>
+        <small>{value}</small>
       </span>
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-white/15 bg-black/30 text-white transition group-hover:border-[#FF6A00] group-hover:text-[#FF6A00]">
+      <span className="ngx-direct__ic" aria-hidden="true">
         {icon}
       </span>
     </a>
@@ -57,71 +46,109 @@ function ContactCard({
 
 export default function ContactPage() {
   return (
-    <main className="bg-[#0A0B0D] text-white">
-      {/* Cinematic industrial hero */}
-      <section className="relative isolate flex min-h-[560px] items-end overflow-hidden sm:min-h-[650px] lg:min-h-[710px]">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-20 bg-cover bg-center"
-          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2200&q=85')" }}
-        />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#08090B] via-[#08090B]/85 to-[#08090B]/25" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#08090B]/95 via-transparent to-black/25" />
-        <div className="wrap w-full pb-14 pt-28 sm:pb-20 lg:pb-24">
-          <p className="mb-5 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.24em] text-[#FF6A00]">
-            <span className="h-[2px] w-8 bg-[#FF6A00]" /> NextGen Solar Clean & Maintenance Solutions · Helderberg
-          </p>
-          <h1 className="max-w-4xl font-heading text-6xl font-extrabold uppercase leading-[0.82] tracking-[-0.055em] sm:text-8xl lg:text-[8.5rem]">
-            One call.
-            <br />
-            <span className="text-white">All solutions.</span>
-            <br />
-            <span className="text-transparent" style={{ WebkitTextStroke: '1px rgba(255,255,255,.68)' }}>LET’S TALK.</span>
-          </h1>
-          <p className="mt-7 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
-            Property maintenance, handled by one local team. Tell us what needs attention and we’ll help you plan the next step.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-3 border-2 border-[#FF6A00] bg-[#FF6A00] px-6 py-3 font-heading text-sm font-bold uppercase tracking-wide text-black transition hover:-translate-y-0.5 hover:bg-[#ff8126]">
-              WhatsApp our team <span aria-hidden="true">↗</span>
-            </a>
-            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" aria-label="Contact NextGen on WhatsApp" className="inline-flex min-h-12 items-center justify-center border-2 border-white/35 bg-black/25 px-5 text-[#B7FF00] transition hover:border-[#B7FF00]">
-              <NgmsIcon name="fast-reply" index={1} className="h-6 w-6" />
-            </a>
+    <main className="ngx">
+      <section className="ngx-subhero" aria-labelledby="ngx-contact-title">
+        <div className="ngx-subhero__bg" aria-hidden="true">
+          <Image
+            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            unoptimized
+          />
+        </div>
+        <div className="ngx-subhero__scrim" aria-hidden="true" />
+        <div className="ngx-wrap ngx-subhero__in">
+          <div>
+            <p className="ngx-kicker">
+              <span className="ngx-rule" aria-hidden="true" />
+              NextGen Solar Clean &amp; Maintenance Solutions · Helderberg
+            </p>
+            <h1 id="ngx-contact-title" className="ngx-subhero__title">
+              One call. <span className="ngx-o">Let’s talk.</span>
+            </h1>
+            <p className="ngx-subhero__lead">
+              Property maintenance, handled by one local team. Tell us what needs attention — send a photo on WhatsApp or
+              use the form below and we’ll come back with a clear written quote.
+            </p>
+            <div className="ngx-subhero__cta">
+              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="ngx-btn ngx-btn--orange">
+                <WhatsAppGlyph className="ngx-ic" />
+                WhatsApp our team
+              </a>
+              <a href={`tel:${SITE.phone}`} className="ngx-btn ngx-btn--line">
+                <PhoneGlyph className="ngx-ic" />
+                Call {SITE.phoneDisplay}
+              </a>
+            </div>
           </div>
-          <div className="mt-12 grid max-w-2xl grid-cols-3 border border-white/15 bg-black/25 backdrop-blur-sm">
-            <div className="border-r border-white/15 px-3 py-4 sm:px-5"><p className="font-heading text-xl font-bold uppercase sm:text-2xl">Local</p><p className="mt-1 text-[10px] uppercase tracking-wider text-white/55 sm:text-xs">Helderberg team</p></div>
-            <div className="border-r border-white/15 px-3 py-4 sm:px-5"><p className="font-heading text-xl font-bold uppercase sm:text-2xl">12+</p><p className="mt-1 text-[10px] uppercase tracking-wider text-white/55 sm:text-xs">Service categories</p></div>
-            <div className="px-3 py-4 sm:px-5"><p className="font-heading text-xl font-bold uppercase sm:text-2xl">One</p><p className="mt-1 text-[10px] uppercase tracking-wider text-white/55 sm:text-xs">Point of contact</p></div>
-          </div>
+
+          <ul className="ngx-subhero__stats" aria-label="Contact highlights">
+            <li>
+              <span>01 / Local</span>
+              <strong>3 Towns</strong>
+              <small>No callout fee locally</small>
+            </li>
+            <li>
+              <span>02 / Trades</span>
+              <strong>12</strong>
+              <small>Service categories</small>
+            </li>
+            <li>
+              <span>03 / Replies</span>
+              <strong>Same day</strong>
+              <small>Most WhatsApp quotes</small>
+            </li>
+          </ul>
         </div>
       </section>
 
-      {/* Warm editorial contact section */}
-      <section className="bg-[#F2EEE7] py-14 text-[#111214] sm:py-20 lg:py-24">
-        <div className="wrap">
-          <div className="mb-10 grid gap-6 lg:mb-14 lg:grid-cols-2 lg:items-end">
-            <div>
-              <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[#C4560A]">01 / Start a conversation</p>
-              <h2 className="font-heading text-5xl font-extrabold uppercase leading-[0.88] tracking-tight sm:text-7xl">Tell us what<br /><span className="text-transparent" style={{ WebkitTextStroke: '1px #8E8A83' }}>needs fixing.</span></h2>
-            </div>
-            <p className="max-w-lg text-base leading-relaxed text-[#56534E] lg:justify-self-end">
-              From a small repair to planned property maintenance, contact NextGen for a clear conversation about your project and the right next step.
-            </p>
-          </div>
+      <section className="ngx-sec ngx-sec--paper" aria-labelledby="ngx-form-title">
+        <div className="ngx-wrap">
+          <SectionHead
+            index="01"
+            label="Start a conversation"
+            id="ngx-form-title"
+            title="Tell us what"
+            accent="needs fixing."
+            tone="light"
+            sub="From a single repair to planned body corporate maintenance, get a straight conversation about scope, timing and price."
+          />
 
-          <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-            <div className="bg-[#111214] p-5 text-white sm:p-8">
-              <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-[#FF6A00]">Direct contact</p>
-              <div className="grid gap-3">
-                <ContactCard href="tel:+27631387945" label="Call our team" value="063 138 7945" icon={<NgmsIcon name="phone" index={0} className="h-7 w-7" />} />
-                <ContactCard href={whatsappLink()} label="WhatsApp" value="Message us directly" icon={<NgmsIcon name="fast-reply" index={1} className="h-7 w-7" />} external />
-                <ContactCard href={`mailto:${SITE.email}`} label="Email" value={SITE.email} icon={<NgmsIcon name="mail" index={3} className="h-7 w-7" />} />
-              </div>
-              <div className="mt-8 border-t border-white/15 pt-5">
-                <p className="text-xs uppercase tracking-[0.18em] text-white/45">Business hours</p>
-                <p className="mt-2 font-heading text-xl font-bold uppercase">Monday – Saturday</p>
-                <p className="text-sm text-white/65">07:00 – 19:00</p>
+          <div className="ngx-contact-grid">
+            <div className="ngx-direct">
+              <p className="ngx-label" style={{ marginBottom: 4 }}>
+                <span className="ngx-label__i">01</span>
+                <span className="ngx-label__t">Direct contact</span>
+              </p>
+              <DirectCard
+                href={`tel:${SITE.phone}`}
+                label="Call our team"
+                value={SITE.phoneDisplay}
+                icon={<PhoneGlyph className="ngx-ic" />}
+              />
+              <DirectCard
+                href={whatsappLink()}
+                label="WhatsApp"
+                value="Send a photo or message directly"
+                icon={<WhatsAppGlyph className="ngx-ic" />}
+                external
+              />
+              <DirectCard
+                href={`mailto:${SITE.email}`}
+                label="Email"
+                value={SITE.email}
+                icon={<Arrow />}
+              />
+              <div className="ngx-direct__hours">
+                <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--mut-d)' }}>
+                  Business hours
+                </p>
+                <p style={{ margin: '6px 0 2px', fontFamily: 'var(--display)', fontSize: 24, fontWeight: 800, textTransform: 'uppercase' }}>
+                  Monday – Saturday
+                </p>
+                <p style={{ margin: 0, fontSize: 14, color: 'var(--mut-d)' }}>07:00 – 19:00</p>
               </div>
             </div>
 
@@ -130,41 +157,46 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* Service area */}
-      <section className="bg-[#0A0B0D] py-14 sm:py-20">
-        <div className="wrap">
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-            <div>
-              <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[#FF6A00]">03 / Where we work</p>
-              <h2 className="font-heading text-4xl font-extrabold uppercase leading-[0.9] sm:text-6xl">Local knowledge.<br /><span className="text-white/35">Reliable service.</span></h2>
-              <p className="mt-5 max-w-md leading-relaxed text-white/60">Based in the Helderberg Basin, serving homeowners, body corporates, security complexes and light commercial properties.</p>
-              <div className="mt-7 border-l-2 border-[#FF6A00] bg-white/[0.04] p-5">
-                <p className="font-heading text-xl font-bold uppercase text-[#FF6A00]">R350 callout outside Helderberg</p>
-                <p className="mt-2 text-sm leading-relaxed text-white/60">Applies to the Overberg, Stellenbosch, Paarl, Worcester and Cape Town. No callout fee in Strand, Gordon’s Bay or Somerset West.</p>
-              </div>
-            </div>
-            <div>
-              <div className="mb-5 flex flex-wrap gap-2">
-                {AREAS.map((area) => <span key={area} className="border border-white/15 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-white/75">{area}</span>)}
-              </div>
-              <div className="overflow-hidden border border-white/15 bg-[#17191C]">
-                <iframe title="NextGen service area — Helderberg Basin" src="https://maps.google.com/maps?q=Somerset+West,+Western+Cape&z=11&output=embed" className="h-72 w-full grayscale sm:h-96" loading="lazy" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Strong close */}
-      <section className="border-t border-white/10 bg-[#F2EEE7] py-12 text-[#111214] sm:py-16">
-        <div className="wrap flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <section className="ngx-sec ngx-sec--dark" aria-labelledby="ngx-where-title">
+        <div className="ngx-wrap ngx-af">
           <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#C4560A]">NextGen Solar Clean & Maintenance Solutions</p>
-            <p className="font-heading text-4xl font-extrabold uppercase leading-[0.9] sm:text-6xl">One call.<br />All solutions.</p>
+            <SectionHead
+              index="02"
+              label="Where we work"
+              id="ngx-where-title"
+              title="Local knowledge."
+              accent="Reliable service."
+              sub="Based in the Helderberg Basin, serving homeowners, body corporates, security complexes and light commercial properties."
+            />
+            <div className="ngx-af__panel">
+              <div className="ngx-af__zone">
+                <p className="ngx-af__k">
+                  <i className="ngx-dot" aria-hidden="true" />
+                  No callout fee
+                </p>
+                <ul className="ngx-tags ngx-tags--o">
+                  {CORE_AREAS.map((area) => (
+                    <li key={area}>{area}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="ngx-af__zone">
+                <p className="ngx-af__k">Flat R350 callout outside Helderberg</p>
+                <ul className="ngx-tags">
+                  {EXTENDED_AREAS.map((area) => (
+                    <li key={area}>{area}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <a href="tel:+27631387945" className="inline-flex min-h-12 items-center border-2 border-[#111214] px-5 py-3 font-heading text-sm font-bold uppercase transition hover:bg-[#111214] hover:text-white">Call 063 138 7945</a>
-            <a href="/contact" className="inline-flex min-h-12 items-center gap-3 border-2 border-[#FF6A00] bg-[#FF6A00] px-5 py-3 font-heading text-sm font-bold uppercase text-black transition hover:bg-[#ff8126]">Contact NGMS <span aria-hidden="true">↗</span></a>
+
+          <div className="ngx-map">
+            <iframe
+              title="NextGen service area — Helderberg Basin"
+              src="https://maps.google.com/maps?q=Somerset+West,+Western+Cape&z=11&output=embed"
+              loading="lazy"
+            />
           </div>
         </div>
       </section>

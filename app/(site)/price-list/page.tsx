@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { whatsappLink } from '@/lib/site'
+import { Arrow, SectionHead, WhatsAppGlyph, pad } from '@/components/home2027/shared'
 
 export const metadata = {
   alternates: { canonical: '/price-list' },
@@ -87,42 +88,37 @@ const tables: Table[] = [
 
 function PriceTable({ table }: { table: Table }) {
   return (
-    <section id={`service-${table.index}`} className="scroll-mt-24 border-t border-[#C6C1B9] py-9 sm:py-12">
-      <div className="grid gap-5 lg:grid-cols-[0.7fr_1.3fr] lg:gap-10">
-        <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#B83E00]">
-            Rate card / {table.index}
-          </p>
-          <h2 className="mt-3 max-w-sm text-3xl font-semibold leading-[0.92] tracking-[-0.065em] text-[#171717] sm:text-4xl">
-            {table.title}
-          </h2>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#625F59]">{table.intro}</p>
-        </div>
-        <div className="min-w-0">
-          <div className="overflow-x-auto border-y border-[#C6C1B9]">
-            <table className="w-full min-w-[470px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#77736D]">
-                  {table.cols.filter(Boolean).map((col) => (
-                    <th key={col} className="px-3 py-3 font-medium first:pl-0">{col}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {table.rows.map((row, index) => (
-                  <tr key={row.label} className="border-t border-[#D5D1CA] align-top">
-                    <td className="py-4 pr-3 pl-0 text-[#292825]">
-                      <span className="mr-2 font-mono text-[9px] text-[#A09B92]">{String(index + 1).padStart(2, '0')}</span>
-                      {row.label}
-                    </td>
-                    <td className="px-3 py-4 font-semibold tracking-[-0.025em] text-[#171717]">{row.price}</td>
-                    <td className="px-3 py-4 text-xs leading-relaxed text-[#77736D]">{row.note ?? '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+    <section id={`service-${table.index}`} className="ngx-rate" aria-labelledby={`rate-title-${table.index}`}>
+      <div className="ngx-rate__intro">
+        <p className="ngx-label" style={{ marginBottom: 10 }}>
+          <span className="ngx-label__i">{table.index}</span>
+          <span className="ngx-label__t">Rate card</span>
+        </p>
+        <h2 id={`rate-title-${table.index}`}>{table.title}</h2>
+        <p>{table.intro}</p>
+      </div>
+      <div className="ngx-table-wrap">
+        <table className="ngx-table">
+          <thead>
+            <tr>
+              {table.cols.filter(Boolean).map((col) => (
+                <th key={col}>{col}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row, idx) => (
+              <tr key={row.label}>
+                <td>
+                  <span className="ngx-table__idx">{pad(idx + 1)}</span>
+                  {row.label}
+                </td>
+                <td className="ngx-table__price">{row.price}</td>
+                <td className="ngx-table__note">{row.note ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
   )
@@ -130,95 +126,139 @@ function PriceTable({ table }: { table: Table }) {
 
 export default function PriceListPage() {
   return (
-    <main className="bg-[#F7F4EF] text-[#171717]">
-      <section className="relative isolate mx-auto flex min-h-[500px] max-w-[1440px] flex-col overflow-hidden bg-[#171717] px-5 pb-7 pt-6 text-white sm:min-h-[570px] sm:px-10 sm:pt-8 lg:min-h-[620px] lg:px-16">
-        <header className="flex items-center justify-between border-b border-white/20 pb-4 text-[10px] font-bold uppercase tracking-[0.16em] sm:text-xs">
-          <Link href="/" aria-label="NextGen Solar Clean & Maintenance Solutions home" className="text-base font-black tracking-[-0.08em] sm:text-lg">
-            NGMS<span className="text-[#FF6A00]">.</span>
-          </Link>
-          <span className="hidden sm:inline text-white/55">One call. All solutions.</span>
-          <Link href="/contact" className="transition-colors hover:text-[#FF6A00]">Contact ↗</Link>
-        </header>
-
-        <div className="relative flex flex-1 flex-col justify-center py-14 sm:py-16">
-          <p className="mb-6 flex items-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#C4C1BB] sm:text-[11px]">
-            <span className="h-[2px] w-8 bg-[#FF6A00]" />
-            NGMS / Transparent rates
-          </p>
-          <h1 className="max-w-[1000px] text-[clamp(4rem,11vw,10rem)] font-semibold leading-[0.78] tracking-[-0.085em] text-white">
-            Clear
-            <span className="block">scope.</span>
-            <span className="block text-[#777570]">Clear rates.</span>
-          </h1>
-          <div className="mt-10 grid gap-7 border-t border-white/20 pt-5 sm:grid-cols-[1fr_auto] sm:items-end">
-            <p className="max-w-xl text-sm leading-relaxed text-[#C4C1BB] sm:text-base">
-              Straightforward starting prices for property maintenance across Strand, Gordon’s Bay, Somerset West and the Helderberg Basin.
+    <main className="ngx">
+      <section className="ngx-subhero" aria-labelledby="ngx-price-title">
+        <div className="ngx-wrap ngx-subhero__in">
+          <div>
+            <p className="ngx-kicker">
+              <span className="ngx-rule" aria-hidden="true" />
+              Transparent rates · ZAR (excl. VAT)
             </p>
-            <div className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] text-[#96938D] sm:text-right">
-              <p>01 / Starting rates</p>
-              <p>02 / Free site assessment</p>
-              <p>03 / Pricing confirmed before work</p>
+            <h1 id="ngx-price-title" className="ngx-subhero__title">
+              Clear scope. <span className="ngx-o">Clear rates.</span>
+            </h1>
+            <p className="ngx-subhero__lead">
+              Straightforward starting prices for property maintenance across Strand, Gordon’s Bay, Somerset West and the
+              Helderberg Basin. Scope and final pricing are always agreed in writing before work starts.
+            </p>
+            <div className="ngx-subhero__cta">
+              <Link href="/contact" className="ngx-btn ngx-btn--orange">
+                Request a written quote <Arrow />
+              </Link>
+              <a
+                href={whatsappLink('Please send me more information about the NGMS price list.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ngx-btn ngx-btn--line"
+              >
+                <WhatsAppGlyph className="ngx-ic" />
+                WhatsApp a photo
+              </a>
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center justify-between border-t border-white/20 pt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#96938D]">
-          <span>NextGen Solar Clean & Maintenance Solutions</span>
-          <a href="#rate-card" className="transition-colors hover:text-[#FF6A00]">Explore rates ↓</a>
+          <ul className="ngx-subhero__stats" aria-label="Pricing commitments">
+            <li>
+              <span>01 / Local</span>
+              <strong>R0</strong>
+              <small>Callout in Helderberg</small>
+            </li>
+            <li>
+              <span>02 / Solar</span>
+              <strong>R550</strong>
+              <small>Up to 10 panels</small>
+            </li>
+            <li>
+              <span>03 / Offer</span>
+              <strong>10%</strong>
+              <small>Off first booking*</small>
+            </li>
+          </ul>
         </div>
-        <span aria-hidden="true" className="pointer-events-none absolute right-[-0.06em] top-[20%] select-none text-[clamp(10rem,26vw,25rem)] font-semibold leading-none tracking-[-0.12em] text-white/[0.025]">R</span>
       </section>
 
-      <section id="rate-card" className="scroll-mt-16 bg-[#E5E2DD] px-5 py-10 sm:px-10 sm:py-14 lg:px-16">
-        <div className="mx-auto max-w-[1280px]">
-          <div className="grid gap-7 border-b border-[#C6C1B9] pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
+      <nav className="ngx-jump" aria-label="Jump to service rates">
+        <div className="ngx-wrap">
+          <ul className="ngx-jump__list">
+            {tables.map((t) => (
+              <li key={t.index}>
+                <a href={`#service-${t.index}`}>
+                  <b>{t.index}</b>
+                  {t.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+
+      <section id="rate-card" className="ngx-sec ngx-sec--paper" aria-labelledby="ngx-ratecard-title">
+        <div className="ngx-wrap">
+          <SectionHead
+            index="01"
+            label="The rate card · 2026–27"
+            id="ngx-ratecard-title"
+            title="Know the"
+            accent="starting point."
+            tone="light"
+            sub="All figures in South African Rand (ZAR). Final pricing depends on measurements, access, surface preparation and materials."
+          />
+
+          <div className="ngx-guarantees">
             <div>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#B83E00]">The rate card / 2026—27</p>
-              <h2 className="mt-3 max-w-3xl text-4xl font-semibold leading-[0.9] tracking-[-0.07em] sm:text-6xl">Know the starting point.</h2>
+              <span>01 / Assessment</span>
+              <p>Free site assessment and agreed written pricing, with no obligation.</p>
             </div>
-            <p className="max-w-xs font-mono text-[10px] uppercase leading-relaxed tracking-[0.1em] text-[#77736D]">
-              All figures in ZAR / Scope confirmed on site
-            </p>
+            <div>
+              <span>02 / Local callout</span>
+              <p>No callout fee in Strand, Gordon’s Bay or Somerset West (R350 outside the Helderberg).</p>
+            </div>
+            <div>
+              <span>03 / First booking</span>
+              <p>10% off your first booking, excluding solar panel cleaning.</p>
+            </div>
           </div>
 
-          <div className="my-7 grid gap-4 border border-[#C6C1B9] bg-[#F7F4EF] p-5 sm:grid-cols-3 sm:gap-6 sm:p-6">
-            <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#B83E00]">01 / Assessment</p>
-              <p className="mt-2 text-sm leading-relaxed text-[#4F4C47]">Free site assessment and agreed pricing, with no obligation.</p>
-            </div>
-            <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#B83E00]">02 / Local callout</p>
-              <p className="mt-2 text-sm leading-relaxed text-[#4F4C47]">No callout fee in Strand, Gordon’s Bay or Somerset West.</p>
-            </div>
-            <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#B83E00]">03 / First booking</p>
-              <p className="mt-2 text-sm leading-relaxed text-[#4F4C47]">10% off your first booking, excluding solar panel cleaning.</p>
-            </div>
-          </div>
+          {tables.map((table) => (
+            <PriceTable key={table.index} table={table} />
+          ))}
 
-          {tables.map((table) => <PriceTable key={table.index} table={table} />)}
+          <p style={{ marginTop: 24, fontSize: 13, color: 'var(--mut-l)', lineHeight: 1.6, borderTop: '1px solid var(--line-l-strong)', paddingTop: 20 }}>
+            Materials and specialist requirements are confirmed in your agreed pricing. Materials sourced through established
+            suppliers, including Builders Warehouse. Exterior work may be rescheduled if Cape weather intervenes.
+          </p>
+        </div>
+      </section>
 
-          <div className="grid gap-8 border-t border-[#C6C1B9] py-9 sm:grid-cols-[1fr_auto] sm:items-end">
-            <div>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#B83E00]">Need more pricing information?</p>
-              <h2 className="mt-3 max-w-2xl text-4xl font-semibold leading-[0.9] tracking-[-0.065em] sm:text-6xl">Let’s price your actual job.</h2>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#625F59]">
-                Rates are starting points for standard work in good condition. Final pricing depends on measurements, access, preparation and materials. Exterior work may be rescheduled if weather intervenes.
+      <section className="ngx-sec ngx-sec--ink ngx-sec--cta" aria-labelledby="ngx-price-cta">
+        <div className="ngx-wrap">
+          <div className="ngx-cta">
+            <div className="ngx-cta__copy">
+              <p className="ngx-label">
+                <span className="ngx-label__i">02</span>
+                <span className="ngx-label__t">Get an exact figure</span>
               </p>
+              <h2 id="ngx-price-cta" className="ngx-cta__title">
+                Let’s price your <span className="ngx-o">actual job.</span>
+              </h2>
+              <p className="ngx-cta__p">
+                Send a photo on WhatsApp or request a site visit. Most straightforward jobs get a written price the same day.
+              </p>
+              <div className="ngx-cta__btns">
+                <Link href="/contact" className="ngx-btn ngx-btn--orange">
+                  Contact NGMS <Arrow />
+                </Link>
+                <a
+                  href={whatsappLink('Please send me more information about the NGMS price list.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ngx-btn ngx-btn--paper"
+                >
+                  <WhatsAppGlyph className="ngx-ic" />
+                  WhatsApp NGMS
+                </a>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <a href={whatsappLink("Please send me more information about the NGMS price list.")} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-3 border border-[#FF6A00] bg-[#171717] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#303030]">
-                <span aria-hidden="true" className="text-lg text-[#B7FF00]">◉</span> WhatsApp ↗
-              </a>
-              <Link href="/contact" className="inline-flex min-h-12 items-center gap-4 bg-[#FF6A00] px-5 py-3 text-sm font-bold text-[#171717] transition-colors hover:bg-[#E85E00]">
-                Contact NGMS <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="border-t border-[#C6C1B9] pt-5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.08em] text-[#77736D]">
-            <p>Materials and specialist requirements are confirmed in your agreed pricing.</p>
-            <p className="mt-2">Materials sourced through established suppliers, including Builders Warehouse. Payment terms are confirmed before work begins.</p>
           </div>
         </div>
       </section>

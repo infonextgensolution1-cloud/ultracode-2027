@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
-import { Inter, Poppins } from 'next/font/google'
+import { Barlow_Condensed, Inter, Poppins } from 'next/font/google'
 import { FacebookIcon, WhatsAppIcon } from '@/lib/icons'
 import { LOGO_DATA_URI } from '@/lib/logo'
 import { SITE, whatsappLink } from '@/lib/site'
@@ -13,11 +13,13 @@ import PWARegister from '@/components/PWARegister'
 import './globals.css'
 import './ngms-industrial-editorial.css'
 import './typography.css'
+import './homepage-2027.css'
 
-// Solar Forge type system: Inter for body/UI, Poppins for display headings.
-// Exposed as CSS variables that tailwind.config.js maps to font-body / font-heading.
+// Solar Forge type system: Inter for body/UI, Poppins for display headings,
+// Barlow Condensed for 2027 industrial-editorial headlines (.ngx).
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
 const headingFont = Poppins({ subsets: ['latin'], weight: ['500', '600', '700', '800'], variable: '--font-heading', display: 'swap' })
+const displayFont = Barlow_Condensed({ subsets: ['latin'], weight: ['600', '700', '800', '900'], variable: '--ngx-display', display: 'swap' })
 
 const FACEBOOK_URL = 'https://www.facebook.com/p/Nextgen-Solar-Maintenance-Solutions-61590183304623/'
 const WHATSAPP_URL = whatsappLink()
@@ -99,7 +101,7 @@ const localBusinessJsonLd = (hours: BusinessHours) => ({
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const hours = await getBusinessHours()
   return (
-    <html lang="en-ZA" className={`font-body ${bodyFont.variable} ${headingFont.variable}`}>
+    <html lang="en-ZA" className={`font-body ${bodyFont.variable} ${headingFont.variable} ${displayFont.variable}`}>
       <body className="bg-jet font-body">
         <a href="#main-content" className="skip-link">Skip to content</a>
         <PWARegister />
