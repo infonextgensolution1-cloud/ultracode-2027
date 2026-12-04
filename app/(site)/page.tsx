@@ -2,29 +2,23 @@ import type { Metadata } from 'next'
 import { Barlow_Condensed } from 'next/font/google'
 import SeasonalBanner from '@/components/SeasonalBanner'
 import DiscountPopup from '@/components/DiscountPopup'
-import Hero from '@/components/home2026/Hero'
-import Effects from '@/components/home2026/Effects'
-import { Marquee, Audience, LocalContact, Features } from '@/components/home2026/Intro'
-import { Services, SolarFlagship, BeforeAfter, GoogleReviews } from '@/components/home2026/Showcase'
-import { WhyNgms, HowItWorks, BodyCorporate, WeatherToday, AreasAndFaq, FinalCta } from '@/components/home2026/Trust'
+import Hero from '@/components/home2027/Hero'
+import Effects from '@/components/home2027/Effects'
+import QuickQuote from '@/components/home2027/QuickQuote'
+import { Marquee, Audience, LocalContact } from '@/components/home2027/Intro'
+import { Services, SolarFlagship, BeforeAfter, GoogleReviews } from '@/components/home2027/Showcase'
+import { WhyNgms, HowItWorks, BodyCorporate, WeatherToday, AreasAndFaq, FinalCta } from '@/components/home2027/Trust'
 import { services } from '@/lib/services'
 import { getBusinessHours } from '@/lib/business-hours'
 import { getBeforeAfter, getHeroSlides, getServiceImages, getSlotPhotos } from '@/lib/queries'
-import './homepage-mason-editorial.css'
-import './homepage-editorial.css'
-import './homepage-fusion.css'
-import './ngms-public-fusion.css'
-import './homepage-stein-reference.css'
-import './homepage-graphite-brutalist.css'
-// 2026 homepage look. Loaded last; every rule is scoped to .ng26.
-import './homepage-2026.css'
+// 2027 homepage redesign. Every rule is scoped to .ngx.
+import './homepage-2027.css'
 
-// Display face for the big condensed headlines (the rest of the site keeps Inter + Poppins).
+// Display face for condensed headlines (the rest of the site keeps Inter + Poppins).
 const display = Barlow_Condensed({
   subsets: ['latin'],
   weight: ['600', '700', '800', '900'],
-  style: ['normal', 'italic'],
-  variable: '--ng26-display',
+  variable: '--ngx-display',
   display: 'swap',
 })
 
@@ -53,19 +47,16 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Banner + popup keep the class their existing styles are scoped to. */}
-      <div className="ngms-home-new" style={{ display: 'contents' }}>
-        <SeasonalBanner />
-        <DiscountPopup />
-      </div>
+      <SeasonalBanner />
+      <DiscountPopup />
 
-      <main className={`ng26 ${display.variable}`}>
+      <main className={`ngx ${display.variable}`}>
         <Effects />
         <Hero slides={slides} tradeCount={tradeCount} days={hours.days} open={hours.open} close={hours.close} />
         <Marquee />
+        <QuickQuote services={services.map((s) => ({ slug: s.slug, name: s.name }))} />
         <Audience />
         <LocalContact tradeCount={tradeCount} />
-        <Features />
         <Services services={services} images={serviceImages} />
         <SolarFlagship
           photo={
