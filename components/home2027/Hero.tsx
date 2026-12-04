@@ -146,7 +146,7 @@ export default function Hero({
                       alt={s.alt_text}
                       fill
                       priority={i === 0}
-                      sizes="(max-width: 960px) 100vw, 56vw"
+                      sizes="(max-width: 1120px) 100vw, 68vw"
                       unoptimized={needsUnoptimized(s.image_url)}
                     />
                   </div>

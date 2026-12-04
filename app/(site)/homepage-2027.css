@@ -3277,3 +3277,10 @@ html body main.ngx .ngx-subhero__title {
 .ngx-pkg-photos img { object-fit: cover; }
 .ngx-pkg-photos figcaption { margin-top: 8px; font-size: 13px; color: var(--mut-d); }
 @media (max-width: 900px) { .ngx-pkg, .ngx-pkg-photos { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- DESKTOP HERO PHOTO, DOUBLE SIZE ---------- */
+@media (min-width: 1121px) {
+  .ngx-hero__grid { max-width: none; padding-inline: 24px; gap: 28px; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+  .ngx-hero__media { aspect-ratio: 6 / 5; }
+  html body main.ngx #ngx-hero-title { font-size: clamp(44px, 4.7vw, 82px) !important; }
+}
