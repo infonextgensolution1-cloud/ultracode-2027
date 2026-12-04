@@ -65,7 +65,7 @@ export default function Hero({
       <div className="ngx-hero__grid">
         <div className="ngx-hero__copy">
           <p className="ngx-kicker">
-            <i className="ngx-dot" aria-hidden="true" />
+            <span className="ngx-rule" aria-hidden="true" />
             Helderberg Basin · Strand · Gordon’s Bay · Somerset West
           </p>
           <h1 id="ngx-hero-title" className="ngx-hero__title">

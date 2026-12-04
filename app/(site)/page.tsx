@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Barlow_Condensed } from 'next/font/google'
 import SeasonalBanner from '@/components/SeasonalBanner'
 import DiscountPopup from '@/components/DiscountPopup'
 import Hero from '@/components/home2027/Hero'
@@ -11,16 +10,6 @@ import { WhyNgms, HowItWorks, BodyCorporate, WeatherToday, AreasAndFaq, FinalCta
 import { services } from '@/lib/services'
 import { getBusinessHours } from '@/lib/business-hours'
 import { getBeforeAfter, getHeroSlides, getServiceImages, getSlotPhotos } from '@/lib/queries'
-// 2027 homepage redesign. Every rule is scoped to .ngx.
-import './homepage-2027.css'
-
-// Display face for condensed headlines (the rest of the site keeps Inter + Poppins).
-const display = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['600', '700', '800', '900'],
-  variable: '--ngx-display',
-  display: 'swap',
-})
 
 // Admin-managed homepage media should become visible promptly after an edit.
 export const revalidate = 60
@@ -50,7 +39,7 @@ export default async function HomePage() {
       <SeasonalBanner />
       <DiscountPopup />
 
-      <main className={`ngx ${display.variable}`}>
+      <main className="ngx">
         <Effects />
         <Hero slides={slides} tradeCount={tradeCount} days={hours.days} open={hours.open} close={hours.close} />
         <Marquee />
