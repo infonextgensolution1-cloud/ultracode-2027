@@ -218,9 +218,9 @@ export async function GoogleReviews() {
 
         <div className="ngx-rev">
           <div className="ngx-rev__score" data-reveal>
-            <p className="ngx-rev__k">Google rating</p>
             {data.rating ? (
               <>
+                <p className="ngx-rev__k">Google rating</p>
                 <p className="ngx-rev__big">{data.rating.toFixed(1)}</p>
                 <p className="ngx-rev__stars" aria-hidden="true">
                   ★★★★★
