@@ -95,13 +95,12 @@ export function SiteHeader({ hours = 'Mon–Sat 07:00–19:00' }: { hours?: stri
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp NextGen"
-            className="hidden sm:grid h-10 w-10 place-items-center rounded-btn text-whatsapp hover:bg-white/5 shrink-0"
+            className="hidden sm:grid xl:hidden h-10 w-10 place-items-center rounded-btn text-whatsapp hover:bg-white/5 shrink-0"
           >
             <WhatsAppIcon className="h-6 w-6" />
           </a>
-          <Link href="/roi-calculator" className="hidden 2xl:inline-flex items-center px-2.5 py-2 text-sm font-semibold text-mist hover:text-paper transition-colors whitespace-nowrap">Solar ROI</Link>
           <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-quote !text-xs !px-3.5 !py-2.5 hidden sm:inline-flex whitespace-nowrap shrink-0">
-            WhatsApp NextGen Solar
+            <span className="xl:hidden">WhatsApp NextGen Solar</span><span className="hidden xl:inline">WhatsApp us</span>
           </a>
 
           <button
