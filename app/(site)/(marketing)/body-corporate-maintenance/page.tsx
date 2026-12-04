@@ -7,7 +7,7 @@ export const revalidate = 60
 
 export const metadata: Metadata = {
   alternates: { canonical: '/body-corporate-maintenance' },
-  title: 'Body Corporate Maintenance | NextGen Solar Clean & Maintenance Solutions',
+  title: "Body Corporate Maintenance in the Helderberg",
   description: 'One maintenance contact for body corporate properties across Strand, Gordon’s Bay, Somerset West and the Helderberg Basin.',
 }
 

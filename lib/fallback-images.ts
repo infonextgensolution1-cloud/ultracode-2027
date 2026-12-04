@@ -119,9 +119,9 @@ export const FALLBACK_SLOT_PHOTOS: Record<string, StockGalleryPhoto> = {
     is_stock: true,
   },
   maintenance_high_pressure: {
-    image_url: FALLBACK_SERVICE_IMAGES["high-pressure-cleaning"],
-    caption: "Driveway & Exterior Cleaning – Gordon's Bay",
-    service_slug: "high-pressure-cleaning",
+    image_url: "/site-media/service-solar-panel-cleaning.jpg",
+    caption: "Solar Panel Cleaning",
+    service_slug: "solar-panel-cleaning",
     is_stock: true,
   },
   maintenance_painting: {
@@ -131,9 +131,9 @@ export const FALLBACK_SLOT_PHOTOS: Record<string, StockGalleryPhoto> = {
     is_stock: true,
   },
   maintenance_paving: {
-    image_url: "/site-media/paving-cosmos-mews.jpg",
-    caption: "Paving Service – Cosmos Mews, Strand",
-    service_slug: "paving",
+    image_url: FALLBACK_SERVICE_IMAGES["high-pressure-cleaning"],
+    caption: "Paved Driveway & Exterior Care",
+    service_slug: "high-pressure-cleaning",
     is_stock: true,
   },
   body_corporate_hero: {

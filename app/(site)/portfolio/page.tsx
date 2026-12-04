@@ -6,7 +6,7 @@ export const revalidate = 60;
 
 export const metadata = {
   alternates: { canonical: "/portfolio" },
-  title: "Our Projects | NextGen Solar Clean & Maintenance",
+  title: "Our Projects in the Helderberg",
   description: "Verified NextGen Solar project photographs from maintenance, cleaning and property improvement work across the Helderberg.",
 };
 
@@ -37,7 +37,7 @@ export default async function PortfolioPage() {
             <div className="relative flex flex-col justify-between p-5 sm:p-9 lg:p-12">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#ed4b26]">NextGen / Verified project archive</p>
-                <h1 className="mt-8 text-[clamp(4.5rem,12vw,9rem)] font-black leading-[0.78] tracking-[-0.09em]">WORK<span className="text-[#ed4b26]">.</span></h1>
+                <h1 className="mt-8 text-[clamp(4.5rem,12vw,9rem)] font-black leading-[0.78] tracking-[-0.09em]">OUR WORK<span className="text-[#ed4b26]">.</span></h1>
                 <h2 className="mt-4 max-w-[10ch] text-[clamp(2.5rem,6vw,5rem)] font-black uppercase leading-[0.86] tracking-[-0.065em] text-[#777773]">Built to last.</h2>
                 <p className="mt-7 max-w-md text-sm leading-relaxed text-[#454545] sm:text-base">
                   {photos.length

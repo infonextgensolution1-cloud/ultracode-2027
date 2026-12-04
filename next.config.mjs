@@ -25,6 +25,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // The second address serves the same app; send visitors and Google to www. API calls are left alone.
+      { source: '/:path((?!api/).*)', has: [{ type: 'host', value: 'nextgen.getmaintenance.co.za' }], destination: 'https://www.nextgensolarmaintenance.co.za/:path', permanent: true },
       // Quote buttons point at /quote; the enquiry form lives on the contact page.
       { source: '/quote', destination: '/contact', permanent: false },
       { source: '/before-after', destination: '/portfolio', permanent: false },

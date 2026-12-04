@@ -4,7 +4,7 @@ import { whatsappLink } from '@/lib/site'
 
 export const metadata = {
   alternates: { canonical: '/faq' },
-  title: 'FAQ | NextGen Solar Clean & Maintenance Solutions',
+  title: "Property Maintenance FAQ",
   description:
     'Straight answers about NextGen Solar Clean & Maintenance Solutions pricing, bookings, solar panel cleaning, maintenance packages and service areas.',
 }

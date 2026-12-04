@@ -3,7 +3,7 @@ import { SITE } from '@/lib/site'
 
 export const metadata = {
   alternates: { canonical: '/privacy' },
-  title: 'Privacy Policy (POPIA) | NextGen Solar Clean & Maintenance',
+  title: "Privacy Policy (POPIA)",
   description: 'How NextGen handles personal information when you visit this informational website or contact the business directly.',
 }
 

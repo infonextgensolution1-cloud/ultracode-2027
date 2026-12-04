@@ -30,7 +30,7 @@ const SITE_DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: SITE_TITLE, template: '%s | NextGen' },
+  title: { default: SITE_TITLE, template: '%s | NextGen Solar' },
   description: SITE_DESCRIPTION,
   applicationName: SITE.shortName,
   generator: 'Next.js',

@@ -4,7 +4,7 @@ import { Arrow, SectionHead, WhatsAppGlyph, pad } from '@/components/home2027/sh
 
 export const metadata = {
   alternates: { canonical: '/price-list' },
-  title: 'Price List | NextGen Solar Clean & Maintenance Solutions',
+  title: "Maintenance Price List",
   description:
     "Clear starting rates for solar cleaning, painting, waterproofing, paving and more across Strand, Gordon's Bay and Somerset West.",
 }
@@ -135,7 +135,7 @@ export default function PriceListPage() {
               Transparent rates · ZAR (excl. VAT)
             </p>
             <h1 id="ngx-price-title" className="ngx-subhero__title">
-              Clear scope. <span className="ngx-o">Clear rates.</span>
+              Maintenance <span className="ngx-o">price list.</span>
             </h1>
             <p className="ngx-subhero__lead">
               Straightforward starting prices for property maintenance across Strand, Gordon’s Bay, Somerset West and the

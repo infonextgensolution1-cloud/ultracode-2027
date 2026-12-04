@@ -3,7 +3,7 @@ import { SITE } from '@/lib/site'
 
 export const metadata = {
   alternates: { canonical: '/terms' },
-  title: 'Terms & Conditions | NextGen Solar Clean & Maintenance',
+  title: "Terms & Conditions",
   description: 'General website and service terms for NextGen Solar Clean & Maintenance Solutions.',
 }
 

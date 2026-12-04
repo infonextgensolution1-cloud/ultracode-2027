@@ -4,7 +4,7 @@ import WhatsAppEnquiryForm from './WhatsAppEnquiryForm'
 import { SITE, whatsappLink } from '@/lib/site'
 import { Arrow, PhoneGlyph, SectionHead, WhatsAppGlyph } from '@/components/home2027/shared'
 
-const CONTACT_TITLE = 'Contact NextGen Solar Clean & Maintenance | Strand, Gordon’s Bay, Somerset West'
+const CONTACT_TITLE = 'Contact Us | Strand, Gordon’s Bay & Somerset West'
 const CONTACT_DESC =
   'Call, WhatsApp or contact NextGen Solar Clean & Maintenance Solutions — Strand, Gordon’s Bay, Somerset West and the Overberg.'
 
@@ -65,7 +65,7 @@ export default function ContactPage() {
               NextGen Solar Clean &amp; Maintenance Solutions · Helderberg
             </p>
             <h1 id="ngx-contact-title" className="ngx-subhero__title">
-              One call. <span className="ngx-o">Let’s talk.</span>
+              Contact us. <span className="ngx-o">Let’s talk.</span>
             </h1>
             <p className="ngx-subhero__lead">
               Property maintenance, handled by one local team. Tell us what needs attention — send a photo on WhatsApp or
