@@ -296,7 +296,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               </p>
               <div className="ngx-cta__btns">
                 <Link href="/contact" className="ngx-btn ngx-btn--orange">
-                  Contact NGMS <Arrow />
+                  Contact NextGen Solar <Arrow />
                 </Link>
                 <Link href="/services" className="ngx-btn ngx-btn--line">
                   Explore all services

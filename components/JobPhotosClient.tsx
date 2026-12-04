@@ -94,7 +94,7 @@ export default function JobPhotosClient({ jobId, title, service }: { jobId: stri
 
   return <div className="admin-page">
     <div className="admin-page-top">
-      <div><p className="eyebrow">NGMS / JOB PHOTOS</p><h1>{title}</h1><p>{service}. Photos stay private until you publish them.</p></div>
+      <div><p className="eyebrow">NEXTGEN SOLAR / JOB PHOTOS</p><h1>{title}</h1><p>{service}. Photos stay private until you publish them.</p></div>
       <a className="button button-outline button-dark-outline" href="/admin/jobs">Back to jobs</a>
     </div>
     {busy && <p className="inline-feedback" role="status">{busy}</p>}

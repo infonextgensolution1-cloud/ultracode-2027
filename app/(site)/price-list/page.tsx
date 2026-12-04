@@ -146,7 +146,7 @@ export default function PriceListPage() {
                 Request a written quote <Arrow />
               </Link>
               <a
-                href={whatsappLink('Please send me more information about the NGMS price list.')}
+                href={whatsappLink('Please send me more information about the NextGen Solar price list.')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ngx-btn ngx-btn--line"
@@ -246,16 +246,16 @@ export default function PriceListPage() {
               </p>
               <div className="ngx-cta__btns">
                 <Link href="/contact" className="ngx-btn ngx-btn--orange">
-                  Contact NGMS <Arrow />
+                  Contact NextGen Solar <Arrow />
                 </Link>
                 <a
-                  href={whatsappLink('Please send me more information about the NGMS price list.')}
+                  href={whatsappLink('Please send me more information about the NextGen Solar price list.')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ngx-btn ngx-btn--paper"
                 >
                   <WhatsAppGlyph className="ngx-ic" />
-                  WhatsApp NGMS
+                  WhatsApp NextGen Solar
                 </a>
               </div>
             </div>

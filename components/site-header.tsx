@@ -60,12 +60,12 @@ export function SiteHeader({ hours = 'Mon–Sat 07:00–19:00' }: { hours?: stri
         scrolled ? 'border-darkgrey shadow-lg shadow-black/40' : 'border-white/5'
       }`}
     >
-      <div className="max-w-6xl mx-auto flex items-center justify-between px-4 gap-3 h-16 lg:h-[4.5rem]">
+      <div className="max-w-[1320px] mx-auto flex items-center justify-between px-4 gap-3 h-16 lg:h-[4.5rem]">
         <Link href="/" className="flex items-center shrink-0" aria-label={`${SITE.shortName} — home`}>
           <img src={LOGO_DATA_URI} alt="" width={160} height={56} className="h-11 lg:h-14 w-auto" />
         </Link>
 
-        <nav aria-label="Main" className="hidden xl:flex items-center gap-1 text-[0.8rem] font-medium whitespace-nowrap">
+        <nav aria-label="Main" className="hidden xl:flex items-center gap-0.5 text-[0.78rem] font-medium whitespace-nowrap">
           {LINKS.map((l) => {
             const active = isActive(pathname, l.href)
             return (
@@ -73,7 +73,7 @@ export function SiteHeader({ hours = 'Mon–Sat 07:00–19:00' }: { hours?: stri
                 key={l.href}
                 href={l.href}
                 aria-current={active ? 'page' : undefined}
-                className={`px-2.5 py-2 rounded-btn transition-colors ${
+                className={`px-2 py-2 rounded-btn transition-colors ${
                   active ? 'text-paper bg-white/5' : 'text-mist hover:text-paper hover:bg-white/5'
                 }`}
               >
@@ -83,10 +83,10 @@ export function SiteHeader({ hours = 'Mon–Sat 07:00–19:00' }: { hours?: stri
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <a
             href={`tel:${SITE.phone}`}
-            className="hidden md:inline-flex items-center px-3 py-2 text-sm font-semibold text-paper hover:text-blue transition-colors"
+            className="hidden md:inline-flex items-center px-2.5 py-2 text-sm font-semibold text-paper hover:text-blue transition-colors whitespace-nowrap shrink-0"
           >
             {SITE.phoneDisplay}
           </a>
@@ -95,13 +95,13 @@ export function SiteHeader({ hours = 'Mon–Sat 07:00–19:00' }: { hours?: stri
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp NextGen"
-            className="hidden sm:grid h-10 w-10 place-items-center rounded-btn text-whatsapp hover:bg-white/5"
+            className="hidden sm:grid h-10 w-10 place-items-center rounded-btn text-whatsapp hover:bg-white/5 shrink-0"
           >
             <WhatsAppIcon className="h-6 w-6" />
           </a>
-          <Link href="/roi-calculator" className="hidden 2xl:inline-flex items-center px-3 py-2 text-sm font-semibold text-mist hover:text-paper transition-colors">Solar ROI</Link>
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-quote !text-xs !px-4 !py-2.5 hidden sm:inline-flex">
-            WhatsApp NGMS
+          <Link href="/roi-calculator" className="hidden 2xl:inline-flex items-center px-2.5 py-2 text-sm font-semibold text-mist hover:text-paper transition-colors whitespace-nowrap">Solar ROI</Link>
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-quote !text-xs !px-3.5 !py-2.5 hidden sm:inline-flex whitespace-nowrap shrink-0">
+            WhatsApp NextGen Solar
           </a>
 
           <button
@@ -127,7 +127,7 @@ export function SiteHeader({ hours = 'Mon–Sat 07:00–19:00' }: { hours?: stri
           className="xl:hidden border-t border-darkgrey px-4 pt-4 pb-6 flex flex-col text-base font-medium max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain"
         >
           <div className="grid grid-cols-2 gap-2 mb-3">
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-quote">WhatsApp NGMS</a>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-quote">WhatsApp NextGen Solar</a>
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-wa">WhatsApp</a>
           </div>
           {[{ href: '/', label: 'Home' }, ...LINKS, ...MORE_LINKS].map((l) => {

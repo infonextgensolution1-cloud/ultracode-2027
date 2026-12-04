@@ -43,12 +43,12 @@ export default function QuotePublicDecisionClient({ token }: { token: string }) 
       setDecision(next);
       setMessage(response.decision==="Accepted"
         ? (response.job_id
-          ? "Thank you. Your acceptance has been recorded and a job has been created for NGMS. Your job reference is " + (response.job_reference ?? "") + ". We will send your 70% deposit invoice. Our team will contact you to arrange the work."
-          : "Thank you. Your acceptance has been recorded. NGMS can now arrange the next steps.")
-        : "Your response has been recorded. Contact NGMS if you would like to discuss changes.");
+          ? "Thank you. Your acceptance has been recorded and a job has been created for NextGen Solar. Your job reference is " + (response.job_reference ?? "") + ". We will send your 70% deposit invoice. Our team will contact you to arrange the work."
+          : "Thank you. Your acceptance has been recorded. NextGen Solar can now arrange the next steps.")
+        : "Your response has been recorded. Contact NextGen Solar if you would like to discuss changes.");
       setResult((current)=>current?{...current,quote:{...current.quote,status:response.decision,decision:response.decision as "Accepted"|"Declined",job_id:response.job_id ?? null,used_at:new Date().toISOString()}}:current);
     } catch(e) {
-      setError(e instanceof Error?e.message:"Your response could not be saved. Please contact NGMS.");
+      setError(e instanceof Error?e.message:"Your response could not be saved. Please contact NextGen Solar.");
     } finally {
       setSubmitting(false);
     }
@@ -60,11 +60,11 @@ export default function QuotePublicDecisionClient({ token }: { token: string }) 
   return <section className="page-section">
     <div className="container">
       <div className="prose-panel max-w-4xl mx-auto">
-        {loading ? <div role="status"><p className="eyebrow">NGMS / SECURE QUOTATION</p><h2>LOADING YOUR QUOTATION…</h2><p>Please wait while the secure link is checked.</p></div>
-        : error && !result ? <div role="alert"><p className="eyebrow">NGMS / QUOTATION</p><h2>THIS QUOTATION LINK IS UNAVAILABLE.</h2><p>{error}</p><p>Contact NGMS to request a fresh quotation link.</p></div>
+        {loading ? <div role="status"><p className="eyebrow">NEXTGEN SOLAR / SECURE QUOTATION</p><h2>LOADING YOUR QUOTATION…</h2><p>Please wait while the secure link is checked.</p></div>
+        : error && !result ? <div role="alert"><p className="eyebrow">NEXTGEN SOLAR / QUOTATION</p><h2>THIS QUOTATION LINK IS UNAVAILABLE.</h2><p>{error}</p><p>Contact NextGen Solar to request a fresh quotation link.</p></div>
         : quote && <>
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div><p className="eyebrow">NGMS / CUSTOMER QUOTATION</p><h2 className="text-2xl sm:text-3xl">{quote.reference}</h2><p className="mt-2">Prepared for <strong>{quote.customer_name}</strong></p></div>
+            <div><p className="eyebrow">NEXTGEN SOLAR / CUSTOMER QUOTATION</p><h2 className="text-2xl sm:text-3xl">{quote.reference}</h2><p className="mt-2">Prepared for <strong>{quote.customer_name}</strong></p></div>
             <div className="text-left sm:text-right"><span className="preview-pill">{quote.status.toUpperCase()}</span><p className="text-xs text-mist mt-2">Issued {dateLabel(quote.issue_date)}</p></div>
           </div>
           {quote.notes && <div className="mt-5"><h3 className="font-semibold">Scope and notes</h3><p className="whitespace-pre-wrap mt-1">{quote.notes}</p></div>}
@@ -93,7 +93,7 @@ export default function QuotePublicDecisionClient({ token }: { token: string }) 
               <button type="button" className="button button-outline button-dark-outline" onClick={()=>decide("Declined")} disabled={submitting}>{submitting?"Submitting…":"Decline quotation"}</button>
             </div>
             <p className="text-xs text-mist mt-3">This secure link can record one customer decision and expires after 30 days.</p>
-          </div> : <div className="mt-7 border-t border-darkgrey pt-5"><p className="text-sm font-semibold">This quotation is no longer awaiting a customer decision.</p><p className="text-sm text-mist mt-1">Contact NGMS if you need an updated quotation or have questions about the recorded response.</p></div>}
+          </div> : <div className="mt-7 border-t border-darkgrey pt-5"><p className="text-sm font-semibold">This quotation is no longer awaiting a customer decision.</p><p className="text-sm text-mist mt-1">Contact NextGen Solar if you need an updated quotation or have questions about the recorded response.</p></div>}
         </>}
       </div>
     </div>

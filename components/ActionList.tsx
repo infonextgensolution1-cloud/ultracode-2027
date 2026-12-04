@@ -37,16 +37,16 @@ export default function ActionList({ version }: { version: number }) {
   return <div className="action-list" aria-label="Needs your attention">
     <Group title="New enquiries" href="/admin/enquiries" items={data.enquiries} render={e => <>
       <strong>{e.customer_name}</strong><span>{e.service}{e.area ? " · " + e.area : ""}</span>
-      <SendButtons phone={e.phone} email={e.email} subject="Your NGMS enquiry" message={`Hi ${e.customer_name}, thank you for your ${e.service} enquiry. When would suit you for us to discuss it?`} />
+      <SendButtons phone={e.phone} email={e.email} subject="Your NextGen Solar enquiry" message={`Hi ${e.customer_name}, thank you for your ${e.service} enquiry. When would suit you for us to discuss it?`} />
     </>} />
     <Group title="Quotes to follow up" href="/admin/quotes" items={data.followUps} render={q => <>
       <strong>{q.customer_name}</strong><span>{q.reference} · {zar(q.amount_cents)} · {q.days} days waiting</span>
-      <SendButtons phone={q.phone} email={q.email} subject={"NGMS quotation " + q.reference} message={followUpMessage(q.customer_name, q.reference, q.amount_cents)} />
+      <SendButtons phone={q.phone} email={q.email} subject={"NextGen Solar quotation " + q.reference} message={followUpMessage(q.customer_name, q.reference, q.amount_cents)} />
     </>} />
     <Group title="Unpaid invoices" href="/admin/invoices" items={data.invoices} render={v => <>
       <strong>{v.customer_name}{Number(v.overdue) === 1 && <em className="tag-overdue">Overdue</em>}{Number(v.paid_cents) > 0 && <em className="tag-part">Part-paid</em>}</strong>
       <span>{v.reference} · {zar(v.balance_cents)} due{v.due_date ? " " + v.due_date : ""}</span>
-      <SendButtons phone={v.phone} email={v.email} subject={"NGMS invoice " + v.reference} message={invoiceMessage(v.customer_name, v.reference, v.balance_cents, v.due_date)} />
+      <SendButtons phone={v.phone} email={v.email} subject={"NextGen Solar invoice " + v.reference} message={invoiceMessage(v.customer_name, v.reference, v.balance_cents, v.due_date)} />
     </>} />
     <Group title="Draft invoices to send" href="/admin/invoices" items={data.draftInvoices} render={v => <>
       <strong>{v.customer_name}</strong><span>{v.reference} · {zar(v.amount_cents)}</span>

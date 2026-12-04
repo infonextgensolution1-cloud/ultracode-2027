@@ -42,7 +42,7 @@ export default function WhatsAppEnquiryForm() {
     const website = String(form.get('website') || '').trim()
 
     const message = [
-      'NEW NGMS WEBSITE ENQUIRY',
+      'NEW NextGen Solar WEBSITE ENQUIRY',
       '',
       `Name: ${name}`,
       `Phone: ${phone}`,
@@ -97,7 +97,7 @@ export default function WhatsAppEnquiryForm() {
           Thank you. We have your message.
         </h2>
         <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#68645E]">
-          Your enquiry has been received by NGMS. Our team will
+          Your enquiry has been received by NextGen Solar. Our team will
           review the details and get back to you.
         </p>
         <a

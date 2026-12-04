@@ -90,7 +90,7 @@ export function LocalContact({ tradeCount }: { tradeCount: number }) {
               <span className="is-w">MORE GETTING DONE.</span>
             </h2>
             <p className="ng26-contact__p">
-              From solar panel cleaning to repairs, painting and exterior maintenance, NGMS helps homeowners, body corporates and
+              From solar panel cleaning to repairs, painting and exterior maintenance, NextGen Solar helps homeowners, body corporates and
               businesses manage property work with one reliable team.
             </p>
             <Link href="/services" className="ng26-btn ng26-btn--dark">
@@ -143,7 +143,7 @@ const FEATURES = [
 
 export function Features() {
   return (
-    <section className="ng26-sec ng26-sec--grey ng26-sec--tight" aria-label="Why customers choose NextGen Maintenance Solutions">
+    <section className="ng26-sec ng26-sec--grey ng26-sec--tight" aria-label="Why customers choose NextGen Solar">
       <div className="ng26-wrap">
         <ul className="ng26-feat">
           {FEATURES.map((f, i) => (

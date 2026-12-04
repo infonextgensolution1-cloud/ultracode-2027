@@ -16,7 +16,7 @@ export default function FaqPage() {
       <section className="relative isolate mx-auto min-h-[590px] max-w-[1440px] overflow-hidden bg-[#F7F4EF] px-5 pb-10 pt-6 sm:px-10 lg:min-h-[650px] lg:px-16 lg:pt-8">
         <div className="flex items-center justify-between border-b border-[#D7D3CD] pb-4 text-[10px] font-bold uppercase tracking-[0.16em] sm:text-xs">
           <Link href="/" aria-label="NextGen Solar Clean & Maintenance Solutions home" className="text-base font-black tracking-[-0.08em] sm:text-lg">
-            NGMS<span className="text-[#FF6A00]">.</span>
+            NextGen Solar<span className="text-[#FF6A00]">.</span>
           </Link>
           <span className="hidden sm:inline">One call. All solutions.</span>
           <Link href="/contact" className="transition-colors hover:text-[#D94F00]">Contact ↗</Link>
@@ -26,7 +26,7 @@ export default function FaqPage() {
           <div className="relative z-10">
             <p className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#55534F]">
               <span className="h-[2px] w-8 bg-[#FF6A00]" />
-              The NGMS field guide / 01
+              The NextGen Solar field guide / 01
             </p>
             <h1 className="normal-case max-w-[850px] text-[clamp(4rem,10vw,9rem)] font-semibold leading-[0.79] tracking-[-0.085em] text-[#111111]">
               Good work.
@@ -120,13 +120,13 @@ export default function FaqPage() {
               WhatsApp
             </a>
             <Link href="/contact" className="inline-flex min-h-12 items-center gap-4 bg-[#FF6A00] px-5 py-3 text-sm font-bold text-[#171717] transition-colors hover:bg-[#E85E00]">
-              Contact NGMS <span aria-hidden="true">↗</span>
+              Contact NextGen Solar <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </div>
         <div className="mx-auto mt-12 flex max-w-[1280px] justify-between border-t border-white/15 pt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#888782]">
           <span>One call. All solutions.</span>
-          <Link href="/" className="transition-colors hover:text-white">Back to NGMS ↑</Link>
+          <Link href="/" className="transition-colors hover:text-white">Back to NextGen Solar ↑</Link>
         </div>
       </section>
     </main>

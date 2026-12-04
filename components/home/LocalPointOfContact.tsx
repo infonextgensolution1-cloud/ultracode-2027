@@ -13,7 +13,7 @@ export default function LocalPointOfContact() {
         </div>
         <div className="lg:pb-1">
           <p className="max-w-2xl text-base font-medium leading-relaxed text-[#292929] sm:text-lg">
-            From solar panel cleaning to repairs, painting and exterior maintenance, NGMS helps homeowners, body corporates and businesses manage property work with one reliable team.
+            From solar panel cleaning to repairs, painting and exterior maintenance, NextGen Solar helps homeowners, body corporates and businesses manage property work with one reliable team.
           </p>
           <Link href="/services" className="mt-6 inline-flex min-h-12 items-center justify-between gap-8 border-2 border-[#111111] bg-[#111111] px-5 py-4 text-xs font-black uppercase tracking-[.1em] text-white transition hover:border-[#ff4b1b] hover:bg-[#ff4b1b] hover:text-[#111111]">
             View all services <span aria-hidden="true" className="text-lg">↗</span>

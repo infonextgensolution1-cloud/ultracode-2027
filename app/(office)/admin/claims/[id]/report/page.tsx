@@ -29,7 +29,7 @@ export default async function ClaimReportPage({ params }: { params: Promise<{ id
     <div className="doc-toolbar"><PrintButton/><a href={"/admin/claims/" + encodeURIComponent(id)}>← Back to claim</a></div>
     <article className="doc-sheet">
       <header>
-        <img src={LOGO_DATA_URI} alt="NextGen Maintenance Solutions"/>
+        <img src={LOGO_DATA_URI} alt="NextGen Solar"/>
         <div><h1>CLAIM REPORT</h1><p>{claim.reference}</p><p>Date: {new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Johannesburg" })}</p></div>
       </header>
       <section className="doc-parties">

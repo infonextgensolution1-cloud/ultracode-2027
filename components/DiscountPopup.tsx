@@ -70,7 +70,7 @@ export default function DiscountPopup() {
         Excludes solar panel cleaning.
       </p>
       <Link href="/contact" onClick={close} className="btn-quote mt-3 !py-2.5 !text-xs">
-        Ask NGMS about this offer
+        Ask NextGen Solar about this offer
       </Link>
     </aside>
   );

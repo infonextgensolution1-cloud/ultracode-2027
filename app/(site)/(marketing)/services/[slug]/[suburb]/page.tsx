@@ -97,7 +97,7 @@ export default async function ServiceSuburbPage({
             href="/contact"
             className="btn-quote"
           >
-            Contact NGMS for {sub.name}
+            Contact NextGen Solar for {sub.name}
           </Link>
         </p>
 

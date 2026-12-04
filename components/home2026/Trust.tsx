@@ -7,7 +7,7 @@ import { Arrow, PhotoFill, d, type Photo } from './shared'
 
 // Why NextGen, how it works, body corporates, weather, areas + FAQ, final CTA.
 
-/* ---------- WHY NGMS ---------- */
+/* ---------- WHY NextGen Solar ---------- */
 
 const REASONS = [
   {

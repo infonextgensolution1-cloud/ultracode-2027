@@ -1,4 +1,4 @@
-// Free, rules-based reading of old NGMS quotation and invoice text. Pure functions (no I/O) so they can be tested alone.
+// Free, rules-based reading of old NextGen Solar quotation and invoice text. Pure functions (no I/O) so they can be tested alone.
 
 export type ImportLine = { description: string; quantity: number; unit: string; unit_price: number; total: number };
 export type ImportData = {
@@ -117,7 +117,7 @@ function findReference(text: string): string {
     labelled.lastIndex = match.index + 1;
     if (/\d/.test(match[1]) && !/^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}$/.test(match[1])) return match[1].replace(/[-/]+$/, "").toUpperCase();
   }
-  const direct = /\b(?:QUOTE|QUO|QT|INV|NGMS|NGSMS)[-\s]?[A-Z0-9-]*\d[A-Z0-9-]*\b/i.exec(text);
+  const direct = /\b(?:QUOTE|QUO|QT|INV|NGS|NGMS|NGSMS)[-\s]?[A-Z0-9-]*\d[A-Z0-9-]*\b/i.exec(text);
   return direct ? direct[0].replace(/\s+/g, "-").toUpperCase() : "";
 }
 

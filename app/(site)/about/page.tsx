@@ -61,7 +61,7 @@ export default function AboutPage() {
         <div className="ngms-about-principles">
           {principles.map(([title, copy], index) => (
             <article className="ngms-about-principle" key={title}>
-              <span className="ngms-about-principle-index">0{index + 1} / NGMS</span>
+              <span className="ngms-about-principle-index">0{index + 1} / NextGen Solar</span>
               <span className="ngms-about-principle-mark" aria-hidden="true">✳</span>
               <h3>{title}</h3>
               <p>{copy}</p>
@@ -102,7 +102,7 @@ export default function AboutPage() {
 
       <footer className="ngms-about-footer">
         <div className="ngms-about-footer-brand">
-          <a href="/" className="ngms-about-logo">NEXTGEN<span> / NGMS</span></a>
+          <a href="/" className="ngms-about-logo">NEXTGEN<span> SOLAR</span></a>
           <p>ONE CALL.<br />ALL SOLUTIONS.</p>
           <div className="ngms-about-socials">
             <a href={whatsappLink()} aria-label="WhatsApp NextGen">WA ↗</a>
@@ -115,7 +115,7 @@ export default function AboutPage() {
         </div>
         <div className="ngms-about-footer-links">
           <p>START A CONVERSATION</p>
-          <a href="/contact">CONTACT NGMS ↗</a>
+          <a href="/contact">CONTACT NEXTGEN SOLAR ↗</a>
           <a href={whatsappLink()}>WHATSAPP ↗</a>
           <a href="/services">OUR SERVICES ↗</a>
           <div className="ngms-about-footer-nav">

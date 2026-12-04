@@ -36,7 +36,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
     </div>
     <article className="doc-sheet">
       <header>
-        <img src={LOGO_DATA_URI} alt="NextGen Maintenance Solutions" />
+        <img src={LOGO_DATA_URI} alt="NextGen Solar" />
         <div><h1>{invoice ? "INVOICE" : "QUOTATION"}</h1><p>{doc.reference}</p><p>Date: {doc.issue_date}</p>{doc.due_date && <p>Due: {doc.due_date}</p>}</div>
       </header>
       <section className="doc-parties">
@@ -46,7 +46,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
       {claim && <section>
         <h2>Insurance claim</h2>
         <p>{claim.insurer}{claim.claim_number ? " · Claim " + claim.claim_number : ""}{claim.policy_number ? " · Policy " + claim.policy_number : ""}</p>
-        <p>NGMS ref {claim.reference} · {claim.damage_type}{claim.incident_date ? " · Incident " + claim.incident_date : ""}</p>
+        <p>NextGen Solar ref {claim.reference} · {claim.damage_type}{claim.incident_date ? " · Incident " + claim.incident_date : ""}</p>
         {Number(claim.excess_cents) > 0 && <p>Policy excess: {zar(claim.excess_cents)}</p>}
       </section>}
       <table>

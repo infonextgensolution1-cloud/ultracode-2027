@@ -124,7 +124,7 @@ export default function Hero({
               if (Math.abs(dx) > 48) go(index + (dx < 0 ? 1 : -1))
             }}
           >
-            <div className="ng26-hero__media" role="group" aria-roledescription="carousel" aria-label="NGMS project photos">
+            <div className="ng26-hero__media" role="group" aria-roledescription="carousel" aria-label="NextGen Solar project photos">
               {count === 0 ? (
                 <div className="ng26-ph">
                   <span className="ng26-ph__k">NextGen · Helderberg Basin</span>

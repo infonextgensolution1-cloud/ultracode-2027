@@ -190,7 +190,7 @@ export default function AdminProjectsPage() {
     <div className="admin-page">
       <div className="admin-page-top">
         <div>
-          <p className="eyebrow">NGMS / MEDIA & PROJECTS</p>
+          <p className="eyebrow">NEXTGEN SOLAR / MEDIA & PROJECTS</p>
           <h1>PROJECT MANAGER</h1>
           <p>Create project entries and pair authentic before-and-after photographs from the central Media Manager.</p>
         </div>

@@ -1,8 +1,8 @@
 import "server-only";
 import { sanitize, scoreData, type Parsed } from "@/lib/pdf-import/parse";
 
-const PROMPT = `This PDF is an old quotation or invoice issued by NextGen Maintenance Solutions (NGMS), a South African maintenance business. Read it and reply with ONLY a JSON object, no other text:
-{"kind":"Quotation" or "Invoice","reference":"document number as printed","issue_date":"YYYY-MM-DD","due_date":"YYYY-MM-DD or empty","customer_name":"the CLIENT (never NextGen/NGMS)","phone":"client phone","email":"client email","address":"client/site address","status":"Paid if the invoice is marked paid, Accepted if a quotation is marked accepted, otherwise empty","lines":[{"description":"","quantity":1,"unit":"item","unit_price":0,"total":0}],"discount":0,"vat":0,"total":0,"notes":""}
+const PROMPT = `This PDF is an old quotation or invoice issued by NextGen Solar (formerly NextGen Maintenance Solutions / NGMS), a South African maintenance business. Read it and reply with ONLY a JSON object, no other text:
+{"kind":"Quotation" or "Invoice","reference":"document number as printed","issue_date":"YYYY-MM-DD","due_date":"YYYY-MM-DD or empty","customer_name":"the CLIENT (never NextGen/NextGen Solar)","phone":"client phone","email":"client email","address":"client/site address","status":"Paid if the invoice is marked paid, Accepted if a quotation is marked accepted, otherwise empty","lines":[{"description":"","quantity":1,"unit":"item","unit_price":0,"total":0}],"discount":0,"vat":0,"total":0,"notes":""}
 Amounts are plain numbers in South African rand (no R, no thousand separators). Dates are day-first in South Africa. "total" is the final amount payable/quoted. If a value is not on the document use "" or 0. Do not invent anything.`;
 
 export function aiConfigured(): boolean { return !!process.env.ANTHROPIC_API_KEY?.trim(); }

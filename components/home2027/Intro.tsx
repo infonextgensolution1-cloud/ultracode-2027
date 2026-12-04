@@ -133,7 +133,7 @@ export function LocalContact({ tradeCount }: { tradeCount: number }) {
               Less chasing. <span className="ngx-w">More getting done.</span>
             </h2>
             <p className="ngx-contact__p">
-              From solar panel cleaning to repairs, painting and exterior maintenance, NGMS helps homeowners, body corporates and
+              From solar panel cleaning to repairs, painting and exterior maintenance, NextGen Solar helps homeowners, body corporates and
               businesses manage property work with one reliable team.
             </p>
             <div className="ngx-contact__cta">
@@ -160,7 +160,7 @@ export function LocalContact({ tradeCount }: { tradeCount: number }) {
           </ul>
         </div>
 
-        <ul className="ngx-pillars" aria-label="Why customers choose NextGen Maintenance Solutions">
+        <ul className="ngx-pillars" aria-label="Why customers choose NextGen Solar">
           {PILLARS.map((p, i) => (
             <li key={p.t} data-reveal style={d(i)}>
               <Link href={p.href} className="ngx-pillar">

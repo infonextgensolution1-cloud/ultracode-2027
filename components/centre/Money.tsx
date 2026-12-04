@@ -24,7 +24,7 @@ export default function Money() {
     <Panel title="Payment reminders"><Table empty="No money outstanding." head={["Customer", "Invoice", "Balance", "Days late", "Send (you approve)"]}
       rows={data.debtors.map((d: Row) => [d.customer_name, <a className="text-link" key="a" href={"/admin/documents/" + d.id}>{d.reference}</a>, zar(d.balance_cents),
         <span key="t" className={"centre-tag " + (d.days_late > 30 ? "bad" : d.days_late > 0 ? "warn" : "good")}>{d.days_late} · {d.tone}</span>,
-        <SendButtons key="s" phone={d.phone} email={d.email} subject={"NGMS invoice " + d.reference} message={paymentReminder(d.days_late ? d.tone : "Friendly", d.customer_name, d.reference, d.balance_cents, d.due_date)} />])} /></Panel>
+        <SendButtons key="s" phone={d.phone} email={d.email} subject={"NextGen Solar invoice " + d.reference} message={paymentReminder(d.days_late ? d.tone : "Friendly", d.customer_name, d.reference, d.balance_cents, d.due_date)} />])} /></Panel>
     <Panel title="Job profitability (excluding VAT)"><Table empty="Add job costs or invoices to see profit." head={["Job", "Customer", "Invoiced", "Cost", "Profit", "Margin"]}
       rows={data.profitability.map((j: Row) => [j.reference, j.customer_name, zar(j.invoiced_cents), zar(j.cost_cents), zar(j.profit_cents),
         <span key="m" className={"centre-tag " + (j.profit_cents < 0 ? "bad" : j.margin !== null && j.margin < 20 ? "warn" : "good")}>{j.margin === null ? "Not invoiced" : j.margin + "%"}</span>])} /></Panel>

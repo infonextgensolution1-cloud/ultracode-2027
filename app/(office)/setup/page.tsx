@@ -26,7 +26,7 @@ export default function SetupPage(){
   }
   return <main className="tw min-h-screen bg-[#111317] text-white px-4 py-16 flex items-center justify-center">
     <div className="w-full max-w-lg border border-[#383d45] bg-[#1b1e23] p-7 sm:p-9">
-      <p className="text-xs font-bold uppercase tracking-[.2em] text-[#ff6a00]">NGMS / INITIAL CONFIGURATION</p>
+      <p className="text-xs font-bold uppercase tracking-[.2em] text-[#ff6a00]">NEXTGEN SOLAR / INITIAL CONFIGURATION</p>
       <h1 className="mt-4 text-3xl font-black uppercase tracking-tight">Create owner account.</h1>
       <p className="mt-2 text-sm text-[#b9bdc4]">This one-time operation creates the first administrator. The setup token is configured only in the HostAfrica server environment.</p>
       {available===null?<p className="mt-6 text-sm text-[#b9bdc4]">Checking setup status…</p>:!available?

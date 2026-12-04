@@ -197,7 +197,7 @@ export function SolarFeature({ photo }: { photo?: Photo }) {
   )
 }
 
-/* ---------- WHY NGMS ---------- */
+/* ---------- WHY NextGen Solar ---------- */
 
 const REASONS = [
   {
@@ -386,7 +386,7 @@ export function FinalCta({ photo }: { photo?: Photo }) {
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <Link href="/contact" className="btn-quote !px-7 !py-3.5">
-            Contact NGMS
+            Contact NextGen Solar
           </Link>
           <a href={whatsappLink("Hi NextGen, I'd like pricing information please.")} target="_blank" rel="noopener noreferrer" className="btn-wa !px-7 !py-3.5">
             WhatsApp {SITE.phoneDisplay}

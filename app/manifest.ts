@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "NextGen Solar Clean & Maintenance Solutions",
-    short_name: "NextGen",
+    short_name: "NextGen Solar",
     description: "One Call. All Solutions. Property maintenance across the Helderberg Basin.",
     start_url: "/",
     scope: "/",

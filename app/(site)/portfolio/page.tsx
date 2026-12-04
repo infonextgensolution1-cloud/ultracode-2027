@@ -7,11 +7,11 @@ export const revalidate = 60;
 export const metadata = {
   alternates: { canonical: "/portfolio" },
   title: "Our Projects | NextGen Solar Clean & Maintenance",
-  description: "Verified NGMS project photographs from maintenance, cleaning and property improvement work across the Helderberg.",
+  description: "Verified NextGen Solar project photographs from maintenance, cleaning and property improvement work across the Helderberg.",
 };
 
 function photoTitle(photo: { caption: string | null; alt_text: string | null; slot_key: string }) {
-  return photo.caption?.trim() || photo.alt_text?.trim() || "NGMS project photograph";
+  return photo.caption?.trim() || photo.alt_text?.trim() || "NextGen Solar project photograph";
 }
 
 export default async function PortfolioPage() {
@@ -24,7 +24,7 @@ export default async function PortfolioPage() {
         <div className="overflow-hidden border border-[#222222] bg-[#f8f7f3]">
           <header className="grid grid-cols-3 border-b border-[#222222] sm:grid-cols-[1fr_auto_auto_auto]">
             <Link href="/" aria-label="NextGen home" className="flex items-center px-4 py-4 text-lg font-black tracking-[0.16em] sm:px-6">
-              NGMS<span className="ml-2 text-[#ed4b26]">↗</span>
+              NextGen Solar<span className="ml-2 text-[#ed4b26]">↗</span>
             </Link>
             <Link href="/services" className="flex items-center justify-center border-l border-[#222222] px-3 py-4 text-[10px] font-bold uppercase tracking-[0.14em] hover:bg-[#ed4b26] hover:text-white sm:px-5">Services</Link>
             <Link href="/portfolio" aria-current="page" className="flex items-center justify-center border-l border-[#222222] px-3 py-4 text-[10px] font-bold uppercase tracking-[0.14em] sm:px-5">Projects</Link>
@@ -41,8 +41,8 @@ export default async function PortfolioPage() {
                 <h2 className="mt-4 max-w-[10ch] text-[clamp(2.5rem,6vw,5rem)] font-black uppercase leading-[0.86] tracking-[-0.065em] text-[#777773]">Built to last.</h2>
                 <p className="mt-7 max-w-md text-sm leading-relaxed text-[#454545] sm:text-base">
                   {photos.length
-                    ? "Photographs selected and published by the NGMS team from completed maintenance and property improvement work."
-                    : "Verified NGMS project photographs have not been published yet. Stock service images are deliberately not shown as completed customer work."}
+                    ? "Photographs selected and published by the NextGen Solar team from completed maintenance and property improvement work."
+                    : "Verified NextGen Solar project photographs have not been published yet. Stock service images are deliberately not shown as completed customer work."}
                 </p>
                 <div className="mt-6 flex flex-wrap gap-2 text-[9px] font-bold uppercase tracking-[0.12em] text-[#333333]">
                   <span className="border border-[#bdbbb5] px-3 py-2">01 / Verified project photos</span>
@@ -64,11 +64,11 @@ export default async function PortfolioPage() {
                 <>
                   <Image src={featured.image_url} alt={photoTitle(featured)} fill priority sizes="(max-width: 1024px) 100vw, 55vw" quality={82} unoptimized className="object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-black/10" />
-                  <div className="absolute left-5 top-5 border border-white/60 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.2em] text-white sm:left-8 sm:top-8">Verified NGMS project photo</div>
+                  <div className="absolute left-5 top-5 border border-white/60 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.2em] text-white sm:left-8 sm:top-8">Verified NextGen Solar project photo</div>
                   <div className="absolute bottom-0 left-0 right-0 p-5 text-white sm:p-8">
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff714e]">Published project / 01</p>
                     <h2 className="mt-2 max-w-lg text-3xl font-black uppercase leading-[0.9] tracking-[-0.05em] sm:text-5xl">{photoTitle(featured)}</h2>
-                    <p className="mt-3 text-xs text-white/80">Selected by the NGMS team</p>
+                    <p className="mt-3 text-xs text-white/80">Selected by the NextGen Solar team</p>
                   </div>
                 </>
               ) : (
@@ -101,7 +101,7 @@ export default async function PortfolioPage() {
                     </div>
                     <div className="flex min-h-24 flex-col p-4 sm:p-5">
                       <h3 className="text-lg font-black uppercase leading-tight tracking-[-0.035em]">{photoTitle(photo)}</h3>
-                      <p className="mt-auto pt-3 text-xs text-[#777773]">Published by NGMS</p>
+                      <p className="mt-auto pt-3 text-xs text-[#777773]">Published by NextGen Solar</p>
                     </div>
                   </article>
                 ))}

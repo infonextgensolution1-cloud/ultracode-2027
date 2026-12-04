@@ -118,7 +118,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <p className="text-mist mt-1">Property maintenance across Strand, Gordon&rsquo;s Bay and Somerset West.</p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-quote">WhatsApp NGMS</a>
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-quote">WhatsApp NextGen Solar</a>
                 <a href={WHATSAPP_URL} className="btn-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a>
               </div>
             </div>
@@ -169,7 +169,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <div className="sm:hidden fixed inset-x-0 bottom-0 z-50 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] bg-jet/95 backdrop-blur-xl border-t border-darkgrey" data-site-marketing>
           <div className="grid grid-cols-[1fr_auto_auto] gap-2">
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-quote !min-h-12 !py-2">WhatsApp NGMS</a>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-quote !min-h-12 !py-2">WhatsApp NextGen Solar</a>
             <a data-site-marketing href={WHATSAPP_URL} aria-label="WhatsApp NextGen — send a photo or request pricing information" target="_blank" rel="noopener noreferrer" className="relative flex min-h-12 items-center justify-center rounded-xl border border-orange bg-jet px-3 py-2 transition-transform duration-200 hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B7FF00]">
               <WhatsAppIcon className="h-8 w-8 text-[#B7FF00] drop-shadow-[0_0_8px_rgba(183,255,0,0.8)]" />
             </a>

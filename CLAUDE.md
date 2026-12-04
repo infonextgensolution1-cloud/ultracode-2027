@@ -1,4 +1,4 @@
-# NGMS website and admin
+# NextGen Solar website and admin
 
 Next.js 16, React 19, TypeScript, MariaDB (`mysql2`), Node 22. Hosted on HostAfrica DirectAdmin. See `README.md` for deployment.
 

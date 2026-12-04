@@ -46,7 +46,7 @@ export function getAdminApiHealthUrl(): string {
 }
 
 export function adminApiConfigurationMessage(): string {
-  return "NGMS HostAfrica API uses same-origin application routes.";
+  return "NextGen Solar HostAfrica API uses same-origin application routes.";
 }
 
 export function getAdminMediaDownloadUrl(id: unknown): string {
@@ -59,7 +59,7 @@ async function mediaActionFetch(path: string, init: RequestInit): Promise<Record
     throw new AdminApiError("Media changes are disabled until preview write acceptance is approved.", "not-configured");
   }
   const base = getAdminApiBase();
-  if (!base) throw new AdminApiError("The NGMS application API is not available in this browser.", "not-configured");
+  if (!base) throw new AdminApiError("The NextGen Solar application API is not available in this browser.", "not-configured");
   let response: Response;
   try {
     response = await fetch(path, {
@@ -75,7 +75,7 @@ async function mediaActionFetch(path: string, init: RequestInit): Promise<Record
   if (!response.ok) {
     const message = body && typeof body === "object" && "error" in body && typeof (body as { error?: unknown }).error === "string"
       ? (body as { error: string }).error
-      : `NGMS API returned HTTP ${response.status}.`;
+      : `NextGen Solar API returned HTTP ${response.status}.`;
     throw new AdminApiError(message, "http", response.status);
   }
   if (!body || typeof body !== "object") {
@@ -126,7 +126,7 @@ export async function readAdminCollection(
   const base = getAdminApiBase();
   if (!base) {
     throw new AdminApiError(
-      "the NGMS API URL is missing or not the approved HTTPS preview host. No request was sent.",
+      "the NextGen Solar API URL is missing or not the approved HTTPS preview host. No request was sent.",
       "not-configured"
     );
   }
@@ -143,7 +143,7 @@ export async function readAdminCollection(
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new AdminApiError(
-      "The API request failed. Check your NGMS sign-in session and retry.",
+      "The API request failed. Check your NextGen Solar sign-in session and retry.",
       "network"
     );
   }
@@ -156,7 +156,7 @@ export async function readAdminCollection(
       "error" in body &&
       typeof (body as { error?: unknown }).error === "string"
         ? (body as { error: string }).error
-        : `NGMS API returned HTTP ${response.status}.`;
+        : `NextGen Solar API returned HTTP ${response.status}.`;
     throw new AdminApiError(safeMessage, "http", response.status);
   }
 
@@ -185,11 +185,11 @@ export function adminApiErrorMessage(error: unknown): string {
   if (error.code === "not-configured") return error.message;
   if (error.code === "network") return error.message;
   if (error.code === "invalid-response") return error.message;
-  if (error.status === 401) return "Your NGMS session is missing or expired. Please sign in again.";
-  if (error.status === 403) return "NGMS denied this action. Check your administrator permissions.";
+  if (error.status === 401) return "Your NextGen Solar session is missing or expired. Please sign in again.";
+  if (error.status === 403) return "NextGen Solar denied this action. Check your administrator permissions.";
   if (error.status === 404) return "This endpoint is not available on the configured Worker.";
   if (error.status === 429) return "The API rate limit was reached. Wait briefly before retrying.";
-  if (error.status && error.status >= 500) return "The NGMS API reported a server error. No record changes were made by this read request.";
+  if (error.status && error.status >= 500) return "The NextGen Solar API reported a server error. No record changes were made by this read request.";
   return error.message;
 }
 
@@ -205,7 +205,7 @@ async function readMutationResponse(response: Response): Promise<AdminRow> {
       body && typeof body === "object" && "error" in body &&
       typeof (body as { error?: unknown }).error === "string"
         ? (body as { error: string }).error
-        : `NGMS API returned HTTP ${response.status}.`;
+        : `NextGen Solar API returned HTTP ${response.status}.`;
     throw new AdminApiError(message, "http", response.status);
   }
   if (!body || typeof body !== "object" || !("item" in body) ||
@@ -221,7 +221,7 @@ async function mutationFetch(path: string, init: RequestInit): Promise<AdminRow>
     throw new AdminApiError("Preview write actions are disabled until staging authentication and persistence checks are complete.", "not-configured");
   }
   const base = getAdminApiBase();
-  if (!base) throw new AdminApiError("The NGMS application API is not available in this browser.", "not-configured");
+  if (!base) throw new AdminApiError("The NextGen Solar application API is not available in this browser.", "not-configured");
   let response: Response;
   try {
     response = await fetch(path, {
@@ -319,10 +319,10 @@ export async function uploadAdminMedia(file: File, category = "Uncategorised"): 
     throw new AdminApiError("The optimised file is still larger than 10 MB. Resize it before uploading.","invalid-response");
   }
   if (!previewWritesEnabled()) {
-    throw new AdminApiError("Uploads are unavailable until the NGMS administrator session is active.", "not-configured");
+    throw new AdminApiError("Uploads are unavailable until the NextGen Solar administrator session is active.", "not-configured");
   }
   const base = getAdminApiBase();
-  if (!base) throw new AdminApiError("The NGMS application API is not available in this browser.", "not-configured");
+  if (!base) throw new AdminApiError("The NextGen Solar application API is not available in this browser.", "not-configured");
   const form = new FormData();
   form.append("file", file);
   form.append("category", category);
@@ -344,7 +344,7 @@ export async function uploadAdminMedia(file: File, category = "Uncategorised"): 
       body && typeof body === "object" && "error" in body &&
       typeof (body as { error?: unknown }).error === "string"
         ? (body as { error: string }).error
-        : `NGMS API returned HTTP ${response.status}.`;
+        : `NextGen Solar API returned HTTP ${response.status}.`;
     throw new AdminApiError(message, "http", response.status);
   }
   if (
@@ -372,7 +372,7 @@ export async function readCommercialDocuments(
   signal?: AbortSignal
 ): Promise<AdminRow[]> {
   const base = getAdminApiBase();
-  if (!base) throw new AdminApiError("The NGMS application API is not available in this browser.", "not-configured");
+  if (!base) throw new AdminApiError("The NextGen Solar application API is not available in this browser.", "not-configured");
   const params = new URLSearchParams({ kind });
   if (status) params.set("status", status);
   let response: Response;
@@ -386,13 +386,13 @@ export async function readCommercialDocuments(
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new AdminApiError("The commercial-document request failed. Check your NGMS sign-in session and retry.", "network");
+    throw new AdminApiError("The commercial-document request failed. Check your NextGen Solar sign-in session and retry.", "network");
   }
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const message = body && typeof body === "object" && "error" in body && typeof (body as { error?: unknown }).error === "string"
       ? (body as { error: string }).error
-      : `NGMS API returned HTTP ${response.status}.`;
+      : `NextGen Solar API returned HTTP ${response.status}.`;
     throw new AdminApiError(message, "http", response.status);
   }
   if (!body || typeof body !== "object" || !("items" in body) || !Array.isArray((body as { items?: unknown }).items)) {
@@ -493,7 +493,7 @@ async function requestPreviewJson<T>(
     throw new AdminApiError("Preview write actions are disabled until authenticated staging persistence tests are approved.", "not-configured");
   }
   const base = getAdminApiBase();
-  if (!base) throw new AdminApiError("The NGMS application API is not available in this browser.", "not-configured");
+  if (!base) throw new AdminApiError("The NextGen Solar application API is not available in this browser.", "not-configured");
   let response: Response;
   try {
     response = await fetch(path, {
@@ -504,13 +504,13 @@ async function requestPreviewJson<T>(
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new AdminApiError("the NGMS API request failed. Check your NGMS sign-in session and retry.", "network");
+    throw new AdminApiError("the NextGen Solar API request failed. Check your NextGen Solar sign-in session and retry.", "network");
   }
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const message = body && typeof body === "object" && "error" in body && typeof (body as { error?: unknown }).error === "string"
       ? (body as { error: string }).error
-      : `NGMS API returned HTTP ${response.status}.`;
+      : `NextGen Solar API returned HTTP ${response.status}.`;
     throw new AdminApiError(message, "http", response.status);
   }
   return body as T;

@@ -29,7 +29,7 @@ export async function GET(request: Request, context: { params: Promise<{ token: 
       },
     });
   } catch (error) {
-    console.error("NGMS calendar feed error:", error);
+    console.error("NextGen Solar calendar feed error:", error);
     return new Response("Calendar unavailable", { status: 503 });
   }
 }

@@ -1,0 +1,218 @@
+[
+  {
+    "num": "01",
+    "slug": "solar-panel-cleaning",
+    "trade": "Solar Panel Cleaning",
+    "kicker": "FLAGSHIP SERVICE \u00b7 HELDERBERG BASIN",
+    "line1": "DIRTY PANELS",
+    "line2": "COST YOU POWER.",
+    "price_label": "STARTING FROM",
+    "price": "R550",
+    "price_sub": "Up to 10 panels \u00b7 Excl. VAT",
+    "promo": "15% OFF 4\u20136 MONTH PLAN",
+    "bullets": [
+      "Gentle warranty-safe soft wash \u2014 zero scratches",
+      "Removes coastal salt spray, dust & pollen build-up",
+      "Before & after photos sent on WhatsApp every job"
+    ],
+    "img": "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "02",
+    "slug": "painting",
+    "trade": "Interior & Exterior Painting",
+    "kicker": "COASTAL-GRADE FINISHES \u00b7 HELDERBERG",
+    "line1": "PROPER PREP.",
+    "line2": "FLAWLESS PAINT.",
+    "price_label": "STARTING FROM",
+    "price": "R75/m\u00b2",
+    "price_sub": "2 coats \u00b7 Walls, ceilings & roofs",
+    "promo": "10% OFF FIRST BOOKING \u00b7 CODE NGX10",
+    "bullets": [
+      "Crack filling, damp sealing & full surface preparation",
+      "Planned around Cape weather so coatings cure right",
+      "Clean drop-sheets, crisp edges & owner on site"
+    ],
+    "img": "https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "03",
+    "slug": "waterproofing",
+    "trade": "Roof & Wall Waterproofing",
+    "kicker": "STOP LEAKS BEFORE THE RAIN \u00b7 HELDERBERG",
+    "line1": "SEAL IT ONCE.",
+    "line2": "STAY BONE DRY.",
+    "price_label": "STARTING FROM",
+    "price": "R180/m\u00b2",
+    "price_sub": "Acrylic membrane & torch-on systems",
+    "promo": "10% OFF FIRST BOOKING \u00b7 CODE NGX10",
+    "bullets": [
+      "Flat roofs, parapets, flashings, ridges & balconies",
+      "Rising & penetrating wall damp treatment",
+      "Written scope & before/after roof photos included"
+    ],
+    "img": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "04",
+    "slug": "paving",
+    "trade": "Driveways, Patios & Paving",
+    "kicker": "BUILT LEVEL, COMPACTED PROPERLY",
+    "line1": "SOLID PAVING",
+    "line2": "THAT STAYS LEVEL.",
+    "price_label": "STARTING FROM",
+    "price": "R280/m\u00b2",
+    "price_sub": "Supply & lay \u00b7 Repairs & re-levelling",
+    "promo": "10% OFF FIRST BOOKING \u00b7 CODE NGX10",
+    "bullets": [
+      "Compacted sub-base & proper rainwater drainage fall",
+      "Brick, cobble & slab driveways, walkways & patios",
+      "Sunken paving lifted, re-bedded & neatened"
+    ],
+    "img": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "05",
+    "slug": "plumbing",
+    "trade": "Plumbing Repairs & Installs",
+    "kicker": "FAST RESPONSE \u00b7 STRAND TO SOMERSET WEST",
+    "line1": "LEAKS & GEYSERS",
+    "line2": "SORTED TODAY.",
+    "price_label": "CALL-OUT + 1 HR",
+    "price": "R850",
+    "price_sub": "Fixed written quote before major work",
+    "promo": "10% OFF FIRST BOOKING \u00b7 CODE NGX10",
+    "bullets": [
+      "Burst pipes, leaking taps, toilets, valves & drains",
+      "Geyser replacements, pressure valves & plumbing upgrades",
+      "No local callout surcharge in the Helderberg Basin"
+    ],
+    "img": "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "06",
+    "slug": "electrical",
+    "trade": "Electrical Work & Repairs",
+    "kicker": "SAFE, COMPLIANT WORKMANSHIP",
+    "line1": "SAFE POWER.",
+    "line2": "ZERO GUESSWORK.",
+    "price_label": "CALL-OUT + 1 HR",
+    "price": "R950",
+    "price_sub": "Fault finding, DB boards & lighting",
+    "promo": "10% OFF FIRST BOOKING \u00b7 CODE NGX10",
+    "bullets": [
+      "Tripping breakers, DB board tidy-ups & surge protection",
+      "Indoor, outdoor & security lighting installations",
+      "Plugs, isolators & inverter/solar changeover support"
+    ],
+    "img": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "07",
+    "slug": "pool-fibre-lining",
+    "trade": "Pool Fibre Lining",
+    "kicker": "SUMMER-READY POOLS \u00b7 WESTERN CAPE",
+    "line1": "RESTORE YOUR POOL.",
+    "line2": "DON\u2019T REPLACE IT.",
+    "price_label": "STARTING FROM",
+    "price": "R450/m\u00b2",
+    "price_sub": "Includes full surface preparation",
+    "promo": "10% OFF FIRST BOOKING \u00b7 CODE NGX10",
+    "bullets": [
+      "Seals leaking marbelite & cracked fibreglass shells",
+      "Smooth, stain-resistant, chemical-tough gelcoat finish",
+      "Faster turnaround & lower cost than full pool rebuilds"
+    ],
+    "img": "https://images.unsplash.com/photo-1572331165267-854da2b10ccc?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "08",
+    "slug": "high-pressure-cleaning",
+    "trade": "High-Pressure & Soft Wash",
+    "kicker": "INSTANT EXTERIOR TRANSFORMATION",
+    "line1": "BLAST AWAY",
+    "line2": "YEARS OF GRIME.",
+    "price_label": "STARTING FROM",
+    "price": "R25/m\u00b2",
+    "price_sub": "Full single-storey exterior from R2 200",
+    "promo": "10% OFF FIRST BOOKING \u00b7 CODE NGX10",
+    "bullets": [
+      "Driveways, oil stains, boundary walls, patios & roofs",
+      "Right pressure & soft-wash method for each surface",
+      "Ideal pre-sale refresh or pre-painting preparation"
+    ],
+    "img": "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "09",
+    "slug": "rubble-removal",
+    "trade": "Rubble & Site Clearance",
+    "kicker": "LOADED, HAULED & SWEPT CLEAN",
+    "line1": "CLEAR THE RUBBLE.",
+    "line2": "RECLAIM YOUR SPACE.",
+    "price_label": "PER BAKKIE LOAD",
+    "price": "R1 800",
+    "price_sub": "Labour to load included \u00b7 Responsible disposal",
+    "promo": "10% OFF FIRST BOOKING \u00b7 CODE NGX10",
+    "bullets": [
+      "Building rubble, renovation waste & old paving",
+      "Garden refuse, tree cut-offs & garage clear-outs",
+      "WhatsApp a photo of the pile for an instant price"
+    ],
+    "img": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "10",
+    "slug": "steelwork-welding",
+    "trade": "Steelwork & Welding",
+    "kicker": "CUSTOM FABRICATION & ON-SITE REPAIRS",
+    "line1": "STRONG STEEL.",
+    "line2": "CLEAN WELDS.",
+    "price_label": "STARTING FROM",
+    "price": "R650/hr",
+    "price_sub": "Custom gates, railings & structural steel",
+    "promo": "10% OFF FIRST BOOKING \u00b7 CODE NGX10",
+    "bullets": [
+      "Driveway gates, pedestrian gates, hinges & tracks",
+      "Balustrades, burglar bars, carports & brackets",
+      "Coastal rust treatment, priming & protective topcoats"
+    ],
+    "img": "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "11",
+    "slug": "handyman",
+    "trade": "Handyman Services",
+    "kicker": "ONE CREW FOR YOUR TO-DO LIST",
+    "line1": "SMALL JOBS.",
+    "line2": "DONE PROPERLY.",
+    "price_label": "HOURLY RATE",
+    "price": "R380/hr",
+    "price_sub": "Minimum 2 hours \u00b7 Multi-task booking",
+    "promo": "10% OFF FIRST BOOKING \u00b7 CODE NGX10",
+    "bullets": [
+      "Doors, locks, hinges, shelving, blinds & curtain rails",
+      "Fascia repairs, gutter flushes (from R650) & siliconing",
+      "Send your full snag list on WhatsApp \u2014 one visit sorts it"
+    ],
+    "img": "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1400&q=85"
+  },
+  {
+    "num": "12",
+    "slug": "subcontractor-work",
+    "trade": "Subcontractor Trade Support",
+    "kicker": "FOR BUILDERS, DEVELOPERS & TRUSTEES",
+    "line1": "RELIABLE CREWS.",
+    "line2": "ON YOUR SCHEDULE.",
+    "price_label": "TRADE RATES",
+    "price": "12 TRADES",
+    "price_sub": "Owner-supervised \u00b7 Helderberg & Western Cape",
+    "promo": "ONE ACCOUNTABLE SUBCONTRACTOR",
+    "bullets": [
+      "Painting, waterproofing, paving, solar washes & snagging",
+      "Punctual, uniformed crew with own tools & transport",
+      "Clear trade scopes, progress photos & single-invoice billing"
+    ],
+    "img": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1400&q=85"
+  }
+]

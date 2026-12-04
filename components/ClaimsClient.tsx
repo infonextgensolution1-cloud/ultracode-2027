@@ -47,7 +47,7 @@ export default function ClaimsClient() {
 
   return <div className="admin-page">
     <div className="admin-page-top">
-      <div><p className="eyebrow">NGMS / INSURANCE</p><h1>INSURANCE CLAIMS</h1><p>Track claims, damage photos, quotations and claim reports.</p></div>
+      <div><p className="eyebrow">NEXTGEN SOLAR / INSURANCE</p><h1>INSURANCE CLAIMS</h1><p>Track claims, damage photos, quotations and claim reports.</p></div>
       <button type="button" className="button button-orange" onClick={() => setCreating(v => !v)}>{creating ? "Close form" : "+ New claim"}</button>
     </div>
     {error && <p className="action-result action-result-error" role="alert">{error}</p>}

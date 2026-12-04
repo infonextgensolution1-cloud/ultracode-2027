@@ -45,7 +45,7 @@ export default async function PayslipPage({ params }: { params: Promise<{ id: st
     </div>
     <article className="doc-sheet">
       <header>
-        <img src={LOGO_DATA_URI} alt="NextGen Maintenance Solutions" />
+        <img src={LOGO_DATA_URI} alt="NextGen Solar" />
         <div><h1>PAYSLIP</h1><p>{wage.period_start} to {wage.period_end}</p>{wage.status !== "Paid" && <p>{String(wage.status).toUpperCase()}</p>}</div>
       </header>
       <section className="doc-parties">

@@ -100,7 +100,7 @@ export default function ClaimDetailClient({ id }: { id: string }) {
 
   return <div className="admin-page">
     <div className="admin-page-top">
-      <div><p className="eyebrow">NGMS / INSURANCE</p><h1>{item.reference}</h1><p>{item.customer_name} · {item.insurer} · {item.status}</p></div>
+      <div><p className="eyebrow">NEXTGEN SOLAR / INSURANCE</p><h1>{item.reference}</h1><p>{item.customer_name} · {item.insurer} · {item.status}</p></div>
       <div className="quote-row">
         <Link className="button button-outline button-dark-outline" href="/admin/claims">← All claims</Link>
         <a className="button button-orange" href={"/admin/claims/" + encodeURIComponent(id) + "/report"}>Claim report (PDF)</a>

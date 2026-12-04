@@ -83,7 +83,7 @@ export default function AreasPage() {
               ) : (
                 <p className="mt-4">
                   <Link href="/contact" className="btn-quote">
-                    Contact NGMS for {sub.name}
+                    Contact NextGen Solar for {sub.name}
                   </Link>
                 </p>
               )}
@@ -98,7 +98,7 @@ export default function AreasPage() {
           </p>
           <p className="mt-4">
             <Link href="/contact" className="btn-quote">
-              Contact NGMS
+              Contact NextGen Solar
             </Link>
           </p>
         </div>

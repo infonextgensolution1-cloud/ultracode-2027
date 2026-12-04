@@ -49,11 +49,11 @@ export default async function FormulaSolarLandingPage() {
     <main id="main-content" className="ngms-solar-fusion overflow-hidden bg-black p-2 text-black sm:p-3">
       <section className="relative mx-auto mb-2 grid max-w-[1440px] gap-8 overflow-hidden rounded-[24px] border-b-[6px] border-black bg-[#F3F0EA] px-5 py-9 sm:mb-3 sm:px-10 sm:py-14 lg:min-h-[550px] lg:grid-cols-[.8fr_1.2fr] lg:gap-12 lg:px-14">
         <div className="flex flex-col items-start">
-          <Eyebrow>FORMULA 01 / NGMS SOLAR DIVISION / HELDERBERG</Eyebrow>
+          <Eyebrow>FORMULA 01 / NEXTGEN SOLAR DIVISION / HELDERBERG</Eyebrow>
           <h1 className="max-w-2xl font-sans font-black text-5xl uppercase leading-[0.91] tracking-[-0.075em] sm:text-7xl lg:text-[6.5rem]">CLEAN<br/>PANELS.<br/><span className="text-[#F47721]">CLEAR</span><br/>MIND.</h1>
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-black/75 sm:text-base">Solar panel cleaning and planned property care for homes, complexes and businesses across Strand, Gordon’s Bay and Somerset West.</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/contact" className="inline-flex min-h-12 items-center gap-3 bg-black px-5 py-3 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-[#F47721] hover:text-black">Contact NGMS <span>↗</span></Link>
+            <Link href="/contact" className="inline-flex min-h-12 items-center gap-3 bg-black px-5 py-3 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-[#F47721] hover:text-black">Contact NextGen Solar <span>↗</span></Link>
             <a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 border border-black px-4 py-3 text-xs font-bold uppercase tracking-wide transition hover:bg-white"><WhatsAppMark/> WhatsApp</a>
           </div>
           <div className="mt-auto hidden pt-12 text-[10px] font-bold uppercase tracking-[0.16em] text-black/65 lg:block">ONE CALL. ALL SOLUTIONS. / 2026</div>
@@ -67,7 +67,7 @@ export default async function FormulaSolarLandingPage() {
           ) : (
             <div aria-hidden="true" className="absolute inset-0 bg-[#b9b9b9]" />
           )}
-          <div className="absolute left-5 right-5 top-5 flex justify-between font-mono text-[10px] uppercase tracking-widest text-white drop-shadow"><span>FIELD NOTES / 001</span><span>NGMS</span></div>
+          <div className="absolute left-5 right-5 top-5 flex justify-between font-mono text-[10px] uppercase tracking-widest text-white drop-shadow"><span>FIELD NOTES / 001</span><span>NextGen Solar</span></div>
           <div aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 select-none font-mono text-[10rem] font-black leading-none tracking-[-0.12em] text-[#F47721]/85 drop-shadow-[0_2px_12px_rgba(0,0,0,0.25)] sm:text-[16rem] lg:text-[20rem]">{solarPhoto?.image_url ? "01" : "NG"}</div>
           <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 border-t border-white/50 pt-4 text-white">
             <div><p className="text-xs font-bold uppercase tracking-wide drop-shadow">SOLAR PANEL CLEANING</p><p className="mt-1 text-[10px] uppercase tracking-widest text-white/90 drop-shadow">Strand · Gordon’s Bay · Somerset West</p></div>
@@ -87,7 +87,7 @@ export default async function FormulaSolarLandingPage() {
           <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-black/60">Swipe / scroll to explore</p>
           <div aria-label="Solar cleaning services carousel" className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-4 [scrollbar-color:#F47721_#D5D5D0] [scrollbar-width:thin]">
             {services.map((service, index) => <Link href={service.number === '02' ? '/maintenance-packages' : '/contact?service=solar-panel-cleaning'} key={service.number} className={`group flex min-h-[260px] w-[82%] shrink-0 snap-start flex-col justify-between border border-black/25 p-5 transition duration-300 hover:-translate-y-1 hover:border-[#F47721] hover:bg-[#F47721] sm:w-[48%] lg:w-[46%] ${index === 1 ? 'bg-[#F47721]' : index === 3 ? 'bg-[#1A1A1A] text-white hover:text-black' : 'bg-[#F3F0EA]'}`}>
-              <div className="flex items-start justify-between gap-4"><span className="font-mono text-4xl font-light tracking-[-0.08em]">{service.number}</span><span className="text-xs uppercase tracking-widest opacity-60">NGMS / SOLAR</span></div>
+              <div className="flex items-start justify-between gap-4"><span className="font-mono text-4xl font-light tracking-[-0.08em]">{service.number}</span><span className="text-xs uppercase tracking-widest opacity-60">NEXTGEN SOLAR / SOLAR</span></div>
               <div><h3 className="max-w-xs text-xl font-bold uppercase leading-[0.98] tracking-[-0.04em] sm:text-2xl">{service.title}</h3><p className="mt-3 max-w-sm text-xs leading-relaxed opacity-75 sm:text-sm">{service.description}</p></div>
               <div className="flex items-center justify-between border-t border-current/20 pt-3"><span className="text-[10px] font-bold uppercase tracking-widest">Explore service</span><ArrowCircle/></div>
             </Link>)}
@@ -130,8 +130,8 @@ export default async function FormulaSolarLandingPage() {
       </section>
 
       <section className="relative mx-auto mb-2 max-w-[1440px] overflow-hidden rounded-[24px] bg-[#F3F0EA] px-5 pb-10 pt-12 sm:mb-3 sm:px-10 sm:pb-14 sm:pt-16 lg:px-14">
-        <div className="relative z-10 text-center"><Eyebrow>HAVE A PROJECT IN MIND?</Eyebrow><h2 className="text-4xl font-black leading-[0.92] tracking-[-0.07em] sm:text-7xl lg:text-[8rem]">LET’S TALK<span className="text-[#F47721]">.</span></h2><p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-black/75 sm:text-base">Tell us about your panels or property. We’ll help you work out the right next step.</p><div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row"><Link href="/contact" className="inline-flex min-h-12 items-center justify-center gap-3 bg-black px-6 py-3 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-[#F47721] hover:text-black">Contact NGMS <span>↗</span></Link><a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 border border-black px-5 py-3 text-xs font-bold uppercase transition hover:bg-white/40"><WhatsAppMark/> Message NextGen</a></div></div>
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 select-none text-[12rem] font-black leading-none tracking-[-0.1em] text-black/[0.035] sm:text-[20rem]">NGMS</div>
+        <div className="relative z-10 text-center"><Eyebrow>HAVE A PROJECT IN MIND?</Eyebrow><h2 className="text-4xl font-black leading-[0.92] tracking-[-0.07em] sm:text-7xl lg:text-[8rem]">LET’S TALK<span className="text-[#F47721]">.</span></h2><p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-black/75 sm:text-base">Tell us about your panels or property. We’ll help you work out the right next step.</p><div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row"><Link href="/contact" className="inline-flex min-h-12 items-center justify-center gap-3 bg-black px-6 py-3 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-[#F47721] hover:text-black">Contact NextGen Solar <span>↗</span></Link><a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 border border-black px-5 py-3 text-xs font-bold uppercase transition hover:bg-white/40"><WhatsAppMark/> Message NextGen</a></div></div>
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 select-none text-[12rem] font-black leading-none tracking-[-0.1em] text-black/[0.035] sm:text-[20rem]">NEXTGEN SOLAR</div>
       </section>
 
       <footer className="bg-black px-5 pb-8 pt-8 text-white sm:px-10 sm:pt-12 lg:px-14">

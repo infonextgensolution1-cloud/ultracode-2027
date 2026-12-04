@@ -52,7 +52,7 @@ export default async function HomePage() {
             slotPhotos.hero_solar?.image_url
               ? {
                   src: slotPhotos.hero_solar.image_url,
-                  caption: slotPhotos.hero_solar.caption || 'NGMS solar panel cleaning project',
+                  caption: slotPhotos.hero_solar.caption || 'NextGen Solar panel cleaning project',
                 }
               : undefined
           }
@@ -62,7 +62,7 @@ export default async function HomePage() {
         <WhyNgms
           photo={
             slotPhotos.mission_left
-              ? { src: slotPhotos.mission_left.image_url, caption: slotPhotos.mission_left.caption || 'Recent NGMS maintenance project' }
+              ? { src: slotPhotos.mission_left.image_url, caption: slotPhotos.mission_left.caption || 'Recent NextGen Solar maintenance project' }
               : undefined
           }
         />

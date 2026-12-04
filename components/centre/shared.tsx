@@ -18,7 +18,7 @@ export function useAdmin<T>(path: string) {
 }
 
 export function Page({ title, intro, error, loading, children }: { title: string; intro: string; error: string; loading: boolean; children: ReactNode }) {
-  return <div className="admin-page centre"><header><p className="eyebrow">NGMS / COMMAND CENTRE</p><h1>{title}</h1><p>{intro}</p></header>
+  return <div className="admin-page centre"><header><p className="eyebrow">NEXTGEN SOLAR / COMMAND CENTRE</p><h1>{title}</h1><p>{intro}</p></header>
     {error ? <p className="centre-error" role="alert">{error}</p> : loading ? <p role="status">Loading…</p> : children}</div>;
 }
 

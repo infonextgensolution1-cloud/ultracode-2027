@@ -16,7 +16,7 @@ export async function GET(_request:Request,context:Context){
    [hash],
   );
   if(!link||link.revoked_at||new Date(String(link.expires_at)+"Z").getTime()<=Date.now()){
-   return NextResponse.json({error:"This customer portal link is invalid or has expired. Contact NGMS for a new link."},{status:404});
+   return NextResponse.json({error:"This customer portal link is invalid or has expired. Contact NextGen Solar for a new link."},{status:404});
   }
   const customerId=String(link.customer_id);
   const [documents,jobs,maintenance]=await Promise.all([

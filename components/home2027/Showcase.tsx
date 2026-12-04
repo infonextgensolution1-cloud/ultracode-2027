@@ -80,7 +80,7 @@ export function SolarFlagship({ photo }: { photo?: Photo }) {
     ['03', 'Local Helderberg crew', 'No callout fee in Strand, Gordon’s Bay & Somerset West'],
   ]
   const caption =
-    photo?.caption && photo.caption !== 'NGMS solar panel cleaning project' && photo.caption !== 'Service imagery'
+    photo?.caption && photo.caption !== 'NextGen Solar panel cleaning project' && photo.caption !== 'NGMS solar panel cleaning project' && photo.caption !== 'Service imagery'
       ? photo.caption
       : ''
   return (
@@ -174,7 +174,7 @@ export function BeforeAfter({ pairs }: { pairs: ProofPair[] }) {
           {pairs.map((p, i) => (
             <li key={p.after} data-reveal style={d(i)}>
               <article className="ngx-ba__card">
-                <CompareSlider before={p.before} after={p.after} label={p.caption || p.location || 'NGMS project'} />
+                <CompareSlider before={p.before} after={p.after} label={p.caption || p.location || 'NextGen Solar project'} />
                 <div className="ngx-ba__meta">
                   <p>{p.caption || 'Completed maintenance work'}</p>
                   {p.location && <small>{p.location}</small>}

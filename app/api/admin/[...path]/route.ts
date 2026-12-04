@@ -77,7 +77,7 @@ async function createBasicRecord(resource: string, input: Body, user: StaffUser,
     const service = text(input.service,160);
     if (customer.length < 2 || !service) throw new Error("Customer name and service are required.");
     const id = randomUUID();
-    const reference = "NGMS-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + id.slice(0,6).toUpperCase();
+    const reference = "NGS-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + id.slice(0,6).toUpperCase();
     await execute("INSERT INTO enquiries (id,reference,customer_name,phone,email,service,area,details,status,source) VALUES (?,?,?,?,?,?,?,?,'New','admin')",
       [id,reference,customer,text(input.phone,40),text(input.email,254).toLowerCase(),service,text(input.area,160),text(input.details,4000)]);
     await audit(user,request,"create","enquiry",id,{reference});
@@ -937,10 +937,10 @@ function safeSlideUrl(value:string):string {
 
   if (resource === "settings" && method === "GET") {
     return send({items:[
-      {setting:"Application hosting",current_value:"HostAfrica DirectAdmin",owner:"NGMS",last_changed:null},
-      {setting:"Database",current_value:"HostAfrica MySQL / MariaDB",owner:"NGMS",last_changed:null},
-      {setting:"Media storage",current_value:"Private HostAfrica filesystem",owner:"NGMS",last_changed:null},
-      {setting:"Authentication",current_value:"NGMS first-party staff sessions",owner:"NGMS",last_changed:null},
+      {setting:"Application hosting",current_value:"HostAfrica DirectAdmin",owner:"NextGen Solar",last_changed:null},
+      {setting:"Database",current_value:"HostAfrica MySQL / MariaDB",owner:"NextGen Solar",last_changed:null},
+      {setting:"Media storage",current_value:"Private HostAfrica filesystem",owner:"NextGen Solar",last_changed:null},
+      {setting:"Authentication",current_value:"NextGen Solar first-party staff sessions",owner:"NextGen Solar",last_changed:null},
     ]});
   }
 
@@ -1003,7 +1003,7 @@ async function dispatch(request: Request, context: Context) {
       }
       return send({error:error.message},error.status);
     }
-    console.error("NGMS admin API error:",error);
+    console.error("NextGen Solar admin API error:",error);
     const message = error instanceof Error && error.message && !/sql|mysql|database|constraint|duplicate entry/i.test(error.message)
       ? error.message
       : "The request could not be completed. Check the data and try again.";

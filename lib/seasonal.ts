@@ -7,7 +7,7 @@ export type SeasonalMessage = {
 
 // Cape Town / Helderberg rain season runs roughly June–August.
 // Messaging tracks the actual scheduling constraint this creates for
-// NGSMS's weather-sensitive trades (waterproofing, paving, painting).
+// NextGen Solar's weather-sensitive trades (waterproofing, paving, painting).
 export function getSeasonalMessage(date: Date = new Date()): SeasonalMessage {
   const month = date.getMonth(); // 0 = Jan
 
@@ -36,7 +36,7 @@ export function getSeasonalMessage(date: Date = new Date()): SeasonalMessage {
     return {
       key: "spring",
       text: "Spring is the best painting window and pollen season for solar panels — book both before the summer rush.",
-      ctaLabel: "Contact NGMS",
+      ctaLabel: "Contact NextGen Solar",
       ctaHref: "/contact",
     };
   }

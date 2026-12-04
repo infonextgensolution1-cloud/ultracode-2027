@@ -141,8 +141,8 @@ export const segmentConfigs: Record<string, SegmentLandingConfig> = {
       "Electrical",
       "Handyman and high-pressure cleaning"
     ],
-    "local": "Somerset West is one of NGMS’s core Helderberg service areas. The site also has a dedicated solar-cleaning page for Somerset West.",
-    "cta": "contact NGMS in Somerset West",
+    "local": "Somerset West is one of NextGen Solar’s core Helderberg service areas. The site also has a dedicated solar-cleaning page for Somerset West.",
+    "cta": "contact NextGen Solar in Somerset West",
     "contactHref": "/contact",
     "relatedLinks": [
       {
@@ -180,8 +180,8 @@ export const segmentConfigs: Record<string, SegmentLandingConfig> = {
       "Gutters and general repairs",
       "Steelwork and handyman work"
     ],
-    "local": "Strand’s coastal environment makes salt exposure a practical consideration for exterior surfaces and solar panels. NGMS already has a dedicated Strand solar page.",
-    "cta": "contact NGMS in Strand",
+    "local": "Strand’s coastal environment makes salt exposure a practical consideration for exterior surfaces and solar panels. NextGen Solar already has a dedicated Strand solar page.",
+    "cta": "contact NextGen Solar in Strand",
     "contactHref": "/contact",
     "relatedLinks": [
       {
@@ -220,7 +220,7 @@ export const segmentConfigs: Record<string, SegmentLandingConfig> = {
       "Pool fibre lining"
     ],
     "local": "Gordon’s Bay is a core Helderberg service area. Coastal salt and wind exposure are particularly relevant to exterior maintenance and solar-panel cleaning.",
-    "cta": "contact NGMS in Gordon’s Bay",
+    "cta": "contact NextGen Solar in Gordon’s Bay",
     "contactHref": "/contact",
     "relatedLinks": [
       {

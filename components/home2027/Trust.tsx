@@ -8,7 +8,7 @@ import { Arrow, PhotoFill, SectionHead, WhatsAppGlyph, d, pad, type Photo } from
 // Trust & conversion sections: Why NextGen, How it works, Body corporates,
 // Live Helderberg weather, Service areas + FAQ, and Final CTA.
 
-/* ---------- WHY NGMS ---------- */
+/* ---------- WHY NextGen Solar ---------- */
 
 const REASONS = [
   {

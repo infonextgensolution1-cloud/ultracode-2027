@@ -50,7 +50,7 @@ export default function AdminCustomersPage(){
 
  const visible=customers.filter(customer=>[customer.display_name,customer.primary_phone,customer.primary_email,customer.service_address].join(" ").toLowerCase().includes(search.toLowerCase()));
  return <div className="admin-page">
-  <div className="admin-page-top"><div><p className="eyebrow">NGMS / CRM</p><h1>CUSTOMERS</h1><p>Customer profiles and secure read-only portal access.</p></div><button className="button button-small" onClick={()=>void load()} disabled={loading}>Refresh</button></div>
+  <div className="admin-page-top"><div><p className="eyebrow">NEXTGEN SOLAR / CRM</p><h1>CUSTOMERS</h1><p>Customer profiles and secure read-only portal access.</p></div><button className="button button-small" onClick={()=>void load()} disabled={loading}>Refresh</button></div>
   {message&&<p className="inline-feedback" role="status">{message}</p>}
   {error&&<p className="action-result action-result-error" role="alert">{error}</p>}
   {generated&&<section className="action-panel mt-4"><div className="action-panel-head"><div><strong>Portal access link for {generated.name}</strong><small>Expires {new Date(generated.expires_at).toLocaleString("en-ZA")}. Anyone with this link can view this customer's portal until expiry or revocation.</small></div><button className="button button-small button-orange" onClick={()=>void copyLink()}>Copy link</button></div><input readOnly value={generated.url} onFocus={e=>e.currentTarget.select()} className="mt-2 w-full"/></section>}

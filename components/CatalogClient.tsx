@@ -56,7 +56,7 @@ export default function CatalogClient() {
 
   return <div className="admin-page">
     <div className="admin-page-top">
-      <div><p className="eyebrow">NGMS / QUOTING</p><h1>PRICE LIST &amp; MATERIALS</h1><p>Rates and materials that fill the quotation drop-downs. Changes do not alter saved quotations or the public website.</p></div>
+      <div><p className="eyebrow">NEXTGEN SOLAR / QUOTING</p><h1>PRICE LIST &amp; MATERIALS</h1><p>Rates and materials that fill the quotation drop-downs. Changes do not alter saved quotations or the public website.</p></div>
       <button type="button" className="button button-orange" onClick={() => { setEditing({ service, is_active: 1 }); setMessage(""); }}>+ Add item</button>
     </div>
     <div className="quote-row">

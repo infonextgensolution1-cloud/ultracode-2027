@@ -83,7 +83,7 @@ export default async function MaintenancePackagesPage() {
             </nav>
             <p className="pt-1 text-center text-[10px] font-semibold tracking-[.08em] text-[#4E4D55] sm:text-sm">NextGen Solar Clean & Maintenance Solutions<span className="text-[#F04427]">.</span></p>
             <Link href="/contact" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#29292F] px-4 py-2 text-[10px] font-bold uppercase tracking-wide text-white transition-transform hover:scale-[1.03] sm:px-5 sm:text-xs">
-              Contact NGMS <span className="text-[#F04427]">●</span>
+              Contact NextGen Solar <span className="text-[#F04427]">●</span>
             </Link>
           </div>
 
@@ -98,7 +98,7 @@ export default async function MaintenancePackagesPage() {
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-[#686770] sm:mt-8 sm:text-base">Reliable property upkeep across Strand, Gordon’s Bay and Somerset West. One point of contact for recurring care, seasonal jobs and shared properties.</p>
             <div className="mt-7 flex flex-wrap gap-3 lg:hidden">
               <Link href="#recurring" className="inline-flex min-h-12 items-center gap-3 bg-[#F04427] px-5 py-3 text-xs font-bold uppercase text-white">Explore plans <ArrowDownRight className="h-4 w-4" /></Link>
-              <Link href="/contact" className="inline-flex min-h-12 items-center gap-3 border border-[#29292F] px-5 py-3 text-xs font-bold uppercase">Contact NGMS <ArrowUpRight className="h-4 w-4" /></Link>
+              <Link href="/contact" className="inline-flex min-h-12 items-center gap-3 border border-[#29292F] px-5 py-3 text-xs font-bold uppercase">Contact NextGen Solar <ArrowUpRight className="h-4 w-4" /></Link>
             </div>
           </div>
 
@@ -106,14 +106,14 @@ export default async function MaintenancePackagesPage() {
             <div className="absolute inset-5 bg-[#D9D9D6]">
               <span className="absolute right-4 top-4 z-20 text-[10px] font-black uppercase tracking-[.18em] text-[#111111] [writing-mode:vertical-rl]">PLAN / MAINTAIN / PROTECT</span>
               <div className="absolute left-[9%] top-[14%] h-[66%] w-[68%] overflow-hidden bg-[#111111]">
-                {solarPhoto?.image_url ? <img src={solarPhoto.image_url} alt={solarPhoto.is_stock ? 'Service image' : solarPhoto.caption || 'NGMS solar panel cleaning project'} className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" /> : <div className="flex h-full items-center justify-center px-5 text-center text-xs font-bold uppercase tracking-wide text-white">Solar panel cleaning service imagery</div>}
+                {solarPhoto?.image_url ? <img src={solarPhoto.image_url} alt={solarPhoto.is_stock ? 'Service image' : solarPhoto.caption || 'NextGen Solar panel cleaning project'} className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" /> : <div className="flex h-full items-center justify-center px-5 text-center text-xs font-bold uppercase tracking-wide text-white">Solar panel cleaning service imagery</div>}
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 pt-14 text-xs font-black uppercase tracking-[.12em] text-white">Solar panel cleaning</span>
               </div>
               <div className="absolute right-[12%] top-[27%] z-10 h-[26%] w-[29%] border-[8px] border-[#F4F3F7] bg-[#1A1A1A]">
-                {propertyPhoto?.image_url ? <img src={propertyPhoto.image_url} alt={propertyPhoto.is_stock ? 'Service image' : propertyPhoto.caption || 'NGMS property maintenance project'} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center px-2 text-center text-[9px] font-bold uppercase text-white">Add job photo</div>}
+                {propertyPhoto?.image_url ? <img src={propertyPhoto.image_url} alt={propertyPhoto.is_stock ? 'Service image' : propertyPhoto.caption || 'NextGen Solar property maintenance project'} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center px-2 text-center text-[9px] font-bold uppercase text-white">Add job photo</div>}
               </div>
               <div className="absolute bottom-[10%] right-[6%] z-10 flex h-[38%] w-[48%] items-end overflow-hidden bg-[#FF4B1B] [clip-path:polygon(0_0,100%_0,100%_100%,0_100%,19%_62%)]">
-                {pavingPhoto?.image_url ? <img src={pavingPhoto.image_url} alt={pavingPhoto.is_stock ? 'Service image' : pavingPhoto.caption || 'NGMS paving and exterior maintenance project'} className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 hover:scale-105" /> : <div className="absolute inset-0 flex items-center justify-center px-3 text-center text-[10px] font-black uppercase text-white">Paving and exterior service imagery</div>}
+                {pavingPhoto?.image_url ? <img src={pavingPhoto.image_url} alt={pavingPhoto.is_stock ? 'Service image' : pavingPhoto.caption || 'NextGen Solar paving and exterior maintenance project'} className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 hover:scale-105" /> : <div className="absolute inset-0 flex items-center justify-center px-3 text-center text-[10px] font-black uppercase text-white">Paving and exterior service imagery</div>}
                 <span className="relative z-10 w-full bg-black/65 px-3 py-3 text-[10px] font-black uppercase tracking-[.12em] text-white">Paving &amp; exterior repairs</span>
               </div>
               <span className="absolute bottom-[9%] left-[5%] text-3xl font-light text-white">+</span>
@@ -159,8 +159,8 @@ export default async function MaintenancePackagesPage() {
 
       <section id="join" className="scroll-mt-20 border-y border-[#DEDEE3] bg-[#29292F] px-4 py-14 text-white sm:px-7 sm:py-20 lg:px-10">
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
-          <div><SectionLabel index="03">Talk to our team</SectionLabel><h2 className="mt-5 text-4xl font-black uppercase leading-[.9] tracking-[-.065em] text-white sm:text-6xl">Plan your<br /><span className="text-[#F04427]">maintenance.</span></h2><p className="mt-5 max-w-md leading-relaxed text-white/65">Contact NGMS directly for general information about recurring maintenance options and service coverage.</p><div className="mt-7 border-l-2 border-[#F04427] pl-4 text-sm text-white/75">Explore the available plans above, then speak to our team.</div></div>
-          <div className="flex flex-col justify-center gap-4 border border-white/15 bg-[#33333A] p-6 sm:p-10"><a href="https://wa.me/27631387945" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center bg-[#F04427] px-6 py-3 text-sm font-bold uppercase text-white">WhatsApp NGMS ↗</a><a href="tel:+27631387945" className="inline-flex min-h-12 items-center justify-center border border-white/30 px-6 py-3 text-sm font-bold uppercase text-white">Call 063 138 7945</a></div>
+          <div><SectionLabel index="03">Talk to our team</SectionLabel><h2 className="mt-5 text-4xl font-black uppercase leading-[.9] tracking-[-.065em] text-white sm:text-6xl">Plan your<br /><span className="text-[#F04427]">maintenance.</span></h2><p className="mt-5 max-w-md leading-relaxed text-white/65">Contact NextGen Solar directly for general information about recurring maintenance options and service coverage.</p><div className="mt-7 border-l-2 border-[#F04427] pl-4 text-sm text-white/75">Explore the available plans above, then speak to our team.</div></div>
+          <div className="flex flex-col justify-center gap-4 border border-white/15 bg-[#33333A] p-6 sm:p-10"><a href="https://wa.me/27631387945" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center bg-[#F04427] px-6 py-3 text-sm font-bold uppercase text-white">WhatsApp NextGen Solar ↗</a><a href="tel:+27631387945" className="inline-flex min-h-12 items-center justify-center border border-white/30 px-6 py-3 text-sm font-bold uppercase text-white">Call 063 138 7945</a></div>
         </div>
       </section>
       <section id="seasonal" className="scroll-mt-20 bg-[#E9E8ED] px-4 py-14 sm:px-7 sm:py-20 lg:px-10">
@@ -187,9 +187,9 @@ export default async function MaintenancePackagesPage() {
 
       <section className="bg-[#F4F3F7] px-4 pb-14 sm:px-7 sm:pb-20 lg:px-10">
         <div className="mx-auto grid max-w-7xl gap-6 border-y border-[#DAD9E0] py-8 md:grid-cols-[1fr_auto] md:items-center">
-          <div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#D94324]">Not sure where to start?</p><h2 className="mt-3 text-3xl font-black uppercase leading-tight tracking-[-.06em] text-[#111111] sm:text-5xl">Let’s plan your maintenance.</h2><p className="mt-3 max-w-2xl text-[#686770]">Contact NGMS or ask us about the right package for your home, complex or business.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#D94324]">Not sure where to start?</p><h2 className="mt-3 text-3xl font-black uppercase leading-tight tracking-[-.06em] text-[#111111] sm:text-5xl">Let’s plan your maintenance.</h2><p className="mt-3 max-w-2xl text-[#686770]">Contact NextGen Solar or ask us about the right package for your home, complex or business.</p></div>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/contact" className="inline-flex min-h-12 items-center gap-3 bg-[#F04427] px-5 py-3 text-sm font-bold uppercase text-white hover:bg-[#D94324]">Contact NGMS <ArrowUpRight aria-hidden="true" className="h-5 w-5" /></Link>
+            <Link href="/contact" className="inline-flex min-h-12 items-center gap-3 bg-[#F04427] px-5 py-3 text-sm font-bold uppercase text-white hover:bg-[#D94324]">Contact NextGen Solar <ArrowUpRight aria-hidden="true" className="h-5 w-5" /></Link>
             <a href="https://wa.me/27631387945" aria-label="Contact NextGen Solar Clean & Maintenance Solutions on WhatsApp" title="WhatsApp NextGen Solar Clean & Maintenance Solutions" className="inline-flex h-12 w-12 items-center justify-center border border-[#29292F] text-[#29292F] transition-colors hover:border-[#25D366] hover:text-[#25D366]"><MessageCircle aria-hidden="true" className="h-6 w-6" /></a>
             <Link href="/price-list" className="inline-flex min-h-12 items-center border border-[#B7B6BF] px-4 py-3 text-sm font-bold uppercase hover:border-[#F04427] hover:text-[#D94324]">Full price list</Link>
           </div>
@@ -198,12 +198,12 @@ export default async function MaintenancePackagesPage() {
       </section>
 
       <section className="ngms-mp2-final">
-        <div className="ngms-mp2-final__stamp">NGMS<br /><span>2026</span></div>
+        <div className="ngms-mp2-final__stamp">NEXTGEN SOLAR<br /><span>2027</span></div>
         <p className="ngms-mp2-eyebrow">NEXTGEN SOLAR CLEAN & MAINTENANCE SOLUTIONS / WESTERN CAPE</p>
         <h2>YOUR PROPERTY.<br /><em>OUR NEXT PROJECT.</em></h2>
         <div className="ngms-mp2-final__links"><Link href="#join">START A PLAN ↗</Link><a href="https://wa.me/27631387945" target="_blank" rel="noopener noreferrer">WHATSAPP US ↗</a><Link href="/price-list">VIEW PRICE LIST ↗</Link></div>
       </section>
-      <footer className="ngms-mp2-footer"><span>ONE CALL. ALL SOLUTIONS.</span><span>STRAND / GORDON’S BAY / SOMERSET WEST</span><Link href="/contact">CONTACT NGMS ↗</Link></footer>
+      <footer className="ngms-mp2-footer"><span>ONE CALL. ALL SOLUTIONS.</span><span>STRAND / GORDON’S BAY / SOMERSET WEST</span><Link href="/contact">CONTACT NEXTGEN SOLAR ↗</Link></footer>
     </main>
   )
 }

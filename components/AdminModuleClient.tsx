@@ -115,7 +115,7 @@ const MODULES: Record<AdminModuleKey, ModuleDefinition> = {
   },
   settings: {
     title: "Settings & access",
-    description: "Review safe commercial preferences and infrastructure ownership. Authentication and security policies are managed by NGMS in this application.",
+    description: "Review safe commercial preferences and infrastructure ownership. Authentication and security policies are managed by NextGen Solar in this application.",
     resource: "settings",
     columns: [
       { key: "setting", label: "Setting" }, { key: "current_value", label: "Current value" },
@@ -143,7 +143,7 @@ function displayValue(key: string, value: unknown): string {
     if (value < 1024 * 1024) return (value / 1024).toFixed(1) + " KB";
     return (value / (1024 * 1024)).toFixed(1) + " MB";
   }
-  if ((key === "created_at" || key === "updated_at" || key === "scheduled_start" || key === "scheduled_end" || key === "last_changed") && typeof value === "string" && value !== "System default" && value !== "Managed outside the NGMS dashboard") {
+  if ((key === "created_at" || key === "updated_at" || key === "scheduled_start" || key === "scheduled_end" || key === "last_changed") && typeof value === "string" && value !== "System default" && value !== "Managed outside the NextGen Solar dashboard") {
     // Appointment times are stored in UTC without a zone marker.
     const parsed = new Date(key.startsWith("scheduled_") && /^\d{4}-\d\d-\d\d [\d:]+$/.test(value) ? value.replace(" ", "T") + "Z" : value);
     return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" });
@@ -286,14 +286,14 @@ function ShareQuotationAction({ row, enquiries }: { row: AdminRow; enquiries: Ad
     <button type="button" className="button button-small button-orange" onClick={shareQuote} disabled={!previewWritesEnabled()||saving||!row.id||!canShare||Boolean(share)}>{saving ? "Creating link…" : share ? "Link created" : "Approve & create link"}</button>
     {share && <div className="mt-2 max-w-[340px]">
       <a className="text-link break-all text-xs" href={share.url} target="_blank" rel="noopener noreferrer">{share.url}</a>
-      <div className="my-2"><SendButtons phone={row.customer_phone} email={row.customer_email} subject={"NGMS quotation " + share.reference} message={quoteMessage(row.customer_name, share.reference, share.url)}/></div>
+      <div className="my-2"><SendButtons phone={row.customer_phone} email={row.customer_email} subject={"NextGen Solar quotation " + share.reference} message={quoteMessage(row.customer_name, share.reference, share.url)}/></div>
       <div className="mt-1 flex items-center gap-2">
         <button type="button" className="button button-small button-outline button-dark-outline" onClick={copyLink}>Copy link</button>
         <span className="text-xs text-mist">Expires {new Date(share.expires_at).toLocaleDateString("en-ZA")}</span>
       </div>
     </div>}
     {message && <small className="inline-feedback block mt-1" role="status">{message}</small>}
-    {!previewWritesEnabled() && <small className="module-footnote block mt-1">Quotation sharing requires an active NGMS administrator session.</small>}
+    {!previewWritesEnabled() && <small className="module-footnote block mt-1">Quotation sharing requires an active NextGen Solar administrator session.</small>}
   </div>;
 }
 
@@ -384,7 +384,7 @@ function InvoicePaymentsPanel({ row, onUpdated }: { row: AdminRow; onUpdated: ()
           <label className="block text-xs">Reference<input name="reference" maxLength={120} disabled={!previewWritesEnabled()||saving}/></label>
           <label className="block text-xs">Notes<textarea name="notes" rows={2} maxLength={1000} disabled={!previewWritesEnabled()||saving}/></label>
           <button type="submit" className="button button-small button-orange" disabled={!previewWritesEnabled()||saving}>{saving?"Saving payment…":"Save payment"}</button>
-          {!previewWritesEnabled() && <small className="module-footnote block">Payment recording requires an active NGMS administrator session.</small>}
+          {!previewWritesEnabled() && <small className="module-footnote block">Payment recording requires an active NextGen Solar administrator session.</small>}
         </form> : <p className="mt-3 text-xs font-semibold">Invoice paid in full.</p>}
       </> : null}
       {message && <small className="inline-feedback block mt-2" role="status">{message}</small>}
@@ -441,7 +441,7 @@ function InvoiceState({ row }: { row: AdminRow }) {
   const stage = row.invoice_stage === "deposit" ? "Deposit invoice" : row.invoice_stage === "balance" ? "Balance invoice" : "";
   return <div className="mt-2">
     <small className="block mb-1">{stage}{overdue && <em className="tag-overdue">Overdue</em>}{paid > 0 && <em className="tag-part">Part-paid</em>}</small>
-    <SendButtons phone={row.customer_phone} email={row.customer_email} subject={"NGMS invoice " + String(row.reference)} message={invoiceMessage(row.customer_name, row.reference, balance, row.due_date)}/>
+    <SendButtons phone={row.customer_phone} email={row.customer_email} subject={"NextGen Solar invoice " + String(row.reference)} message={invoiceMessage(row.customer_name, row.reference, balance, row.due_date)}/>
     <small className="module-footnote block">Save the PDF and attach it to the message.</small>
   </div>;
 }
@@ -501,7 +501,7 @@ function AdminMediaPreview({ row }: { row: AdminRow }) {
 
   if (!isImage) return <div className="flex h-20 w-28 items-center justify-center rounded-card border border-darkgrey text-xs text-mist">PDF / FILE</div>;
   return <div className="flex h-20 w-28 items-center justify-center overflow-hidden rounded-card border border-darkgrey bg-black/20">
-    {source ? <img src={source} alt={String(row.alt_text ?? row.original_name ?? "NGMS media")} className="h-full w-full object-cover"/> : <span className="text-xs text-mist">{error || "Loading…"}</span>}
+    {source ? <img src={source} alt={String(row.alt_text ?? row.original_name ?? "NextGen Solar media")} className="h-full w-full object-cover"/> : <span className="text-xs text-mist">{error || "Loading…"}</span>}
   </div>;
 }
 
@@ -721,7 +721,7 @@ function CmsPublishingReview({ apiConfigured, writesEnabled, onUpdated }: {
     </div>
     {error&&<p className="action-result action-result-error" role="alert">{error}</p>}
     {message&&<p className="inline-feedback" role="status">{message}</p>}
-    {!apiConfigured?<div className="table-empty"><h2>CONNECT TO NGMS</h2><p>Publication history is read from the HostAfrica database.</p></div>
+    {!apiConfigured?<div className="table-empty"><h2>CONNECT TO NEXTGEN SOLAR</h2><p>Publication history is read from the HostAfrica database.</p></div>
     :loading&&!snapshot?<div className="table-empty"><h2>LOADING PUBLICATION RECORDS</h2></div>
     :snapshot&&<>
       <div className="p-3 border-b border-darkgrey">
@@ -837,7 +837,7 @@ function ScheduleCreatePanel({ apiConfigured, writesEnabled, onCreated }: {
       <label className="admin-form-wide">Notes<textarea name="notes" rows={2} maxLength={4000} disabled={!writesEnabled || !apiConfigured || saving}/></label>
       <div className="admin-form-wide form-actions"><button type="submit" className="button button-orange" disabled={!writesEnabled || !apiConfigured || saving}>{saving ? "Saving appointment…" : "Save appointment"}</button><span>New appointments start with Scheduled status.</span></div>
     </form>
-    {!writesEnabled && <p className="guardrail-message">Calendar changes require an authorised NGMS administrator session.</p>}
+    {!writesEnabled && <p className="guardrail-message">Calendar changes require an authorised NextGen Solar administrator session.</p>}
     {message && <p className="inline-feedback" role="status">{message}</p>}
     {error && <p className="action-result action-result-error" role="alert">{error}</p>}
   </section>;
@@ -979,7 +979,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
           vat_enabled: data.get("vat_enabled") === "on",
           notes: String(data.get("notes") ?? "").trim(),
         });
-        setActionMessage("Formal quotation created in HostAfrica MySQL. Its NGMS reference and item lines have been saved.");
+        setActionMessage("Formal quotation created in HostAfrica MySQL. Its NextGen Solar reference and item lines have been saved.");
         setQuoteLines([emptyQuoteLine()]);
         setBuyingList([]);
         setDiscount("0");
@@ -1113,7 +1113,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
   const title = module.title;
   return <div className="admin-page">
     <div className="admin-page-top">
-      <div><p className="eyebrow">NGMS / WORKSPACE</p><h1>{title.toUpperCase()}</h1><p>{module.description}</p></div>
+      <div><p className="eyebrow">NEXTGEN SOLAR / WORKSPACE</p><h1>{title.toUpperCase()}</h1><p>{module.description}</p></div>
       <Link href="/admin" className="button button-outline button-dark-outline">← Overview</Link>
     </div>
     <div className="api-notice" role="status">
@@ -1128,13 +1128,13 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
     {moduleKey === "calendar" && <CalendarFeedPanel/>}
 
     {canCreate && <section className="action-panel">
-      <div className="action-panel-head"><div><strong>Create {moduleKey==="enquiries"?"enquiry":moduleKey==="jobs"?"job":moduleKey==="quotes"?"quotation":"invoice"}</strong><small>New records are saved to the NGMS database.</small></div>
+      <div className="action-panel-head"><div><strong>Create {moduleKey==="enquiries"?"enquiry":moduleKey==="jobs"?"job":moduleKey==="quotes"?"quotation":"invoice"}</strong><small>New records are saved to the NextGen Solar database.</small></div>
         <div className="flex gap-2 flex-wrap">
           {(moduleKey === "quotes" || moduleKey === "invoices") && <button type="button" className="button button-outline button-dark-outline" onClick={()=>{setShowCustomerForm(v=>!v);setActionError("");}} disabled={!writesEnabled||!apiConfigured}>{showCustomerForm?"Close customer form":"+ Add customer"}</button>}
           <button type="button" className="button button-orange" onClick={()=>{setShowCreate(v=>!v);setActionMessage("");setActionError("");}} disabled={!writesEnabled||!apiConfigured}>{showCreate?"Close form":"+ New record"}</button>
         </div>
       </div>
-      {!writesEnabled&&<p className="guardrail-message">Sign in with an authorised NGMS administrator account before creating records.</p>}
+      {!writesEnabled&&<p className="guardrail-message">Sign in with an authorised NextGen Solar administrator account before creating records.</p>}
       {showCreate&&writesEnabled&&apiConfigured&&<form className="admin-form-grid" onSubmit={handleCreate}>
         {moduleKey === "quotes" && <>
           <label className="admin-form-wide">CRM customer
@@ -1146,9 +1146,9 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
           {!customers.length && <p className="admin-form-wide guardrail-message">There are no CRM customers in the HostAfrica database yet. Add a customer before creating a formal quotation.</p>}
           <QuoteLinesEditor lines={quoteLines} setLines={setQuoteLines} buying={buyingList} setBuying={setBuyingList}/>
           <QuoteSummary lines={quoteLines} setLines={setQuoteLines} buying={buyingList} discount={discount} setDiscount={setDiscount} costs={costs} setCosts={setCosts}/>
-          <label className="flex items-center gap-2"><input name="vat_enabled" type="checkbox" className="w-4 h-4"/> Apply VAT using saved NGMS settings</label>
+          <label className="flex items-center gap-2"><input name="vat_enabled" type="checkbox" className="w-4 h-4"/> Apply VAT using saved NextGen Solar settings</label>
           <label className="admin-form-wide">Quotation notes<textarea name="notes" rows={3} maxLength={4000} placeholder="Scope, exclusions, access notes or payment terms"/></label>
-          <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving||!customers.length}>{saving?"Saving…":"Create formal quotation"}</button><span>Creates an NGMS reference and stores the itemised lines in HostAfrica MySQL.</span></div>
+          <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving||!customers.length}>{saving?"Saving…":"Create formal quotation"}</button><span>Creates an NextGen Solar reference and stores the itemised lines in HostAfrica MySQL.</span></div>
         </>}
         {moduleKey === "invoices" && <>
           <label className="admin-form-wide">Accepted quotation
@@ -1168,7 +1168,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
           <label>Area / suburb<input name="area" maxLength={160} autoComplete="off"/></label>
           {moduleKey==="enquiries"&&<><label>Phone<input name="phone" type="tel" maxLength={40} autoComplete="off"/></label><label>Email<input name="email" type="email" maxLength={254} autoComplete="off"/></label></>}
           <label className="admin-form-wide">Job details<textarea name="details" rows={3} maxLength={4000}/></label>
-          <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Create record"}</button><span>Records are saved to the NGMS database.</span></div>
+          <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Create record"}</button><span>Records are saved to the NextGen Solar database.</span></div>
         </>}
       </form>}
       {showCustomerForm&&writesEnabled&&apiConfigured&&(moduleKey==="quotes"||moduleKey==="invoices")&&<form className="admin-form-grid mt-4 border-t border-darkgrey pt-4" onSubmit={handleCustomerCreate}>
@@ -1179,7 +1179,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
         <label>Email<input name="primary_email" type="email" maxLength={254}/></label>
         <label className="admin-form-wide">Service address<input name="service_address" maxLength={1000}/></label>
         <label className="admin-form-wide">Billing address<input name="billing_address" maxLength={1000}/></label>
-        <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Save customer"}</button><span>Customer details are saved to the NGMS CRM.</span></div>
+        <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving}>{saving?"Saving…":"Save customer"}</button><span>Customer details are saved to the NextGen Solar CRM.</span></div>
       </form>}
     </section>}
 
@@ -1192,7 +1192,7 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
     </>}
 
     {moduleKey==="media"&&<section className="action-panel"><div className="action-panel-head"><div><strong>Upload media</strong><small>JPEG, PNG, WebP, AVIF or PDF · maximum 10 MB.</small></div><span className="preview-pill">HOSTAFRICA MEDIA</span></div><label className="block text-xs mb-3">Upload category<select className="mt-1 w-full" value={mediaCategory} onChange={(event)=>setMediaCategory(event.target.value)} disabled={!writesEnabled||!apiConfigured||uploading}>{MEDIA_CATEGORIES.map((item)=><option key={item} value={item}>{item}</option>)}</select></label>
-    <label className="upload-control">Choose files<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,application/pdf" disabled={!writesEnabled||!apiConfigured||uploading} onChange={handleUpload}/></label>{uploading&&<p className="inline-feedback" role="status">Uploading to HostAfrica media storage…</p>}{uploadMessage&&<p className="inline-feedback" role="status">{uploadMessage}</p>}{!writesEnabled&&<p className="guardrail-message">Uploads require an authorised NGMS administrator session and a configured media directory.</p>}</section>}
+    <label className="upload-control">Choose files<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,application/pdf" disabled={!writesEnabled||!apiConfigured||uploading} onChange={handleUpload}/></label>{uploading&&<p className="inline-feedback" role="status">Uploading to HostAfrica media storage…</p>}{uploadMessage&&<p className="inline-feedback" role="status">{uploadMessage}</p>}{!writesEnabled&&<p className="guardrail-message">Uploads require an authorised NextGen Solar administrator session and a configured media directory.</p>}</section>}
 
     {(actionMessage||actionError)&&<div className={actionError?"action-result action-result-error":"action-result"} role="status"><strong>{actionError?"Action failed":"Action complete"}</strong><p>{actionError||actionMessage}</p></div>}
 
@@ -1201,10 +1201,10 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
         <input aria-label={"Search "+title} placeholder="Search loaded records…" value={query} onChange={(event)=>setQuery(event.target.value)} disabled={!rows.length}/>
         <button className="button button-orange" type="button" onClick={()=>setRefreshVersion((v)=>v+1)} disabled={loading||!module.resource||!apiConfigured}>Refresh</button>
       </div>
-      {loading?<div className="table-empty" role="status"><span aria-hidden="true">◌</span><h2>LOADING RECORDS</h2><p>Waiting for the protected NGMS API response.</p></div>
+      {loading?<div className="table-empty" role="status"><span aria-hidden="true">◌</span><h2>LOADING RECORDS</h2><p>Waiting for the protected NextGen Solar API response.</p></div>
       :error?<div className="table-empty"><span aria-hidden="true">!</span><h2>RECORDS COULD NOT BE LOADED.</h2><p>No empty list or zero balance is substituted for an API error.</p><button className="button button-outline button-dark-outline" type="button" onClick={()=>setRefreshVersion((v)=>v+1)}>Try again</button></div>
       :!module.resource?<div className="table-empty"><span aria-hidden="true">⌁</span><h2>ENDPOINT NOT YET IMPLEMENTED.</h2><p>This module needs a documented API route and approved business definitions before its data can be displayed.</p></div>
-      :!apiConfigured?<div className="table-empty"><span aria-hidden="true">⌁</span><h2>NGMS API UNAVAILABLE.</h2><p>The same-origin HostAfrica API is not responding. Check the Node.js application and MySQL configuration.</p></div>
+      :!apiConfigured?<div className="table-empty"><span aria-hidden="true">⌁</span><h2>NEXTGEN SOLAR API UNAVAILABLE.</h2><p>The same-origin HostAfrica API is not responding. Check the Node.js application and MySQL configuration.</p></div>
       :rows.length===0?<div className="table-empty"><span aria-hidden="true">▤</span><h2>NO RECORDS RETURNED.</h2><p>The HostAfrica API returned an empty collection for this module.</p></div>
       :visibleRows.length===0?<div className="table-empty"><span aria-hidden="true">⌕</span><h2>NO MATCHES.</h2><p>Try a different search term.</p></div>
       :<div className={"table-scroll"+(moduleKey==="quotes"||moduleKey==="invoices"?" doc-cards":"")}><table><thead><tr>{module.columns.map((column)=><th key={column.key}>{column.label}</th>)}{moduleKey==="media"&&<><th>Preview</th><th>Asset management</th></>}{(moduleKey==="quotes"||moduleKey==="invoices")&&<th>Document workflow</th>}{moduleKey==="enquiries"&&<th>CRM / quotation workflow</th>}{moduleKey==="jobs"&&<th>Photos</th>}{writesEnabled&&["enquiries","jobs","quotes","invoices","calendar"].includes(moduleKey)&&module.resource&&["enquiries","jobs","documents","schedules"].includes(module.resource)&&<th>Status action</th>}</tr></thead>
@@ -1214,6 +1214,6 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
     {moduleKey==="settings"&&<p className="module-footnote">This screen does not expose Access policies, API secrets, DNS, or production credentials. VAT preferences are reviewed here; changes to financial settings remain a separately guarded action.</p>}
     {moduleKey==="invoices"&&<p className="module-footnote">Invoices are generated only from accepted quotations. The payment ledger tracks partial payments, prevents overpayment and marks an invoice Paid only when its allocated payments cover the full value. Refunds, reversals and credit-note allocation remain separate work.</p>}
     {moduleKey==="content"&&<p className="module-footnote">The CMS has versioned drafts, independent approval, publication history, audit logging and rollback controls. Editing and publishing remain blocked until the CMS-specific preview gate is approved.</p>}
-    <p className="module-footnote">Every protected action verifies the NGMS administrator session on the server.</p>
+    <p className="module-footnote">Every protected action verifies the NextGen Solar administrator session on the server.</p>
   </div>;
 }

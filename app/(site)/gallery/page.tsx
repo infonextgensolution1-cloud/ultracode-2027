@@ -33,7 +33,7 @@ export default async function GalleryPage() {
       <section className="relative isolate mx-auto flex min-h-[520px] max-w-[1440px] flex-col overflow-hidden bg-[#171717] px-5 pb-7 pt-6 text-white sm:min-h-[600px] sm:px-10 sm:pt-8 lg:min-h-[660px] lg:px-16">
         <header className="flex items-center justify-between border-b border-white/20 pb-4 text-[10px] font-bold uppercase tracking-[0.16em] sm:text-xs">
           <Link href="/" aria-label="NextGen Solar Clean & Maintenance Solutions home" className="text-base font-black tracking-[-0.08em] sm:text-lg">
-            NGMS<span className="text-[#FF6A00]">.</span>
+            NextGen Solar<span className="text-[#FF6A00]">.</span>
           </Link>
           <span className="hidden sm:inline text-white/55">One call. All solutions.</span>
           <Link href="/contact" className="transition-colors hover:text-[#FF6A00]">Contact ↗</Link>
@@ -42,10 +42,10 @@ export default async function GalleryPage() {
         <div className="relative flex flex-1 flex-col justify-center py-14 sm:py-16">
           <p className="mb-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-[#C4C1BB]">
             <span className="h-[2px] w-8 bg-[#FF6A00]" />
-            {hasStockPhotos ? 'NGMS / Service gallery' : 'NGMS / Field archive'}
+            {hasStockPhotos ? 'NextGen Solar / Service gallery' : 'NextGen Solar / Field archive'}
           </p>
           <h1 className="max-w-[1000px] text-[clamp(4rem,11vw,10rem)] font-semibold leading-[0.78] tracking-[-0.085em] text-white">
-            {hasStockPhotos ? <>Service<span className="block">Gallery</span><span className="block text-[#777570]">NGMS</span></> : <>Selected<span className="block">Field Work</span><span className="block text-[#777570]">2026—27</span></>}
+            {hasStockPhotos ? <>Service<span className="block">Gallery</span><span className="block text-[#777570]">NextGen Solar</span></> : <>Selected<span className="block">Field Work</span><span className="block text-[#777570]">2026—27</span></>}
           </h1>
           <div className="mt-10 grid gap-7 border-t border-white/20 pt-5 sm:grid-cols-[1fr_auto] sm:items-end">
             <p className="max-w-xl text-sm leading-relaxed text-[#C4C1BB] sm:text-base">
@@ -102,7 +102,7 @@ export default async function GalleryPage() {
                       {leadPhoto.caption || 'Details from the field.'}
                     </h3>
                     <p className="mt-5 max-w-md text-sm leading-relaxed text-[#55534F]">
-                      {hasStockPhotos ? 'Representative service imagery showing the types of work NGMS undertakes. These are not presented as verified customer project photographs.' : 'Selected photographs published by the NGMS team from its maintenance media library.'}
+                      {hasStockPhotos ? 'Representative service imagery showing the types of work NextGen Solar undertakes. These are not presented as verified customer project photographs.' : 'Selected photographs published by the NextGen Solar team from its maintenance media library.'}
                     </p>
                   </div>
                   <div className="flex items-end justify-between border-t border-[#C6C1B9] pt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#77736D]">
@@ -152,7 +152,7 @@ export default async function GalleryPage() {
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#B83E00]">Archive in progress / 00</p>
                 <h3 className="mt-4 max-w-xl text-4xl font-semibold leading-[0.9] tracking-[-0.065em] sm:text-6xl">Good work deserves to be seen.</h3>
                 <p className="mt-5 max-w-lg text-sm leading-relaxed text-[#55534F]">
-                  {hasStockPhotos ? 'This gallery currently shows representative service imagery. Verified project photographs can be added to the public website source when available.' : 'Selected NGMS photographs are published here by the team and can be updated through the Website Images manager.'}
+                  {hasStockPhotos ? 'This gallery currently shows representative service imagery. Verified project photographs can be added to the public website source when available.' : 'Selected NextGen Solar photographs are published here by the team and can be updated through the Website Images manager.'}
                 </p>
               </div>
               <div className="flex h-28 w-28 items-center justify-center border border-[#BDB8B0] text-5xl font-light text-[#FF6A00]" aria-hidden="true">+</div>
@@ -175,7 +175,7 @@ export default async function GalleryPage() {
               <span aria-hidden="true" className="text-lg text-[#B7FF00]">◉</span> WhatsApp ↗
             </a>
             <Link href="/contact" className="inline-flex min-h-12 items-center gap-4 bg-[#FF6A00] px-5 py-3 text-sm font-bold text-[#171717] transition-colors hover:bg-[#E85E00]">
-              Contact NGMS <span aria-hidden="true">↗</span>
+              Contact NextGen Solar <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </div>

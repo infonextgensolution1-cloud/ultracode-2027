@@ -28,7 +28,7 @@ export const FAQS = [
   },
   {
     q: 'How can I get service and pricing information?',
-    a: 'Contact NGMS by WhatsApp, phone or email. For larger or more complex work, we may recommend a site assessment before confirming the scope and price.',
+    a: 'Contact NextGen Solar by WhatsApp, phone or email. For larger or more complex work, we may recommend a site assessment before confirming the scope and price.',
   },
   {
     q: 'Do you offer a first-booking discount?',

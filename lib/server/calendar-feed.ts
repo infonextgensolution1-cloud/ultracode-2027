@@ -30,8 +30,8 @@ const icsTime = (value: string) => value.replace(/[-:]/g, "").replace(" ", "T") 
 export function buildCalendar(items: FeedAppointment[], host: string): string {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
   const lines = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NGMS//Calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    "X-WR-CALNAME:NGMS Jobs", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NextGen Solar//Calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "X-WR-CALNAME:NextGen Solar Jobs", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H",
   ];
   for (const item of items) {
     const details = [

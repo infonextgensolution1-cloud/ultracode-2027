@@ -54,7 +54,7 @@ export async function POST(request: Request) {
         [userId,userId],
       );
     });
-    return NextResponse.json({ ok: true, message: "Administrator created. Sign in to NGMS Business Control." }, { status: 201 });
+    return NextResponse.json({ ok: true, message: "Administrator created. Sign in to NextGen Solar Business Control." }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Administrator setup failed.";
     return NextResponse.json({ error: message.includes("already been created") ? message : "Administrator setup could not be completed." }, { status: message.includes("already been created") ? 409 : 500 });

@@ -86,7 +86,7 @@ export default function OperationsModuleClient({category}:{category:Category}){
   }
   try{
    await getJson(await fetch("/api/admin/operations/"+category,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}));
-   form.reset();setMessage("Record saved to NGMS Operations Manager.");setShowForm(false);setRefresh(v=>v+1);
+   form.reset();setMessage("Record saved to NextGen Solar Operations Manager.");setShowForm(false);setRefresh(v=>v+1);
   }catch(e){setError(e instanceof Error?e.message:"Record could not be saved.");}
   finally{setBusy(false);}
  }
@@ -102,13 +102,13 @@ export default function OperationsModuleClient({category}:{category:Category}){
 
  return <div className="admin-page">
   <div className="admin-page-top">
-   <div><p className="eyebrow">NGMS / OPERATIONS MANAGER</p><h1>{definition.title.toUpperCase()}</h1><p>{definition.description}</p></div>
+   <div><p className="eyebrow">NEXTGEN SOLAR / OPERATIONS MANAGER</p><h1>{definition.title.toUpperCase()}</h1><p>{definition.description}</p></div>
    <button className="button button-orange" type="button" onClick={()=>setShowForm(v=>!v)} disabled={busy}>{showForm?"Close form":"+ Add record"}</button>
   </div>
   {message&&<p className="inline-feedback" role="status">{message}</p>}
   {error&&<p className="action-result action-result-error" role="alert">{error}</p>}
   {showForm&&<section className="action-panel">
-   <div className="action-panel-head"><div><strong>New {definition.title.toLowerCase()} record</strong><small>All values are stored in the NGMS database.</small></div><span className="preview-pill">HOSTAFRICA</span></div>
+   <div className="action-panel-head"><div><strong>New {definition.title.toLowerCase()} record</strong><small>All values are stored in the NextGen Solar database.</small></div><span className="preview-pill">HOSTAFRICA</span></div>
    <form className="admin-form-grid" onSubmit={create}>
     {definition.fields.map(field=><label key={field.name} className={field.type==="textarea"?"admin-form-wide block text-xs":"block text-xs"}>
      {field.label}

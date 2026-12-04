@@ -95,7 +95,7 @@ export default function AdminDashboardClient() {
 
   return <div className="admin-page">
     <div className="admin-headline">
-      <div><p className="eyebrow">NGMS / OPERATIONS OVERVIEW</p><h1>GOOD WORK<br/><span>STARTS HERE.</span></h1><p>One workspace for the enquiry-to-invoice lifecycle.</p></div>
+      <div><p className="eyebrow">NEXTGEN SOLAR / OPERATIONS OVERVIEW</p><h1>GOOD WORK<br/><span>STARTS HERE.</span></h1><p>One workspace for the enquiry-to-invoice lifecycle.</p></div>
       <div className="admin-head-actions"><Link className="button button-orange" href="/admin/enquiries">Review enquiries ↗</Link><button className="button button-outline button-dark-outline" type="button" onClick={() => setRefreshVersion(v=>v+1)} disabled={state.status==="loading"}>Refresh data</button></div>
     </div>
 
@@ -133,6 +133,6 @@ export default function AdminDashboardClient() {
       </div>
     </section>
 
-    <div className="admin-callout"><span className="callout-mark" aria-hidden="true">✓</span><div><strong>HostAfrica operations workspace.</strong><p>Staff actions are protected by NGMS administrator sessions. Quotation sharing, customer decisions, invoice payments and public content publication are recorded in the HostAfrica database with audit history.</p></div></div>
+    <div className="admin-callout"><span className="callout-mark" aria-hidden="true">✓</span><div><strong>HostAfrica operations workspace.</strong><p>Staff actions are protected by NextGen Solar administrator sessions. Quotation sharing, customer decisions, invoice payments and public content publication are recorded in the HostAfrica database with audit history.</p></div></div>
   </div>;
 }

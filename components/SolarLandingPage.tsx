@@ -149,7 +149,7 @@ export default async function SolarLandingPage({
         <div className="flex gap-3 justify-center flex-wrap mt-8">
           <a href={waHref} target="_blank" rel="noreferrer" className={primaryBtn}>
             <WhatsAppIcon />
-            Message NGMS on WhatsApp
+            Message NextGen Solar on WhatsApp
           </a>
           <a href={telHref} className={secondaryBtn}>
             Call {site.phoneDisplay}
@@ -337,10 +337,10 @@ export default async function SolarLandingPage({
         <div className="flex gap-3 justify-center flex-wrap">
           <a href={waHref} target="_blank" rel="noreferrer" className={primaryBtn}>
             <WhatsAppIcon />
-            Message NGMS on WhatsApp
+            Message NextGen Solar on WhatsApp
           </a>
           <Link href="/contact" className={secondaryBtn}>
-            Contact NGMS directly
+            Contact NextGen Solar directly
           </Link>
         </div>
       </section>
@@ -360,7 +360,7 @@ export default async function SolarLandingPage({
           className="btn-wa flex-[2] gap-1.5"
         >
           <WhatsAppIcon className="w-4 h-4" />
-          Contact NGMS
+          Contact NextGen Solar
         </a>
       </div>
     </main>

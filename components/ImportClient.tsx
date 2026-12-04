@@ -168,7 +168,7 @@ export default function ImportClient() {
 
   return <div className="admin-page">
     <div className="admin-page-top">
-      <div><p className="eyebrow">NGMS / DATA</p><h1>IMPORT OLD PDFs</h1><p>Drop in old quotations and invoices. Check what was read, then approve to save them to the customers, quotations and invoices.</p></div>
+      <div><p className="eyebrow">NEXTGEN SOLAR / DATA</p><h1>IMPORT OLD PDFs</h1><p>Drop in old quotations and invoices. Check what was read, then approve to save them to the customers, quotations and invoices.</p></div>
     </div>
     {error && <p className="action-result action-result-error" role="alert">{error}</p>}
     <label className={"import-drop" + (over ? " over" : "")} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={onDrop}>

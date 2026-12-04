@@ -1,0 +1,48 @@
+name: Deploy to HostAfrica Live Sites
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy Public Site & Admin Dashboard
+    runs-on: ubuntu-latest
+    # Runs automatically once HOSTAFRICA_HOST, HOSTAFRICA_USER, HOSTAFRICA_SSH_KEY and HOSTAFRICA_APP_PATHS are saved in GitHub Actions Secrets.
+    if: ${{ vars.ENABLE_HOSTAFRICA_DEPLOY == 'true' || secrets.HOSTAFRICA_HOST != '' }}
+    env:
+      SSH_HOST: ${{ secrets.HOSTAFRICA_HOST }}
+      SSH_USER: ${{ secrets.HOSTAFRICA_USER }}
+      SSH_KEY: ${{ secrets.HOSTAFRICA_SSH_KEY }}
+      SSH_PORT: ${{ secrets.HOSTAFRICA_PORT || '22' }}
+      # Colon- or newline-separated application roots on HostAfrica (both nextgensolarmaintenance.co.za and nextgen.getmaintenance.co.za)
+      APP_PATHS: ${{ secrets.HOSTAFRICA_APP_PATHS }}
+    steps:
+      - name: Check secrets
+        run: |
+          if [[ -z "$SSH_HOST" || -z "$SSH_USER" || -z "$SSH_KEY" || -z "$APP_PATHS" ]]; then
+            echo "HostAfrica SSH secrets not configured yet; skipping remote SSH step."
+            exit 0
+          fi
+
+      - name: Deploy over SSH to HostAfrica DirectAdmin
+        if: ${{ env.SSH_HOST != '' && env.SSH_USER != '' && env.SSH_KEY != '' && env.APP_PATHS != '' }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+          IFS=$':\n'
+          for APP_DIR in $APP_PATHS; do
+            APP_DIR="$(echo "$APP_DIR" | xargs)"
+            [[ -z "$APP_DIR" ]] && continue
+            echo "Deploying to $APP_DIR ..."
+            ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+              "cd '$APP_DIR' && git fetch origin main && git checkout main && git pull --ff-only origin main && npm ci --no-audit --no-fund && npm run build && mkdir -p tmp && touch tmp/restart.txt"
+          done

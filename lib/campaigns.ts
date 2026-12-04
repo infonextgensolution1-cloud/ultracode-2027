@@ -29,7 +29,7 @@ export const campaignConfigs: Record<CampaignSlug, CampaignConfig> = {
     headline: "Interior & exterior painting, done properly.",
     subheadline:
       "Proper preparation, quality paint systems and weather-aware scheduling for homes, complexes and commercial units across Strand, Gordon’s Bay and Somerset West.",
-    primaryCta: "Contact NGMS about painting",
+    primaryCta: "Contact NextGen Solar about painting",
     secondaryCta: "WhatsApp photos",
     proof: ["Surface preparation first", "Interior & exterior work", "Weather-aware scheduling"],
     painPoints: ["Peeling or tired exterior paint", "Cracks, marks and uneven finishes", "A job that needs proper preparation before paint goes on"],
@@ -45,7 +45,7 @@ export const campaignConfigs: Record<CampaignSlug, CampaignConfig> = {
     headline: "Keep every panel earning its keep.",
     subheadline:
       "Professional solar panel cleaning across the Helderberg Basin using gentle, non-abrasive methods, with visual checks and before-and-after photos.",
-    primaryCta: "Contact NGMS about solar cleaning",
+    primaryCta: "Contact NextGen Solar about solar cleaning",
     secondaryCta: "WhatsApp panel photos",
     proof: ["Soft-wash cleaning", "No abrasive pads or harsh chemicals", "Before-and-after photos"],
     painPoints: ["Dust and pollen build-up", "Salt air and coastal soiling", "Bird droppings and surface grime"],
@@ -60,7 +60,7 @@ export const campaignConfigs: Record<CampaignSlug, CampaignConfig> = {
     headline: "Stop leaks before they start.",
     subheadline:
       "Roof, flat roof, balcony, wall and parapet waterproofing with leak diagnosis and a system selected for the surface and exposure.",
-    primaryCta: "Contact NGMS about waterproofing",
+    primaryCta: "Contact NextGen Solar about waterproofing",
     secondaryCta: "WhatsApp leak photos",
     proof: ["Leak diagnosis", "Roof, balcony, wall & parapet systems", "Written guarantee details confirmed before work"],
     painPoints: ["Recurring leaks", "Ceiling stains and damp patches", "Cracked or ageing waterproofing systems"],
@@ -76,7 +76,7 @@ export const campaignConfigs: Record<CampaignSlug, CampaignConfig> = {
     headline: "Paving built on the right base.",
     subheadline:
       "New paving, repairs and re-levelling with attention to base preparation, compaction and drainage falls across the Helderberg Basin.",
-    primaryCta: "Contact NGMS about paving",
+    primaryCta: "Contact NextGen Solar about paving",
     secondaryCta: "WhatsApp paving photos",
     proof: ["Base preparation", "Correct drainage falls", "New installs & repairs"],
     painPoints: ["Sunken or shifted paving", "Pooling water", "Cracked or uneven driveways and patios"],
@@ -92,7 +92,7 @@ export const campaignConfigs: Record<CampaignSlug, CampaignConfig> = {
     headline: "Leaks, geysers, installations and repairs.",
     subheadline:
       "Reliable plumbing for homes, body corporates and complexes, from everyday leaks and blocked drains to geyser repairs and installations.",
-    primaryCta: "Contact NGMS about plumbing",
+    primaryCta: "Contact NextGen Solar about plumbing",
     secondaryCta: "WhatsApp the problem",
     proof: ["Leak detection & repairs", "Geyser repairs & installations", "Complex & body corporate maintenance"],
     painPoints: ["Leaks and dripping fixtures", "Burst or faulty geysers", "Blocked drains and recurring plumbing issues"],

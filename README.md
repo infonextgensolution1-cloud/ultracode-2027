@@ -1,6 +1,6 @@
-# NGMS website and admin — HostAfrica
+# NextGen Solar website and admin — HostAfrica
 
-Next.js app for NextGen Maintenance Solutions. Runs as a Node.js 22 application on HostAfrica DirectAdmin with MySQL/MariaDB. Media files are stored on the server outside `public_html`. Staff sign-in is built in.
+Next.js app for NextGen Solar. Runs as a Node.js 22 application on HostAfrica DirectAdmin with MySQL/MariaDB. Media files are stored on the server outside `public_html`. Staff sign-in is built in.
 
 ## Deploy to HostAfrica (staging: nextgen.getmaintenance.co.za)
 

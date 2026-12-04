@@ -71,7 +71,7 @@ export default function CampaignLanding({
               <p className="font-semibold mt-1">{config.offer.detail}</p>
             </div>
             <Link href="/contact" className="btn-jet shrink-0">
-              Contact NGMS
+              Contact NextGen Solar
             </Link>
           </div>
         </section>
@@ -195,7 +195,7 @@ export default function CampaignLanding({
           <h2 className="text-3xl md:text-5xl mt-2">Tell us what needs doing.</h2>
           <p className="max-w-2xl mx-auto mt-4 text-jet/80">Send photos on WhatsApp or discuss pricing. We’ll take it from there.</p>
           <div className="flex flex-col sm:flex-row justify-center gap-3 mt-7">
-            <Link href="/contact" className="btn-jet">Contact NGMS</Link>
+            <Link href="/contact" className="btn-jet">Contact NextGen Solar</Link>
             <a href={whatsapp} target="_blank" rel="noreferrer" className="btn-outline-jet">WhatsApp NextGen</a>
           </div>
           <p className="mt-5 text-sm font-semibold">{site.phoneDisplay} · {site.email}</p>

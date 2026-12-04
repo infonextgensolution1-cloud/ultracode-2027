@@ -66,13 +66,13 @@ export default function HomeHero({ slides, days = 'Mon–Sat', open = '07:00', c
       <div className="ngms-stein-hero__grid-mark" aria-hidden="true">N</div>
       <div className="ngms-stein-hero__inner">
         <div className="ngms-stein-hero__copy">
-          <p className="ngms-stein-hero__eyebrow"><span /> NGMS / HELDERBERG BASIN / WESTERN CAPE</p>
+          <p className="ngms-stein-hero__eyebrow"><span /> NEXTGEN SOLAR / HELDERBERG BASIN / WESTERN CAPE</p>
           <h1 id="hero-title"><span className="ngms-stein-hero__white">ONE CALL.</span><span className="ngms-stein-hero__orange">ALL SOLUTIONS.</span></h1>
           <p className="ngms-stein-hero__intro">
             One accountable team for solar panel cleaning, painting, waterproofing, paving, plumbing, electrical and more — serving homes, body corporates and businesses across the Helderberg Basin.
           </p>
           <div className="ngms-stein-hero__actions">
-            <Link href="/contact" className="ngms-stein-hero__button ngms-stein-hero__button--orange">GET A CONTACT NGMS <span aria-hidden="true">↗</span></Link>
+            <Link href="/contact" className="ngms-stein-hero__button ngms-stein-hero__button--orange">GET A CONTACT NEXTGEN SOLAR <span aria-hidden="true">↗</span></Link>
             <a href={whatsappLink("Hi NextGen, I'd like pricing information please.")} target="_blank" rel="noopener noreferrer" className="ngms-stein-hero__button ngms-stein-hero__button--outline"><span aria-hidden="true">◉</span> WHATSAPP A PHOTO</a>
           </div>
           <a href={`tel:${SITE.phone}`} className="ngms-stein-hero__phone">OR CALL {SITE.phoneDisplay}</a>
@@ -84,7 +84,7 @@ export default function HomeHero({ slides, days = 'Mon–Sat', open = '07:00', c
               <Image
                 key={photo.image_url}
                 src={photo.image_url}
-                alt={photo.alt_text || photo.caption || 'NGMS project photo'}
+                alt={photo.alt_text || photo.caption || 'NextGen Solar project photo'}
                 fill
                 sizes="(min-width: 1024px) 52vw, 100vw"
                 quality={85}
@@ -99,7 +99,7 @@ export default function HomeHero({ slides, days = 'Mon–Sat', open = '07:00', c
           <div className="ngms-stein-hero__media-top">
             <span>{String(index + 1).padStart(2, '0')} / {String(Math.max(count, 12)).padStart(2, '0')}</span>
             <span className="ngms-stein-hero__rule" />
-            <span>NGMS / FIELD NOTES</span>
+            <span>NEXTGEN SOLAR / FIELD NOTES</span>
           </div>
           <div className="ngms-stein-hero__media-bottom">
             <span>{photo?.caption || photo?.alt_text || 'NEXTGEN MAINTENANCE SOLUTIONS'}</span>
@@ -123,7 +123,7 @@ export default function HomeHero({ slides, days = 'Mon–Sat', open = '07:00', c
         {count > 1 && <div className="ngms-stein-hero__slide-picker" aria-label="Choose a hero slide">
           <span>HERO SLIDES</span>
           {photos.map((slide, slideIndex) => (
-            <button key={slide.image_url} type="button" onClick={() => go(slideIndex)} aria-label={`Show slide ${slideIndex + 1}: ${slide.caption || slide.alt_text || 'NGMS project'}`} aria-current={slideIndex === index ? 'true' : undefined}>{String(slideIndex + 1).padStart(2, '0')}</button>
+            <button key={slide.image_url} type="button" onClick={() => go(slideIndex)} aria-label={`Show slide ${slideIndex + 1}: ${slide.caption || slide.alt_text || 'NextGen Solar project'}`} aria-current={slideIndex === index ? 'true' : undefined}>{String(slideIndex + 1).padStart(2, '0')}</button>
           ))}
           <button type="button" className="ngms-stein-hero__pause" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Play hero carousel' : 'Pause hero carousel'}>{paused ? 'PLAY' : 'PAUSE'}</button>
         </div>}

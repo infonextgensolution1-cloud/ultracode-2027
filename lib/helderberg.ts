@@ -30,7 +30,7 @@ export type TradeCall = { trade: string; go: boolean; note: string }
 const WEATHER_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=-34.09&lon=18.84'
 
 // MET Norway requires a User-Agent that identifies the site.
-const USER_AGENT = 'NGSMS-Website/1.0 (+https://www.nextgensolarmaintenance.co.za)'
+const USER_AGENT = 'NextGenSolar-Website/1.0 (+https://www.nextgensolarmaintenance.co.za)'
 
 const SAST_OFFSET_MS = 2 * 60 * 60 * 1000 // South Africa has no daylight saving
 

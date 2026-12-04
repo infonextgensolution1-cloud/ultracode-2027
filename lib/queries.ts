@@ -29,7 +29,7 @@ async function publishedImages(): Promise<PublishedRow[]> {
 }
 
 const mediaSrc = (id: string) => "/api/media/" + encodeURIComponent(id);
-const captionOf = (item: PublishedRow) => item.alt_text || item.original_name || "NGMS project photo";
+const captionOf = (item: PublishedRow) => item.alt_text || item.original_name || "NextGen Solar project photo";
 
 /** Newest published image for each requested position tag. */
 async function imagesBySlot(keys: string[]): Promise<Map<string, PublishedRow>> {
@@ -62,7 +62,7 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
       });
     }
   } catch (error) {
-    console.error("NGMS homepage hero media lookup failed; using bundled fallbacks:", error);
+    console.error("NextGen Solar homepage hero media lookup failed; using bundled fallbacks:", error);
   }
   return FALLBACK_HERO_SLIDES;
 }
@@ -75,7 +75,7 @@ export async function getGalleryPhotos(limit = 24): Promise<GalleryPhoto[]> {
       return items.map((item) => ({ id: item.id, image_url: mediaSrc(item.id), caption: captionOf(item), service_slug: null, is_stock: false }));
     }
   } catch (error) {
-    console.error("NGMS public gallery media lookup failed; using bundled fallbacks:", error);
+    console.error("NextGen Solar public gallery media lookup failed; using bundled fallbacks:", error);
   }
   return FALLBACK_GALLERY_PHOTOS.slice(0, safeLimit).map((photo, index) => ({ ...photo, id: "fallback-gallery-" + String(index + 1) }));
 }
@@ -103,7 +103,7 @@ export async function getPortfolioPhotos(limit = 12): Promise<PortfolioPhoto[]> 
     }
     return output.filter((photo, index) => output.findIndex((other) => other.id === photo.id) === index).slice(0, safeLimit);
   } catch (error) {
-    console.error("NGMS Portfolio photo lookup failed; no stock project photos will be shown:", error);
+    console.error("NextGen Solar Portfolio photo lookup failed; no stock project photos will be shown:", error);
     return [];
   }
 }
@@ -119,7 +119,7 @@ export async function getSlotPhotos(slots: string[]): Promise<Record<string, Gal
       result[slot] = { id: item.id, image_url: mediaSrc(item.id), caption: captionOf(item), service_slug: null, is_stock: false };
     }
   } catch (error) {
-    console.error("NGMS website slot media lookup failed; using bundled fallbacks:", error);
+    console.error("NextGen Solar website slot media lookup failed; using bundled fallbacks:", error);
   }
   return result;
 }
@@ -135,7 +135,7 @@ export async function getServiceImages(): Promise<Record<string, string>> {
       if (Object.prototype.hasOwnProperty.call(resolved, slug)) resolved[slug] = mediaSrc(item.id);
     }
   } catch (error) {
-    console.error("NGMS service-card media lookup failed; using bundled fallbacks:", error);
+    console.error("NextGen Solar service-card media lookup failed; using bundled fallbacks:", error);
   }
   return resolved;
 }

@@ -9,7 +9,7 @@ export const STEP_FOLDERS = [
   "01 Enquiries", "02 Quotations", "03 Invoices", "04 Jobs & Completion Reports",
   "05 Receipts & Expenses", "06 Photos", "07 Contracts & Other Documents",
 ] as const;
-const ROOT_NAME = "NGMS Files";
+const ROOT_NAME = "NextGen Solar Files";
 // Overridable only so the filing logic can be tested against a local stand-in for Google.
 const TOKEN_URL = process.env.GOOGLE_TOKEN_URL || "https://oauth2.googleapis.com/token";
 const API_ROOT = process.env.GOOGLE_API_ROOT || "https://www.googleapis.com";
@@ -99,7 +99,7 @@ export async function ensurePath(segments: string[]): Promise<{ folderId: string
 
 export async function completeConnection(code: string, redirect: string, userId: string): Promise<string> {
   const data = await tokenRequest({ grant_type: "authorization_code", code, redirect_uri: redirect });
-  if (!data.refresh_token) throw new Error("Google did not return a long-lived sign-in. Remove NGMS Admin at myaccount.google.com/permissions and connect again.");
+  if (!data.refresh_token) throw new Error("Google did not return a long-lived sign-in. Remove NextGen Solar Admin at myaccount.google.com/permissions and connect again.");
   cached = { token: data.access_token, expires: Date.now() + Number(data.expires_in || 3000) * 1000 };
   const profile = await fetch(API_ROOT + "/oauth2/v2/userinfo", { headers: { Authorization: "Bearer " + data.access_token } })
     .then(r => r.json()).catch(() => ({})) as Record<string, string>;

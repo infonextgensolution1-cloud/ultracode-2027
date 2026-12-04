@@ -1,6 +1,6 @@
 import { serviceIcon } from '@/lib/service-icons'
 
-// One of the NGMS brand icons (service or site icon). Floats gently while on
+// One of the NextGen Solar brand icons (service or site icon). Floats gently while on
 // the page and lifts with an orange glow on hover/tap — see .ngms-icon in
 // globals.css. `index` staggers the float so a grid doesn't bob in sync.
 export default function NgmsIcon({

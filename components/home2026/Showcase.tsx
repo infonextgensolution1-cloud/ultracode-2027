@@ -104,7 +104,7 @@ export function SolarFlagship({ photo }: { photo?: Photo }) {
           <figure className="ng26-solar__photo ng26-frame" data-reveal style={d(1)}>
             <div className="ng26-frame__in">
               <PhotoFill photo={photo} sizes="(max-width: 900px) 100vw, 46vw" />
-              {photo.caption && photo.caption !== 'NGMS solar panel cleaning project' && <figcaption>{photo.caption}</figcaption>}
+              {photo.caption && photo.caption !== 'NextGen Solar panel cleaning project' && photo.caption !== 'NGMS solar panel cleaning project' && <figcaption>{photo.caption}</figcaption>}
             </div>
           </figure>
         )}
@@ -133,7 +133,7 @@ export function BeforeAfter({ pairs }: { pairs: ProofPair[] }) {
           {pairs.map((p, i) => (
             <li key={p.after} data-reveal style={d(i)}>
               <article className="ng26-ba__card">
-                <CompareSlider before={p.before} after={p.after} label={p.caption || p.location || 'NGMS project'} />
+                <CompareSlider before={p.before} after={p.after} label={p.caption || p.location || 'NextGen Solar project'} />
                 <div className="ng26-ba__meta">
                   <p>{p.caption || 'Completed maintenance work'}</p>
                   {p.location && <small>{p.location}</small>}

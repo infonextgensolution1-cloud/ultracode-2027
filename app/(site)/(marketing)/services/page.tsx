@@ -59,7 +59,7 @@ export default async function ServicesPage() {
             </p>
             <div className="ngx-subhero__cta">
               <Link href="/contact" className="ngx-btn ngx-btn--orange">
-                Contact NGMS <Arrow />
+                Contact NextGen Solar <Arrow />
               </Link>
               <a href="#service-range" className="ngx-btn ngx-btn--line">
                 Explore services ↓
@@ -200,7 +200,7 @@ export default async function ServicesPage() {
                   className="ngx-btn ngx-btn--paper"
                 >
                   <WhatsAppGlyph className="ngx-ic" />
-                  WhatsApp NGMS
+                  WhatsApp NextGen Solar
                 </a>
               </div>
             </div>

@@ -37,11 +37,11 @@ export async function POST(request: Request) {
       "SELECT COUNT(*) AS total FROM public_intake_attempts WHERE ip_hash=? AND attempted_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 15 MINUTE)",
       [ipHash],
     );
-    if (Number(recent?.total ?? 0) >= 12) return NextResponse.json({ ok: false, error: "Too many requests. Please contact NGMS directly on WhatsApp." }, { status: 429 });
+    if (Number(recent?.total ?? 0) >= 12) return NextResponse.json({ ok: false, error: "Too many requests. Please contact NextGen Solar directly on WhatsApp." }, { status: 429 });
     await execute("INSERT INTO public_intake_attempts (ip_hash) VALUES (?)", [ipHash]);
 
     const id = randomUUID();
-    const reference = "NGMS-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + randomUUID().slice(0,6).toUpperCase();
+    const reference = "NGS-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + randomUUID().slice(0,6).toUpperCase();
     await execute(
       "INSERT INTO enquiries (id,reference,customer_name,phone,email,service,area,details,status,submission_key,source) VALUES (?,?,?,?,?,?,?,?,'New',?,'website')",
       [id,reference,customer,phone,email,service,area,details,submissionKey || null],
@@ -49,6 +49,6 @@ export async function POST(request: Request) {
     after(() => sendEnquiryAlert({ reference, customer, phone, email, service, area, details }));
     return NextResponse.json({ ok: true, reference }, { status: 201 });
   } catch {
-    return NextResponse.json({ ok: false, error: "Your request could not be saved. Please contact NGMS on WhatsApp or telephone." }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "Your request could not be saved. Please contact NextGen Solar on WhatsApp or telephone." }, { status: 500 });
   }
 }

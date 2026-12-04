@@ -76,7 +76,7 @@ export default function AdminSlidesPage(){
 
  const activeCount=slides.filter(s=>Number(s.is_active)===1).length;
  return <div className="admin-page">
-  <div className="admin-page-top"><div><p className="eyebrow">NGMS / WEBSITE CONTENT</p><h1>HOMEPAGE CAROUSEL</h1><p>Build and manage up to 12 active homepage slides from photographs in the central Media Manager.</p></div><span className="preview-pill">{activeCount} / 12 ACTIVE</span></div>
+  <div className="admin-page-top"><div><p className="eyebrow">NEXTGEN SOLAR / WEBSITE CONTENT</p><h1>HOMEPAGE CAROUSEL</h1><p>Build and manage up to 12 active homepage slides from photographs in the central Media Manager.</p></div><span className="preview-pill">{activeCount} / 12 ACTIVE</span></div>
   {message&&<p className="inline-feedback" role="status">{message}</p>}
   {error&&<p className="action-result action-result-error" role="alert">{error}</p>}
   <section className="action-panel">

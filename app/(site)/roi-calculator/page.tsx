@@ -87,7 +87,7 @@ export default function RoiCalculatorPage() {
         <h2 className="font-heading text-2xl font-bold mb-3 text-paper">Use this estimate as a starting point.</h2>
         <div className="flex gap-4 justify-center flex-wrap mt-4">
           <Link href={`/contact`} className="btn-quote">
-            Contact NGMS
+            Contact NextGen Solar
           </Link>
           <Link href="/maintenance-packages" className="btn-outline">
             View maintenance plans

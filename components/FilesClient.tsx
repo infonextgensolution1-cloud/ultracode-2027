@@ -51,7 +51,7 @@ export default function FilesClient() {
   if (!status) return <section className="admin-page files-page"><p>Loading…</p></section>;
   return (
     <section className="admin-page files-page">
-      <div className="admin-page-top"><div><p className="eyebrow">NGMS / Files</p><h1>File manager</h1><p>Every imported quote and invoice and every job photo is filed automatically into one folder tree in Google Drive. Drive on your PC and phone shows the same folders.</p></div></div>
+      <div className="admin-page-top"><div><p className="eyebrow">NextGen Solar / Files</p><h1>File manager</h1><p>Every imported quote and invoice and every job photo is filed automatically into one folder tree in Google Drive. Drive on your PC and phone shows the same folders.</p></div></div>
       {message && <p role="status"><strong>{message}</strong></p>}
 
       {!status.configured && <p className="import-warn">Google keys are not set on the server yet (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET).</p>}
@@ -74,7 +74,7 @@ export default function FilesClient() {
       )}
 
       <h2>Folder layout in Drive</h2>
-      <ul>{FOLDERS.map(f => <li key={f}>NGMS Files / {f} / Customer / Service / Job</li>)}</ul>
+      <ul>{FOLDERS.map(f => <li key={f}>NextGen Solar Files / {f} / Customer / Service / Job</li>)}</ul>
     </section>
   );
 }
