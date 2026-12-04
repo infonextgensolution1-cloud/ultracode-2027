@@ -15,7 +15,7 @@
       "Removes coastal salt spray, dust & pollen build-up",
       "Before & after photos sent on WhatsApp every job"
     ],
-    "img": "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/service-solar-panel-cleaning.jpg"
   },
   {
     "num": "02",
@@ -33,7 +33,7 @@
       "Planned around Cape weather so coatings cure right",
       "Clean drop-sheets, crisp edges & owner on site"
     ],
-    "img": "https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/exterior-gordons-bay.jpg"
   },
   {
     "num": "03",
@@ -51,7 +51,7 @@
       "Rising & penetrating wall damp treatment",
       "Written scope & before/after roof photos included"
     ],
-    "img": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/service-waterproofing.jpg"
   },
   {
     "num": "04",
@@ -69,7 +69,7 @@
       "Brick, cobble & slab driveways, walkways & patios",
       "Sunken paving lifted, re-bedded & neatened"
     ],
-    "img": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/paving-cosmos-mews.jpg"
   },
   {
     "num": "05",
@@ -87,7 +87,7 @@
       "Geyser replacements, pressure valves & plumbing upgrades",
       "No local callout surcharge in the Helderberg Basin"
     ],
-    "img": "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/service-plumbing.jpg"
   },
   {
     "num": "06",
@@ -105,7 +105,7 @@
       "Indoor, outdoor & security lighting installations",
       "Plugs, isolators & inverter/solar changeover support"
     ],
-    "img": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/service-electrical.jpg"
   },
   {
     "num": "07",
@@ -123,7 +123,7 @@
       "Smooth, stain-resistant, chemical-tough gelcoat finish",
       "Faster turnaround & lower cost than full pool rebuilds"
     ],
-    "img": "https://images.unsplash.com/photo-1572331165267-854da2b10ccc?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/service-pool-fibre-lining.jpg"
   },
   {
     "num": "08",
@@ -141,7 +141,7 @@
       "Right pressure & soft-wash method for each surface",
       "Ideal pre-sale refresh or pre-painting preparation"
     ],
-    "img": "https://images.unsplash.com/photo-1523413651479-597eb2da0ad6?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/service-high-pressure-cleaning.jpg"
   },
   {
     "num": "09",
@@ -159,7 +159,7 @@
       "Garden refuse, tree cut-offs & garage clear-outs",
       "WhatsApp a photo of the pile for an instant price"
     ],
-    "img": "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/service-rubble-removal.jpg"
   },
   {
     "num": "10",
@@ -177,7 +177,7 @@
       "Balustrades, burglar bars, carports & brackets",
       "Coastal rust treatment, priming & protective topcoats"
     ],
-    "img": "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/service-steelwork-welding.jpg"
   },
   {
     "num": "11",
@@ -195,7 +195,7 @@
       "Fascia repairs, gutter flushes (from R650) & siliconing",
       "Send your full snag list on WhatsApp \u2014 one visit sorts it"
     ],
-    "img": "https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/handyman-security-gate.jpg"
   },
   {
     "num": "12",
@@ -213,6 +213,6 @@
       "Punctual, uniformed crew with own tools & transport",
       "Clear trade scopes, progress photos & single-invoice billing"
     ],
-    "img": "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1400&q=85"
+    "img": "/site-media/renovation-cosmos-mews.jpg"
   }
 ]

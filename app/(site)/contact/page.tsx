@@ -50,12 +50,11 @@ export default function ContactPage() {
       <section className="ngx-subhero" aria-labelledby="ngx-contact-title">
         <div className="ngx-subhero__bg" aria-hidden="true">
           <Image
-            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85"
+            src="/site-media/exterior-gordons-bay.jpg"
             alt=""
             fill
             priority
             sizes="100vw"
-            unoptimized
           />
         </div>
         <div className="ngx-subhero__scrim" aria-hidden="true" />
