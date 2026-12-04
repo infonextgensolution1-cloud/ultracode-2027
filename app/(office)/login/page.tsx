@@ -30,7 +30,7 @@ export default function LoginPage() {
     } finally {setBusy(false);}
   }
 
-  return <main className="tw min-h-screen bg-[#111317] text-white px-4 py-16 flex items-center justify-center">
+  return <main className="tw login-theme min-h-screen bg-[#111317] text-white px-4 py-16 flex items-center justify-center">
     <div className="w-full max-w-md border border-[#383d45] bg-[#1b1e23] p-7 sm:p-9">
       <p className="text-xs font-bold uppercase tracking-[.2em] text-[#ff6a00]">NEXTGEN SOLAR / BUSINESS CONTROL</p>
       <h1 className="mt-4 text-3xl font-black uppercase tracking-tight">Welcome back.</h1>
