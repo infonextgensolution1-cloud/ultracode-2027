@@ -20,7 +20,7 @@ export const solarLocations: SolarLocation[] = [
     localAngle:
       'Properties further inland from the coast tend to pick up more dust and pollen than salt, particularly through the dry summer months and around the surrounding farmland. That build-up is less visible than salt filming but sits on the glass just the same, so a clean every 4–6 months keeps output where it should be.',
     nearby: ['Helderberg Village', 'Heldervue', 'Parel Vallei', 'Firgrove'],
-    metaTitle: 'Solar Panel Cleaning Somerset West | NextGen Helderberg',
+    metaTitle: 'Solar Panel Cleaning Somerset West',
     metaDescription:
       'Professional solar panel cleaning in Somerset West. Gentle soft wash, warranty-safe. No callout fee in the Helderberg Basin. From R550.',
   },
@@ -33,7 +33,7 @@ export const solarLocations: SolarLocation[] = [
     localAngle:
       'Salt spray is the main culprit this close to the water. It leaves a fine film that dulls panels well before anything looks obviously dirty from the ground, and it builds back up quickly — which is why coastal Strand properties usually benefit from a shorter cleaning interval than homes further inland.',
     nearby: ['Rusthof', 'Broadlands', 'Van Ryneveld', 'Greenways'],
-    metaTitle: 'Solar Panel Cleaning Strand | NextGen Helderberg',
+    metaTitle: 'Solar Panel Cleaning Strand',
     metaDescription:
       'Solar panel cleaning in Strand. Coastal salt build-up removed with a gentle soft wash. No callout fee. From R550.',
   },
@@ -46,7 +46,7 @@ export const solarLocations: SolarLocation[] = [
     localAngle:
       'Wind-driven grit combined with salt spray makes for a more stubborn film than dust alone, and many Gordon’s Bay roofs sit at a pitch that makes DIY cleaning genuinely unsafe. We assess roof access and pitch before quoting, so the price you get accounts for the actual job.',
     nearby: ['Temperance Town', 'Sunny Seas', 'Mountainside', 'Harbour Island'],
-    metaTitle: "Solar Panel Cleaning Gordon's Bay | NextGen Helderberg",
+    metaTitle: "Solar Panel Cleaning Gordon's Bay",
     metaDescription:
       "Solar panel cleaning in Gordon's Bay. Salt and wind build-up removed safely, including steep roofs. No callout fee. From R550.",
   },
@@ -60,7 +60,7 @@ export const solarLocations: SolarLocation[] = [
       'Salt off the bay combined with fynbos dust and summer wind puts a stubborn film on panels. Because we are travelling from the Helderberg, we usually schedule Overberg work in blocks \u2014 so if neighbours book together, everyone gets a better run and the callout is shared.',
     nearby: ['Betty\u2019s Bay', 'Pringle Bay', 'Hangklip'],
     callout: 'R350 callout applies in the Overberg.',
-    metaTitle: 'Solar Panel Cleaning Kleinmond | NextGen Overberg',
+    metaTitle: 'Solar Panel Cleaning Kleinmond',
     metaDescription:
       'Solar panel cleaning in Kleinmond and the Overberg. Gentle soft wash, warranty-safe. R350 callout. Cleaning from R550.',
   },
@@ -74,7 +74,7 @@ export const solarLocations: SolarLocation[] = [
       'Orchard dust, spray drift and harvest-season traffic put a heavier load on panels here than on a typical suburban roof. Farm and packhouse arrays are usually large enough to fall into our 41+ panel volume rate, which brings the per-panel cost down considerably.',
     nearby: ['Elgin Valley', 'Bot River', 'Villiersdorp side'],
     callout: 'R350 callout applies in the Overberg.',
-    metaTitle: 'Solar Panel Cleaning Grabouw & Elgin | NextGen Overberg',
+    metaTitle: 'Solar Panel Cleaning Grabouw & Elgin',
     metaDescription:
       'Solar panel cleaning for farms, packhouses and homes in Grabouw and Elgin. Volume rates on large arrays. R350 callout.',
   },
@@ -88,7 +88,7 @@ export const solarLocations: SolarLocation[] = [
       'Wind-driven farm dust and gravel-road grit build up fast out here, and many rural systems have never had a proper clean since installation. First cleans on neglected arrays often show the biggest output recovery we see anywhere.',
     nearby: ['Caledon side', 'Hermanus road', 'Van der Stel Pass'],
     callout: 'R350 callout applies in the Overberg.',
-    metaTitle: 'Solar Panel Cleaning Bot River | NextGen Overberg',
+    metaTitle: 'Solar Panel Cleaning Bot River',
     metaDescription:
       'Solar panel cleaning for farms, estates and homes in Bot River and the Overberg. Volume rates available. R350 callout.',
   },

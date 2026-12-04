@@ -18,9 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const service = getCampaignService(config.slug, services);
   if (!service) return {};
   return {
-    title: `${service.metaTitle} | Campaign`,
+    title: service.metaTitle,
     description: service.metaDescription,
-    alternates: { canonical: `/campaign/${config.slug}` },
+    alternates: { canonical: `/services/${service.slug}` },
     openGraph: {
       title: service.metaTitle,
       description: service.metaDescription,

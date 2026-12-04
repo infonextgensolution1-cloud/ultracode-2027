@@ -7,7 +7,7 @@ import { NOINDEX_SERVICE_SLUGS } from '@/lib/area-seo'
 import { SITE } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: 'Areas We Serve: Strand, Gordon’s Bay, Somerset West & the Overberg',
+  title: "Areas We Serve in the Western Cape",
   description:
     'NextGen Solar Clean & Maintenance Solutions serves Strand, Gordon’s Bay and Somerset West with free callouts, and Kleinmond, Grabouw, Elgin and Bot River on our Overberg run.',
   alternates: { canonical: '/areas' },

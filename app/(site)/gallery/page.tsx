@@ -6,7 +6,7 @@ export const revalidate = 60
 
 export const metadata = {
   alternates: { canonical: '/gallery' },
-  title: 'Gallery | NextGen Solar Clean & Maintenance Solutions',
+  title: "Maintenance Photo Gallery",
   description:
     'A closer look at maintenance work by NextGen across Strand, Gordon’s Bay, Somerset West and the Helderberg Basin.',
 }

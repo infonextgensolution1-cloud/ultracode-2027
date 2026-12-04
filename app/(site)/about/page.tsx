@@ -2,7 +2,7 @@ import { whatsappLink } from '@/lib/site'
 
 export const metadata = {
   alternates: { canonical: '/about' },
-  title: 'About NextGen | Property Maintenance, One Call',
+  title: "About Our Maintenance Team",
   description:
     'Meet NextGen Solar Clean & Maintenance Solutions. Solar panel cleaning and multi-trade property maintenance across Strand, Gordon’s Bay and Somerset West.',
 }

@@ -25,7 +25,7 @@ export default function RoiCalculatorPage() {
     <main className="bg-jet">
       <section className="bg-jet text-white py-14 px-4 text-center">
         <p className="kicker">Solar panel cleaning</p>
-        <h1 className="font-heading text-4xl sm:text-6xl font-bold text-paper">ROI calculator</h1>
+        <h1 className="font-heading text-4xl sm:text-6xl font-bold text-paper">Solar cleaning ROI calculator</h1>
         <p className="text-mist text-lg max-w-xl mx-auto mt-4">
           A quick, honest estimate of what soiling could be costing you — with every assumption on the table.
         </p>

@@ -11,7 +11,7 @@ import { HowItWorks } from "@/components/home2027/Trust";
 export const revalidate = 60;
 export const metadata: Metadata = {
   alternates: { canonical: "/services" },
-  title: "Services | NextGen Solar Clean & Maintenance Solutions",
+  title: "Property Maintenance Services in the Helderberg",
   description:
     "Solar panel cleaning and 11 more property maintenance trades coordinated by one local team across Strand, Gordon's Bay and Somerset West.",
 };
@@ -51,7 +51,7 @@ export default async function ServicesPage() {
               Service directory · Helderberg Basin
             </p>
             <h1 id="ngx-svc-page-title" className="ngx-subhero__title">
-              One call. <span className="ngx-o">All solutions.</span>
+              Property maintenance <span className="ngx-o">services.</span>
             </h1>
             <p className="ngx-subhero__lead">
               Twelve practical maintenance trades. One accountable local team. From solar panel cleaning to planned property

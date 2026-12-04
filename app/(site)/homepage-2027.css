@@ -3255,3 +3255,25 @@ html body main.ngx .ngx-subhero__title {
     width: 100%;
   }
 }
+
+/* ---------- MAINTENANCE PACKAGES ---------- */
+.ngx section[id] { scroll-margin-top: 80px; }
+.ngx-pkg { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ngx-pkg > li { display: flex; flex-direction: column; padding: 22px; border-radius: var(--r); background: var(--white); border: 1px solid var(--line-l-strong); border-top: 3px solid var(--ink); color: var(--txt-l); }
+.ngx-pkg > li.is-featured { border-color: var(--orange); }
+.ngx-pkg__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange-deep); }
+.ngx-pkg__top em { font-style: normal; background: var(--lime); color: var(--ink); padding: 2px 8px; border-radius: 2px; }
+.ngx-pkg h3 { font-family: var(--display); font-size: 28px; font-weight: 800; line-height: 1.02; text-transform: uppercase; margin: 14px 0; color: var(--txt-l); }
+.ngx-pkg__price { font-family: var(--display); font-size: 36px; font-weight: 900; line-height: 1; margin: 0; padding-block: 14px; border-block: 1px solid var(--line-l); }
+.ngx-pkg__price small { display: block; margin-top: 6px; font-family: var(--body); font-size: 12px; font-weight: 500; color: var(--mut-l); }
+.ngx-pkg > li > ul { list-style: none; margin: 16px 0 20px; padding: 0; flex: 1; font-size: 14px; }
+.ngx-pkg > li > ul li { position: relative; padding: 0 0 9px 18px; }
+.ngx-pkg > li > ul li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 7px; height: 7px; background: var(--orange); }
+.ngx-pkg .ngx-btn--line { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.ngx-pkg__note { margin: 18px 0 0; font-size: 12.5px; opacity: 0.75; }
+.ngx-pkg-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+.ngx-pkg-photos figure { margin: 0; }
+.ngx-pkg-photos figure > div { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r); }
+.ngx-pkg-photos img { object-fit: cover; }
+.ngx-pkg-photos figcaption { margin-top: 8px; font-size: 13px; color: var(--mut-d); }
+@media (max-width: 900px) { .ngx-pkg, .ngx-pkg-photos { grid-template-columns: minmax(0, 1fr); } }
