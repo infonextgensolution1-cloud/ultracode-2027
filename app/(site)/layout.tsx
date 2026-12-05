@@ -16,6 +16,8 @@ import './globals.css'
 import './ngms-industrial-editorial.css'
 import './typography.css'
 import './homepage-2027.css'
+import './interactions.css'
+import Interactions from '@/components/Interactions'
 import './buttons.css'
 
 // Solar Forge type system: Inter for body/UI, Poppins for display headings,
@@ -130,6 +132,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main-content" className="skip-link">Skip to content</a>
         <PWARegister />
         <AttributionTracker />
+        <Interactions />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(hours, gbp)) }} />
         <SiteHeader hours={hoursLabel(hours)} />
         <div id="main-content" tabIndex={-1} className="outline-none">

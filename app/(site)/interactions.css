@@ -1,0 +1,33 @@
+/* Desktop-only motion. Everything sits behind the desktop media query. */
+@media (min-width: 1121px) and (hover: hover) and (pointer: fine) {
+  main img[data-zoom] { cursor: zoom-in; }
+
+  .ngi-viewer { width: 92vw; height: 92vh; max-width: none; max-height: none; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); background: #0a0b0d; color: #fff; }
+  .ngi-viewer[open] { display: flex; flex-direction: column; gap: 10px; }
+  .ngi-viewer::backdrop { background: rgba(0, 0, 0, 0.85); }
+  .ngi-viewer__close { align-self: flex-end; padding: 8px 14px; border: 1px solid #ff5514; font-weight: 700; }
+  .ngi-viewer__stage { flex: 1; min-height: 0; overflow: hidden; cursor: zoom-in; }
+  .ngi-viewer__stage img { width: 100%; height: 100%; object-fit: contain; transform-origin: var(--x, 50%) var(--y, 50%); }
+  .ngi-viewer__stage[data-zoomed='true'] { cursor: zoom-out; }
+  .ngi-viewer__stage[data-zoomed='true'] img { transform: scale(2.2); }
+}
+
+@media (min-width: 1121px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ngi-viewer__stage img { transition: transform 0.25s ease; }
+
+  /* Slow zoom on the active hero slide */
+  .ngx-slide img { transition: transform 7s ease-out; }
+  .ngx-slide.is-active img { transform: scale(1.07); }
+
+  .ngx-frame__in img { transition: transform 0.6s ease; }
+  .ngx-frame__in:hover img { transform: scale(1.05); }
+
+  /* Scroll depth, where the browser supports scroll-linked animation */
+  @supports (animation-timeline: view()) {
+    main section ~ section > * { animation: ngi-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    .ngx-hero__stage { animation: ngi-depth linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  }
+}
+
+@keyframes ngi-rise { from { translate: 0 32px; } to { translate: 0 0; } }
+@keyframes ngi-depth { from { translate: 0 0; } to { translate: 0 48px; } }
