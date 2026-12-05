@@ -1,0 +1,72 @@
+/* Site-wide button system. Imported last so it wins over older themes.
+   1. WhatsApp buttons: the home hero "WhatsApp a photo" card.
+   2. All other buttons: black with lime, like the home marquee. */
+
+html body :is(a, button):is(.btn-quote, .btn-wa, .btn-wa-price, .btn-glow, .btn-outline, .btn-outline-jet, .btn-jet, .btn-dark, .btn-touch, .btn-power, .btn-popular, .btn-blue, .btn-quote-popup, .btn-quote-hero, .rounded-btn.btn, .ngx-btn, .ng26-btn, .button, .button-small, .button-orange, .button-outline, .button-dark-outline, .ngms-stein-hero__button, .ngms-about-talk-button),
+html body header nav[aria-label="Main"] a[aria-current="page"] {
+  background: #050607 !important;
+  color: #B7FF00 !important;
+  border: 1px solid rgba(183, 255, 0, 0.45) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+html body :is(a, button):is(.btn-quote, .btn-wa, .btn-wa-price, .btn-glow, .btn-outline, .btn-outline-jet, .btn-jet, .btn-dark, .btn-touch, .btn-power, .btn-popular, .btn-blue, .btn-quote-popup, .btn-quote-hero, .rounded-btn.btn, .ngx-btn, .ng26-btn, .button, .button-small, .button-orange, .button-outline, .button-dark-outline, .ngms-stein-hero__button, .ngms-about-talk-button):is(:hover, :focus-visible) {
+  background: #121807 !important;
+  border-color: #B7FF00 !important;
+}
+html body :is(a, button):is(.btn-quote, .btn-glow, .btn-outline, .ngx-btn, .ng26-btn) svg { color: #B7FF00 !important; filter: none !important; }
+
+/* WhatsApp */
+:root { --wa-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M17.47%2014.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94%201.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.44-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01-.2%200-.52.07-.79.37-.27.3-1.04%201.02-1.04%202.48%200%201.46%201.07%202.88%201.21%203.07.15.2%202.1%203.2%205.08%204.49.71.3%201.26.49%201.69.62.71.23%201.36.2%201.87.12.57-.09%201.76-.72%202.01-1.42.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z%27/%3E%3Cpath%20d%3D%27M12%202C6.49%202%202%206.48%202%2012c0%201.76.46%203.49%201.34%205l-1.42%205.18%205.31-1.4a10%2010%200%200%200%204.76%201.21h.01c5.51%200%2010-4.48%2010-10S17.51%202%2012%202Zm5.85%2015.85a8.27%208.27%200%200%201-5.85%202.42h-.01a8.28%208.28%200%200%201-4.22-1.16l-.31-.18-3.15.83.84-3.07-.2-.32A8.26%208.26%200%200%201%203.7%2012c0-4.58%203.72-8.3%208.3-8.3a8.24%208.24%200%200%201%205.87%202.43A8.24%208.24%200%200%201%2020.3%2012c0%204.58-3.72%208.3-8.3%208.3Z%27/%3E%3C/svg%3E"); }
+html body a:not(#_):not(#__):is([href^="/whatsapp-chat"], [href*="wa.me/"]):is(.btn-quote, .btn-wa, .btn-wa-price, .btn-glow, .btn-outline-jet, .ngx-btn, .ng26-btn, .button, .button-small, .button-orange, .button-outline, .ngms-stein-hero__button, .mobile-quick-cta, .ng-wa) {
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  min-height: 48px;
+  background: #0E1B15 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(37, 211, 102, 0.28) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  text-align: left;
+}
+html body a:not(#_):not(#__):is([href^="/whatsapp-chat"], [href*="wa.me/"]):is(.btn-quote, .btn-wa, .btn-wa-price, .btn-glow, .btn-outline-jet, .ngx-btn, .ng26-btn, .button, .button-small, .button-orange, .button-outline, .ngms-stein-hero__button, .mobile-quick-cta, .ng-wa):is(:hover, :focus-visible) {
+  background: #12281C !important;
+  border-color: rgba(37, 211, 102, 0.55) !important;
+}
+html body a:not(#_):not(#__):is([href^="/whatsapp-chat"], [href*="wa.me/"]):is(.btn-quote, .btn-wa, .btn-wa-price, .btn-glow, .btn-outline-jet, .ngx-btn, .ng26-btn, .button, .button-small, .button-orange, .button-outline, .ngms-stein-hero__button, .mobile-quick-cta, .ng-wa) svg { display: none; }
+html body a:not(#_):not(#__):is([href^="/whatsapp-chat"], [href*="wa.me/"]):is(.btn-quote, .btn-wa, .btn-wa-price, .btn-glow, .btn-outline-jet, .ngx-btn, .ng26-btn, .button, .button-small, .button-orange, .button-outline, .ngms-stein-hero__button, .mobile-quick-cta, .ng-wa)::before {
+  content: "";
+  position: static;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  opacity: 1;
+  transform: none;
+  animation: none;
+  background: #25D366;
+  -webkit-mask: var(--wa-mask) center / contain no-repeat;
+  mask: var(--wa-mask) center / contain no-repeat;
+}
+html body a:not(#_):not(#__):is([href^="/whatsapp-chat"], [href*="wa.me/"]):is(.btn-quote, .btn-wa, .btn-wa-price, .btn-glow, .btn-outline-jet, .ngx-btn, .ng26-btn, .button, .button-small, .button-orange, .button-outline, .ngms-stein-hero__button, .mobile-quick-cta, .ng-wa)::after {
+  content: "\2197";
+  position: static;
+  margin-left: auto;
+  padding-left: 4px;
+  width: auto;
+  height: auto;
+  background: none;
+  opacity: 1;
+  transform: none;
+  animation: none;
+  color: #FFFFFF;
+}
+html body a.ng-wa { display: inline-flex; padding: 12px 16px !important; font-size: 13px; }
+/* Tight spots (header bar, mobile bottom bar) */
+html body :is(header, div[data-site-marketing].fixed) a:not(#_):not(#__).btn-quote[href^="/whatsapp-chat"] { gap: 8px !important; letter-spacing: 0.03em !important; font-size: 12px !important; }

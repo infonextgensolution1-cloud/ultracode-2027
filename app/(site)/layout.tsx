@@ -14,6 +14,7 @@ import './globals.css'
 import './ngms-industrial-editorial.css'
 import './typography.css'
 import './homepage-2027.css'
+import './buttons.css'
 
 // Solar Forge type system: Inter for body/UI, Poppins for display headings,
 // Barlow Condensed for 2027 industrial-editorial headlines (.ngx).

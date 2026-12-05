@@ -364,7 +364,7 @@ export default function Calculators({ initial = 'solar' }: { initial?: Calc }) {
         </a>
         <a
           href="https://wa.me/27631387945"
-          className="btn-wa rounded-full"
+          className="ng-wa btn-wa rounded-full"
         >
           WhatsApp us
         </a>

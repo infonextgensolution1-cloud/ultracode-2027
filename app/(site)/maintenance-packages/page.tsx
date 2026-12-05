@@ -160,7 +160,7 @@ export default async function MaintenancePackagesPage() {
       <section id="join" className="scroll-mt-20 border-y border-[#DEDEE3] bg-[#29292F] px-4 py-14 text-white sm:px-7 sm:py-20 lg:px-10">
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
           <div><SectionLabel index="03">Talk to our team</SectionLabel><h2 className="mt-5 text-4xl font-black uppercase leading-[.9] tracking-[-.065em] text-white sm:text-6xl">Plan your<br /><span className="text-[#F04427]">maintenance.</span></h2><p className="mt-5 max-w-md leading-relaxed text-white/65">Contact NextGen Solar directly for general information about recurring maintenance options and service coverage.</p><div className="mt-7 border-l-2 border-[#F04427] pl-4 text-sm text-white/75">Explore the available plans above, then speak to our team.</div></div>
-          <div className="flex flex-col justify-center gap-4 border border-white/15 bg-[#33333A] p-6 sm:p-10"><a href="https://wa.me/27631387945" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center bg-[#F04427] px-6 py-3 text-sm font-bold uppercase text-white">WhatsApp NextGen Solar ↗</a><a href="tel:+27631387945" className="inline-flex min-h-12 items-center justify-center border border-white/30 px-6 py-3 text-sm font-bold uppercase text-white">Call 063 138 7945</a></div>
+          <div className="flex flex-col justify-center gap-4 border border-white/15 bg-[#33333A] p-6 sm:p-10"><a href="https://wa.me/27631387945" target="_blank" rel="noopener noreferrer" className="ng-wa inline-flex min-h-12 items-center justify-center bg-[#F04427] px-6 py-3 text-sm font-bold uppercase text-white">WhatsApp NextGen Solar</a><a href="tel:+27631387945" className="inline-flex min-h-12 items-center justify-center border border-white/30 px-6 py-3 text-sm font-bold uppercase text-white">Call 063 138 7945</a></div>
         </div>
       </section>
       <section id="seasonal" className="scroll-mt-20 bg-[#E9E8ED] px-4 py-14 sm:px-7 sm:py-20 lg:px-10">
@@ -201,7 +201,7 @@ export default async function MaintenancePackagesPage() {
         <div className="ngms-mp2-final__stamp">NEXTGEN SOLAR<br /><span>2027</span></div>
         <p className="ngms-mp2-eyebrow">NEXTGEN SOLAR CLEAN & MAINTENANCE SOLUTIONS / WESTERN CAPE</p>
         <h2>YOUR PROPERTY.<br /><em>OUR NEXT PROJECT.</em></h2>
-        <div className="ngms-mp2-final__links"><Link href="#join">START A PLAN ↗</Link><a href="https://wa.me/27631387945" target="_blank" rel="noopener noreferrer">WHATSAPP US ↗</a><Link href="/price-list">VIEW PRICE LIST ↗</Link></div>
+        <div className="ngms-mp2-final__links"><Link href="#join">START A PLAN ↗</Link><a className="ng-wa" href="https://wa.me/27631387945" target="_blank" rel="noopener noreferrer">WHATSAPP US</a><Link href="/price-list">VIEW PRICE LIST ↗</Link></div>
       </section>
       <footer className="ngms-mp2-footer"><span>ONE CALL. ALL SOLUTIONS.</span><span>STRAND / GORDON’S BAY / SOMERSET WEST</span><Link href="/contact">CONTACT NEXTGEN SOLAR ↗</Link></footer>
     </main>
