@@ -967,3 +967,14 @@ CREATE TABLE IF NOT EXISTS automation_events (
   KEY idx_automation_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT IGNORE INTO schema_migrations (version) VALUES ('010_automations_2027');
+
+CREATE TABLE IF NOT EXISTS whatsapp_messages (
+  message_key CHAR(64) NOT NULL PRIMARY KEY,
+  enquiry_id CHAR(36) NOT NULL,
+  media_id CHAR(36) NULL,
+  has_photo TINYINT(1) NOT NULL DEFAULT 0,
+  reply_kind VARCHAR(12) NULL,
+  received_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_whatsapp_enquiry (enquiry_id,received_at),
+  CONSTRAINT fk_whatsapp_enquiry FOREIGN KEY (enquiry_id) REFERENCES enquiries(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
