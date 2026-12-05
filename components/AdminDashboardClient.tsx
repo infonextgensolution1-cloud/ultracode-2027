@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import ActionList from "@/components/ActionList";
+import NgmsBentoGrid, { BentoMonth } from "@/components/ui/ngms-bento-grid";
 import { useEffect, useMemo, useState } from "react";
 import { AdminRow, adminApiConfigurationMessage, adminApiErrorMessage, getAdminApiBase, getAdminApiHealthUrl, readAdminCollection, readCommercialDocuments } from "@/lib/admin-api";
 
@@ -93,35 +94,42 @@ export default function AdminDashboardClient() {
   const recentJobs = metrics?.recentJobs ?? [];
   const apiHealthUrl = getAdminApiHealthUrl();
 
+  // Last seven calendar months, oldest first.
+  const months: BentoMonth[] = Array.from({ length: 7 }, (_, i) => {
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth() - 6 + i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const inMonth = (row: AdminRow) => String(row.created_at ?? "").startsWith(key);
+    const data = state.status === "ready" ? state.data : null;
+    return {
+      key,
+      label: d.toLocaleDateString("en-ZA", { month: "short" }),
+      invoicedCents: (data?.invoices ?? []).filter((row) => inMonth(row) && !["Draft", "Cancelled", "Void"].includes(String(row.status))).reduce((sum, row) => sum + Number(row.amount_cents ?? 0), 0),
+      enquiries: (data?.enquiries ?? []).filter(inMonth).length,
+    };
+  });
+  const stats = [
+    { label: "Active enquiries", value: String(metricValue(metrics?.enquiries)), note: apiIsReady ? `${metrics?.newEnquiries ?? 0} new to review` : "Not confirmed", href: "/admin/enquiries" },
+    { label: "Active jobs", value: String(metricValue(metrics?.activeJobs)), note: "Open work", href: "/admin/jobs" },
+    { label: "Draft quotations", value: String(metricValue(metrics?.draftQuotes)), note: "Still to send", href: "/admin/quotes" },
+    { label: "Unpaid invoices", value: String(metricValue(metrics ? zar(metrics.outstandingFaceValueCents) : undefined)), note: apiIsReady ? `${metrics?.issuedUnpaidCount ?? 0} invoices, face value` : "Not confirmed", href: "/admin/invoices" },
+  ];
+
   return <div className="admin-page">
     <div className="admin-headline">
       <div><p className="eyebrow">NEXTGEN SOLAR / OPERATIONS OVERVIEW</p><h1>GOOD WORK<br/><span>STARTS HERE.</span></h1><p>One workspace for the enquiry-to-invoice lifecycle.</p></div>
       <div className="admin-head-actions"><Link className="button button-orange" href="/admin/enquiries">Review enquiries ↗</Link><button className="button button-outline button-dark-outline" type="button" onClick={() => setRefreshVersion(v=>v+1)} disabled={state.status==="loading"}>Refresh data</button></div>
     </div>
 
+    <NgmsBentoGrid stats={stats} months={months} ready={apiIsReady}/>
+
     <ActionList version={refreshVersion}/>
 
     <div className="api-notice" role="status"><span className="notice-dot" aria-hidden="true"/><div><strong>{state.status==="ready"?"HostAfrica API connected":state.status==="loading"?"Connecting to HostAfrica":state.status==="error"?"Live data unavailable":"HostAfrica integration pending"}</strong><p>{state.message}</p>{apiHealthUrl&&<p><a className="text-link" href={apiHealthUrl} target="_blank" rel="noopener noreferrer">Check HostAfrica database health ↗</a> <span className="module-footnote">This checks the application database connection; sign-in is handled on this website.</span></p>}</div></div>
 
-    <section className="metric-grid" aria-label="Business metrics">
-      <article className="metric-card"><span className="metric-label">Active enquiries</span><strong>{metricValue(metrics?.enquiries)}</strong><small>{apiIsReady ? `${metrics?.newEnquiries ?? 0} new to review` : "API data not confirmed"}</small></article>
-      <article className="metric-card"><span className="metric-label">Active jobs</span><strong>{metricValue(metrics?.activeJobs)}</strong><small>{apiIsReady ? "Excludes completed and cancelled jobs" : "API data not confirmed"}</small></article>
-      <article className="metric-card"><span className="metric-label">Draft quotations</span><strong>{metricValue(metrics?.draftQuotes)}</strong><small>{apiIsReady ? "Formal quotations from the commercial-document API" : "API data not confirmed"}</small></article>
-      <article className="metric-card"><span className="metric-label">Issued unpaid invoices</span><strong>{metricValue(metrics ? zar(metrics.outstandingFaceValueCents) : undefined)}</strong><small>{apiIsReady ? `${metrics?.issuedUnpaidCount ?? 0} invoices · status-based face value` : "API data not confirmed"}</small></article>
-    </section>
     <section className="metric-grid" aria-label="Finance and resource metrics">
       {reportCards.map(item=><article key={String(item.metric)} className="metric-card"><span className="metric-label">{String(item.metric)}</span><strong>{reportValue(item)}</strong><small>{String(item.detail??"Live Operations Manager metric")}</small></article>)}
       {!apiIsReady&&<article className="metric-card"><span className="metric-label">Finance & resources</span><strong>—</strong><small>Live database data not yet confirmed</small></article>}
-    </section>
-
-    <section className="admin-section">
-      <div className="admin-section-heading"><div><p className="eyebrow">WORKSPACE</p><h2>CORE OPERATIONS</h2></div><span className="section-id">01 — 04</span></div>
-      <div className="admin-shortcuts">
-        <Link href="/admin/enquiries" className="admin-shortcut"><span className="shortcut-num">01</span><h3>Review enquiries</h3><p>Qualify requests, identify missing information and review customer details.</p><b aria-hidden="true">↗</b></Link>
-        <Link href="/admin/jobs" className="admin-shortcut"><span className="shortcut-num">02</span><h3>Manage jobs</h3><p>Review recorded progress and completion details.</p><b aria-hidden="true">↗</b></Link>
-        <Link href="/admin/quotes" className="admin-shortcut"><span className="shortcut-num">03</span><h3>Prepare quotations</h3><p>Review quote documents and current recorded status.</p><b aria-hidden="true">↗</b></Link>
-        <Link href="/admin/media" className="admin-shortcut"><span className="shortcut-num">04</span><h3>Manage media</h3><p>Review approved imagery stored in the media library.</p><b aria-hidden="true">↗</b></Link>
-      </div>
     </section>
 
     <section className="admin-lower-grid">
