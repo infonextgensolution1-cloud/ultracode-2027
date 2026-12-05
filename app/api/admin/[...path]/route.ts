@@ -11,6 +11,7 @@ import { authUrl, completeConnection, driveConfigured, driveStatus, fileAllPendi
 import { billFullAmount, createStageInvoice, ensureJob } from "@/lib/server/billing";
 import { handleTemplates } from "@/lib/server/templates";
 import { handleCommandCentre } from "@/lib/server/insights";
+import { websiteTraffic } from "@/lib/server/site-events";
 import { actionList } from "@/lib/server/action-list";
 import { handleCatalog } from "@/lib/server/pricing";
 import { getMediaRecord, listMedia, readMediaBytes, removeMedia, replaceMedia, saveMedia, updateMedia } from "@/lib/server/media";
@@ -909,6 +910,10 @@ function safeSlideUrl(value:string):string {
       await audit(user,request,"save_draft","site_content",key);
       return send({saved:true});
     }
+  }
+
+  if (resource === "website-traffic" && method === "GET") {
+    return send(await websiteTraffic());
   }
 
   if (resource === "reports" && method === "GET") {
