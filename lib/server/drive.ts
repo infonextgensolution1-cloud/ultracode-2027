@@ -2,6 +2,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { execute, row, rows } from "@/lib/server/db";
 import { readMediaBytes } from "@/lib/server/media";
+import { baseName, jobNumber, monthPath, serviceOf } from "@/lib/naming";
 
 // Drive "drive.file" scope: the app only ever sees files and folders it created itself.
 const SCOPE = "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email";
@@ -63,15 +64,27 @@ async function accessToken(): Promise<string> {
   return cached.token;
 }
 
-async function api(path: string, init: RequestInit = {}, upload = false): Promise<Record<string, unknown>> {
+export async function api(path: string, init: RequestInit = {}, upload = false): Promise<Record<string, unknown>> {
   const base = upload ? API_ROOT + "/upload/drive/v3" : API_ROOT + "/drive/v3";
-  const response = await fetch(base + path, { ...init, headers: { Authorization: "Bearer " + await accessToken(), ...(init.headers || {}) } });
-  const data = await response.json().catch(() => ({})) as Record<string, unknown>;
-  if (!response.ok) throw new Error("Google Drive error: " + String((data.error as Record<string, unknown> | undefined)?.message || response.status));
-  return data;
+  const create = init.method === "POST";
+  for (let attempt = 0; ; attempt++) {
+    const pause = () => new Promise(resolve => setTimeout(resolve, 500 * 2 ** attempt));
+    let response: Response;
+    try {
+      response = await fetch(base + path, { ...init, headers: { Authorization: "Bearer " + await accessToken(), ...(init.headers || {}) } });
+    } catch (error) {
+      if (create || attempt >= 3) throw error;
+      await pause(); continue;
+    }
+    // A create is only repeated when Google refused it outright, so nothing is filed twice.
+    if (attempt < 3 && (response.status === 429 || response.status === 503 || (!create && response.status >= 500))) { await pause(); continue; }
+    const data = await response.json().catch(() => ({})) as Record<string, unknown>;
+    if (!response.ok) throw new Error("Google Drive error: " + String((data.error as Record<string, unknown> | undefined)?.message || response.status));
+    return data;
+  }
 }
 
-const clean = (name: string) => name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || "Unnamed";
+export const clean = (name: string) => name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || "Unnamed";
 
 async function makeFolder(name: string, parent?: string): Promise<string> {
   const data = await api("/files?fields=id", {
@@ -125,22 +138,65 @@ export async function driveStatus() {
   };
 }
 
-// Where a stored file belongs. Step folder first, then customer / service / job.
-export async function folderForMedia(mediaId: string): Promise<string[]> {
-  const doc = await row("SELECT d.kind,d.customer_name,COALESCE((SELECT dl.description FROM document_lines dl WHERE dl.document_id=d.id ORDER BY dl.sort_order LIMIT 1),'') AS first_line FROM import_items i JOIN documents d ON d.id=i.document_id WHERE i.media_id=? LIMIT 1", [mediaId]);
-  if (doc) return [doc.kind === "Invoice" ? "03 Invoices" : "02 Quotations", String(doc.customer_name), serviceOf(String(doc.first_line))];
-  const photo = await row("SELECT j.customer_name,j.reference,j.service,jp.stage FROM job_photos jp JOIN jobs j ON j.id=jp.job_id WHERE jp.media_id=? LIMIT 1", [mediaId]);
-  if (photo) return ["06 Photos", String(photo.customer_name), `${photo.reference} ${photo.service}`, String(photo.stage) === "before" ? "Before" : "After"];
-  const media = await row("SELECT category FROM media_assets WHERE id=?", [mediaId]);
-  return ["07 Contracts & Other Documents", String(media?.category || "General")];
+/** CLIENT / JOB folder shared by a job's quotation, invoices and photos. */
+export function jobFolder(number: string, client: string, date: string, service: string): string[] {
+  return ["04 Jobs & Completion Reports", client, baseName("NGMS-" + number, client, date, service)];
 }
 
-const SERVICES: [RegExp, string][] = [
-  [/solar|panel/i, "Solar Panel Cleaning"], [/paint/i, "Painting"], [/waterproof|damp/i, "Waterproofing"], [/pav/i, "Paving"],
-  [/plumb|geyser|leak/i, "Plumbing"], [/electric|light|db board/i, "Electrical"], [/pool|fibre/i, "Pool Fibre Lining"],
-  [/pressure|jet wash/i, "High-Pressure Cleaning"], [/rubble|waste/i, "Rubble Removal"], [/steel|weld/i, "Steelwork and Welding"],
-];
-function serviceOf(text: string): string { return SERVICES.find(([re]) => re.test(text))?.[1] || "General"; }
+export const QUOTE_FOR_JOB = "SELECT d.reference,d.customer_name,d.issue_date,COALESCE((SELECT dl.description FROM document_lines dl WHERE dl.document_id=d.id ORDER BY dl.sort_order LIMIT 1),'') AS first_line FROM documents d WHERE d.id=?";
+
+// Where a stored file belongs and what it is called.
+async function placeForMedia(mediaId: string, original: string): Promise<{ folder: string[]; name: string; shortcut?: string[] }> {
+  const doc = await row("SELECT d.kind,d.customer_name,COALESCE((SELECT dl.description FROM document_lines dl WHERE dl.document_id=d.id ORDER BY dl.sort_order LIMIT 1),'') AS first_line FROM import_items i JOIN documents d ON d.id=i.document_id WHERE i.media_id=? LIMIT 1", [mediaId]);
+  if (doc) return { folder: [doc.kind === "Invoice" ? "03 Invoices" : "02 Quotations", String(doc.customer_name), serviceOf(String(doc.first_line))], name: original };
+  const photo = await row("SELECT jp.id,jp.job_id,jp.stage,jp.created_at,j.customer_name,j.reference,j.service,j.source_document_id,j.created_at AS job_created FROM job_photos jp JOIN jobs j ON j.id=jp.job_id WHERE jp.media_id=? LIMIT 1", [mediaId]);
+  if (photo) {
+    const quote = photo.source_document_id ? await row(QUOTE_FOR_JOB, [photo.source_document_id]) : null;
+    const number = quote ? jobNumber(String(quote.reference)) : null;
+    const client = String(quote?.customer_name ?? photo.customer_name);
+    const date = String(quote?.issue_date ?? photo.job_created).slice(0, 10);
+    const service = quote ? serviceOf(String(quote.first_line)) : String(photo.service);
+    const stage = String(photo.stage) === "before" ? "Before" : "After";
+    const order = await row("SELECT COUNT(*) AS n FROM job_photos WHERE job_id=? AND stage=? AND (created_at<? OR (created_at=? AND id<=?))", [photo.job_id, photo.stage, photo.created_at, photo.created_at, photo.id]);
+    const reference = number ? "NGMS-" + number : String(photo.reference);
+    const extension = /\.[A-Za-z0-9]+$/.exec(original)?.[0].toLowerCase() ?? ".jpg";
+    return {
+      folder: number ? [...jobFolder(number, client, date, service), stage] : ["06 Photos", client, `${photo.reference} ${photo.service}`, stage],
+      name: `${baseName(reference, client, date, service)}_${stage}-${String(order?.n ?? 1).padStart(2, "0")}${extension}`,
+      shortcut: ["06 Photos", ...monthPath(String(photo.created_at))],
+    };
+  }
+  const media = await row("SELECT category FROM media_assets WHERE id=?", [mediaId]);
+  return { folder: ["07 Contracts & Other Documents", String(media?.category || "General")], name: original };
+}
+
+function multipart(meta: object, type: string, bytes: Buffer) {
+  const boundary = "ngms" + randomBytes(8).toString("hex");
+  const body = Buffer.concat([
+    Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${type}\r\n\r\n`),
+    bytes, Buffer.from(`\r\n--${boundary}--`),
+  ]);
+  return { headers: { "Content-Type": "multipart/related; boundary=" + boundary }, body: new Uint8Array(body) };
+}
+
+/** Creates the file, or updates it in place when it already has a Drive id (Drive keeps the earlier versions). */
+export async function putFile(name: string, folderId: string, type: string, bytes: Buffer, existingId = ""): Promise<string> {
+  const done = existingId
+    ? await api("/files/" + encodeURIComponent(existingId) + "?uploadType=multipart&fields=id", { method: "PATCH", ...multipart({ name: clean(name) }, type, bytes) }, true)
+    : await api("/files?uploadType=multipart&fields=id", { method: "POST", ...multipart({ name: clean(name), parents: [folderId] }, type, bytes) }, true);
+  return String(done.id);
+}
+
+/** One shortcut per file, so the Year / Month view never holds a second copy. */
+export async function ensureShortcut(targetId: string, name: string, segments: string[]): Promise<void> {
+  if (await row("SELECT 1 AS x FROM drive_shortcuts WHERE target_file_id=?", [targetId])) return;
+  const folder = await ensurePath(segments);
+  const done = await api("/files?fields=id", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: clean(name), mimeType: "application/vnd.google-apps.shortcut", parents: [folder.folderId], shortcutDetails: { targetId } }),
+  });
+  await execute("INSERT IGNORE INTO drive_shortcuts (target_file_id,shortcut_id) VALUES (?,?)", [targetId, String(done.id)]);
+}
 
 export async function fileMedia(mediaId: string): Promise<{ ok: boolean; path?: string; error?: string }> {
   try {
@@ -148,18 +204,15 @@ export async function fileMedia(mediaId: string): Promise<{ ok: boolean; path?: 
     if (existing?.status === "Synced") return { ok: true };
     const file = await readMediaBytes(mediaId, false);
     if (!file) throw new Error("The stored file is missing.");
-    const folder = await ensurePath(await folderForMedia(mediaId));
-    const boundary = "ngms" + randomBytes(8).toString("hex");
-    const meta = JSON.stringify({ name: clean(file.filename), parents: [folder.folderId] });
-    const body = Buffer.concat([
-      Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: ${file.type}\r\n\r\n`),
-      file.bytes, Buffer.from(`\r\n--${boundary}--`),
-    ]);
-    const done = await api("/files?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + boundary }, body }, true);
+    const place = await placeForMedia(mediaId, file.filename);
+    const folder = await ensurePath(place.folder);
+    const driveId = await putFile(place.name, folder.folderId, file.type, file.bytes);
     await execute(
       `INSERT INTO drive_files (id,media_id,drive_file_id,drive_path,status,error_text) VALUES (UUID(),?,?,?,'Synced','')
        ON DUPLICATE KEY UPDATE drive_file_id=VALUES(drive_file_id),drive_path=VALUES(drive_path),status='Synced',error_text='',synced_at=CURRENT_TIMESTAMP`,
-      [mediaId, String(done.id), folder.text]);
+      [mediaId, driveId, folder.text]);
+    // The upload is already recorded; a missing shortcut must not cause a second upload.
+    if (place.shortcut) await ensureShortcut(driveId, place.name, place.shortcut).catch(error => console.error("Drive shortcut failed", error));
     return { ok: true, path: folder.text };
   } catch (error) {
     const message = (error instanceof Error ? error.message : "Upload failed.").slice(0, 480);

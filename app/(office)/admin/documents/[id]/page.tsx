@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/server/auth";
 import { row, rows } from "@/lib/server/db";
 import { site } from "@/lib/office-site";
 import { LOGO_DATA_URI } from "@/lib/logo";
+import DownloadPdfButton from "@/components/DownloadPdfButton";
 import PrintButton from "@/components/PrintButton";
 import "./document.css";
 
@@ -31,6 +32,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
 
   return <div className="doc-page">
     <div className="doc-toolbar">
+      <DownloadPdfButton id={id} />
       <PrintButton />
       {!account && <p role="alert">Banking account number is not configured (NGMS_BANK_ACCOUNT). Add it before sending this document.</p>}
     </div>

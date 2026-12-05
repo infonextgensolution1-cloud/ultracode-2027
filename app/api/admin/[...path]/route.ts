@@ -4,6 +4,9 @@ import { assertSameOrigin, AuthError, requireAdmin, type StaffUser, requestIpHas
 import { execute, executeOn, getDb, row, rows, transaction } from "@/lib/server/db";
 import { handleClaims } from "@/lib/server/claims";
 import { handleImports } from "@/lib/server/imports";
+import { nextQuoteReference } from "@/lib/server/numbering";
+import { invoiceReference } from "@/lib/naming";
+import { fileDocument } from "@/lib/server/drive-documents";
 import { authUrl, completeConnection, driveConfigured, driveStatus, fileAllPending, fileMedia, fileMediaQuietly, redirectUri } from "@/lib/server/drive";
 import { billFullAmount, createStageInvoice, ensureJob } from "@/lib/server/billing";
 import { handleTemplates } from "@/lib/server/templates";
@@ -121,7 +124,7 @@ async function createCommercialDocument(input: Body, user: StaffUser, request: R
       if (!source || source.status !== "Accepted") throw new Error("Invoices can only be created from accepted quotations.");
       const [existingRows] = await executeOn(connection,"SELECT id FROM documents WHERE source_document_id=? AND kind='Invoice' LIMIT 1", [sourceId]);
       if ((existingRows as unknown[]).length) throw new Error("An invoice has already been created from this quotation.");
-      const ref = "INV-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + id.slice(0,6).toUpperCase();
+      const ref = invoiceReference(String(source.reference),"full") ?? "INV-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + id.slice(0,6).toUpperCase();
       await executeOn(connection,
         "INSERT INTO documents (id,reference,customer_id,customer_name,kind,amount_cents,subtotal_cents,discount_cents,vat_enabled,vat_rate_basis_points,vat_cents,status,issue_date,due_date,notes,source_document_id) VALUES (?,?,?,?, 'Invoice',?,?,?,?,? ,?,'Draft',UTC_DATE(),?,?,?)",
         [id,ref,source.customer_id,source.customer_name,source.amount_cents,source.subtotal_cents,source.discount_cents,source.vat_enabled,source.vat_rate_basis_points,source.vat_cents,text(input.due_date,20) || null,text(input.notes,4000) || source.notes || "",sourceId],
@@ -155,7 +158,7 @@ async function createCommercialDocument(input: Body, user: StaffUser, request: R
       const vatRate = 1500;
       const vat = vatEnabled ? Math.round(net * vatRate / 10000) : 0;
       const total = net + vat;
-      const ref = "QT-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + id.slice(0,6).toUpperCase();
+      const ref = await nextQuoteReference(connection);
       await executeOn(connection,
         "INSERT INTO documents (id,reference,customer_id,customer_name,kind,amount_cents,subtotal_cents,discount_cents,vat_enabled,vat_rate_basis_points,vat_cents,status,issue_date,notes) VALUES (?,?,?,?, 'Quotation',?,?,?,?,?,?,'Draft',UTC_DATE(),?)",
         [id,ref,customer.id,customer.display_name,total,subtotal,discount,vatEnabled?1:0,vatRate,vat,text(input.notes,4000)],
@@ -468,6 +471,13 @@ async function handleAdmin(request: Request, path: string[], user: StaffUser): P
     if (!result) return send({error:"The requested administration endpoint is not available."},404);
     if (result.audit) await audit(user,request,result.audit.action,result.audit.type,result.audit.id);
     return send(result.data,result.status ?? 200);
+  }
+
+  if (resource === "documents" && id && action === "pdf" && method === "GET") {
+    const out = await fileDocument(id);
+    if (!out) return send({error:"Document not found."},404);
+    await audit(user,request,"download_pdf","document",id,{file:out.name,drive:out.drive,error:out.error});
+    return new NextResponse(new Uint8Array(out.bytes),{headers:{"content-type":"application/pdf","content-disposition":`attachment; filename="${out.name}"`,"x-drive-status":out.drive,"cache-control":"no-store"}});
   }
 
   if (resource === "drive") {
