@@ -11,6 +11,7 @@ import { getBusinessHours, hoursLabel, hoursDayNames, type BusinessHours } from 
 import { Phone } from 'lucide-react'
 import PWARegister from '@/components/PWARegister'
 import AttributionTracker from '@/components/AttributionTracker'
+import SiteAnalytics from '@/components/SiteAnalytics'
 import { getGoogleReviews, type GoogleReviewsData } from '@/lib/google-reviews'
 import './globals.css'
 import './ngms-industrial-editorial.css'
@@ -132,6 +133,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main-content" className="skip-link">Skip to content</a>
         <PWARegister />
         <AttributionTracker />
+        <SiteAnalytics />
         <Interactions />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(hours, gbp)) }} />
         <SiteHeader hours={hoursLabel(hours)} />

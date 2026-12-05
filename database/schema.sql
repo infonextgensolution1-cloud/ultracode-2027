@@ -978,3 +978,18 @@ CREATE TABLE IF NOT EXISTS whatsapp_messages (
   KEY idx_whatsapp_enquiry (enquiry_id,received_at),
   CONSTRAINT fk_whatsapp_enquiry FOREIGN KEY (enquiry_id) REFERENCES enquiries(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- First-party website counters: page views and contact-button clicks.
+-- No cookies, no IP addresses, no personal details.
+CREATE TABLE IF NOT EXISTS site_events (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  event_name VARCHAR(40) NOT NULL,
+  page_path VARCHAR(200) NOT NULL,
+  source VARCHAR(40) NOT NULL DEFAULT 'website',
+  device VARCHAR(10) NOT NULL DEFAULT 'desktop',
+  event_day DATE NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_site_events_day (event_day, event_name),
+  KEY idx_site_events_source (event_day, source)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO schema_migrations (version) VALUES ('011_site_events');
