@@ -363,7 +363,7 @@ export default function Calculators({ initial = 'solar' }: { initial?: Calc }) {
           View pricing & contact us
         </a>
         <a
-          href="https://wa.me/27631387945"
+          href="/whatsapp-chat"
           className="ng-wa btn-wa rounded-full"
         >
           WhatsApp us

@@ -171,7 +171,7 @@ export default async function GalleryPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a href="https://wa.me/27631387945" target="_blank" rel="noreferrer" aria-label="Contact NextGen on WhatsApp" className="ng-wa inline-flex min-h-12 items-center gap-3 border border-[#FF6A00] bg-[#171717] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#303030]">
+            <a href="/whatsapp-chat" target="_blank" rel="noreferrer" aria-label="Contact NextGen on WhatsApp" className="ng-wa inline-flex min-h-12 items-center gap-3 border border-[#FF6A00] bg-[#171717] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#303030]">
               <span aria-hidden="true" className="text-lg text-[#B7FF00]">◉</span> WhatsApp ↗
             </a>
             <Link href="/contact" className="inline-flex min-h-12 items-center gap-4 bg-[#FF6A00] px-5 py-3 text-sm font-bold text-[#171717] transition-colors hover:bg-[#E85E00]">
