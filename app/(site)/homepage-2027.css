@@ -3280,7 +3280,9 @@ html body main.ngx .ngx-subhero__title {
 
 /* ---------- DESKTOP HERO PHOTO, DOUBLE SIZE ---------- */
 @media (min-width: 1121px) {
-  .ngx-hero__grid { max-width: none; padding-inline: 24px; gap: 28px; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
+  .ngx-hero__grid { max-width: none; padding-inline: clamp(48px, 4vw, 80px) 24px; gap: 40px; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); }
   .ngx-hero__media { aspect-ratio: 6 / 5; }
+  .ngx-hero__copy { min-width: 0; }
+  .ngx-hero__copy .ngx-kicker { display: flex; flex-wrap: wrap; line-height: 1.7; }
   html body main.ngx #ngx-hero-title { font-size: clamp(44px, 4.7vw, 82px) !important; }
 }
