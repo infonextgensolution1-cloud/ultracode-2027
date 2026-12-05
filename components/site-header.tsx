@@ -125,9 +125,8 @@ export function SiteHeader({ hours = 'Mon–Sat 07:00–19:00' }: { hours?: stri
           aria-label="Mobile"
           className="xl:hidden border-t border-darkgrey px-4 pt-4 pb-6 flex flex-col text-base font-medium max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain"
         >
-          <div className="grid grid-cols-2 gap-2 mb-3">
+          <div className="grid gap-2 mb-3">
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-quote">WhatsApp NextGen Solar</a>
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn-wa">WhatsApp</a>
           </div>
           {[{ href: '/', label: 'Home' }, ...LINKS, ...MORE_LINKS].map((l) => {
             const external = 'external' in l && l.external === true
