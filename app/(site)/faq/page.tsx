@@ -94,7 +94,7 @@ export default function FaqPage() {
             </p>
             <div className="mt-8 border-t border-[#C6C1B9] pt-4">
               <p className="font-mono text-xs uppercase tracking-wide text-[#77736D]">Need a specific answer?</p>
-              <a href={whatsappLink()} target="_blank" rel="noreferrer" aria-label="Ask NextGen a question on WhatsApp" className="mt-3 inline-flex items-center gap-3 text-sm font-bold text-[#171717] transition-colors hover:text-[#B83E00]">
+              <a href={whatsappLink()} target="_blank" rel="noreferrer" aria-label="Ask NextGen a question on WhatsApp" className="ng-wa mt-3 inline-flex items-center gap-3 text-sm font-bold text-[#171717] transition-colors hover:text-[#B83E00]">
                 <span className="flex h-9 w-9 items-center justify-center border border-[#FF6A00] bg-[#171717] text-lg text-[#B7FF00]" aria-hidden="true">◉</span>
                 Ask us on WhatsApp ↗
               </a>
@@ -132,7 +132,7 @@ export default function FaqPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a href={whatsappLink()} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-3 border border-[#FF6A00] bg-[#101010] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#262626]" aria-label="Chat to NextGen on WhatsApp">
+            <a href={whatsappLink()} target="_blank" rel="noreferrer" className="ng-wa inline-flex min-h-12 items-center gap-3 border border-[#FF6A00] bg-[#101010] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#262626]" aria-label="Chat to NextGen on WhatsApp">
               <span className="text-lg text-[#B7FF00]" aria-hidden="true">◉</span>
               WhatsApp
             </a>

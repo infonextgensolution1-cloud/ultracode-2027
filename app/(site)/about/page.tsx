@@ -116,7 +116,7 @@ export default function AboutPage() {
         <div className="ngms-about-footer-links">
           <p>START A CONVERSATION</p>
           <a href="/contact">CONTACT NEXTGEN SOLAR ↗</a>
-          <a href={whatsappLink()}>WHATSAPP ↗</a>
+          <a className="ng-wa" href={whatsappLink()}>WHATSAPP</a>
           <a href="/services">OUR SERVICES ↗</a>
           <div className="ngms-about-footer-nav">
             <a href="/">HOME</a><a href="/about">ABOUT</a><a href="/services">SERVICES</a><a href="/contact">CONTACT</a>
