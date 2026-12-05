@@ -50,7 +50,11 @@ try {
   if (await exists("SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='quote_public_links' AND column_name='enquiry_id' AND is_nullable='NO'", [])) {
     await connection.query("ALTER TABLE quote_public_links MODIFY enquiry_id CHAR(36) NULL");
   }
-  console.log("NGMS HostAfrica database schema applied.");
+  // Allow campaign attribution tags (e.g. facebook:01-solar-panel-cleaning) in enquiries.source.
+  if (await column("enquiries", "source")) {
+    await connection.query("ALTER TABLE enquiries MODIFY source VARCHAR(80) NOT NULL DEFAULT 'website'");
+  }
+  console.log("NextGen Solar HostAfrica database schema applied.");
 } finally {
   await connection.end();
 }

@@ -44,19 +44,48 @@ export default async function ServiceSuburbPage({
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Service",
-    serviceType: s.name,
-    provider: {
-      "@type": "LocalBusiness",
-      name: SITE.name,
-      telephone: SITE.phone,
-      email: SITE.email,
-    },
-    areaServed: {
-      "@type": "Place",
-      name: `${sub.name}, Western Cape, South Africa`,
-    },
-    description: s.description,
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${SITE.url}/services/${s.slug}/${sub.slug}#service`,
+        name: `${s.name} in ${sub.name}`,
+        serviceType: s.name,
+        url: `${SITE.url}/services/${s.slug}/${sub.slug}`,
+        provider: {
+          "@id": `${SITE.url}/#business`,
+          "@type": "HomeAndConstructionBusiness",
+          name: SITE.name,
+          telephone: SITE.phone,
+          email: SITE.email,
+        },
+        areaServed: {
+          "@type": "Place",
+          name: `${sub.name}, Western Cape, South Africa`,
+        },
+        description: `${s.name} in ${sub.name} (${sub.region}). ${sub.calloutNote} ${s.description}`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
+          { "@type": "ListItem", position: 2, name: "Services", item: `${SITE.url}/services` },
+          { "@type": "ListItem", position: 3, name: s.name, item: `${SITE.url}/services/${s.slug}` },
+          { "@type": "ListItem", position: 4, name: sub.name, item: `${SITE.url}/services/${s.slug}/${sub.slug}` },
+        ],
+      },
+      ...(s.faqs.length
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: s.faqs.map((faq) => ({
+                "@type": "Question",
+                name: faq.question,
+                acceptedAnswer: { "@type": "Answer", text: faq.answer },
+              })),
+            },
+          ]
+        : []),
+    ],
   };
 
   const otherSuburbs = SUBURBS.filter((x) => x.slug !== sub.slug);

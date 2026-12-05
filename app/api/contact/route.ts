@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     headers: request.headers,
     body: JSON.stringify({
       customer_name: body.name, phone, email: body.email, service: body.service,
-      area: body.location, details, website: body.website,
+      area: body.location, details, website: body.website, source: body.source,
     }),
   }));
 }

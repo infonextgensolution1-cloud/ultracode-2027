@@ -14,17 +14,17 @@ const WHATSAPP_URL = whatsappLink()
 const LINKS = [
   { href: '/services', label: 'Services' },
   { href: '/services/solar-panel-cleaning', label: 'Solar cleaning' },
-  { href: '/maintenance-packages', label: 'Maintenance plans' },
+  { href: '/maintenance-packages', label: 'Plans' },
   { href: '/body-corporate-maintenance', label: 'Body corporates' },
   { href: '/portfolio', label: 'Projects' },
   { href: '/price-list', label: 'Prices' },
+  { href: '/roi-calculator', label: 'Estimator' },
   { href: '/contact', label: 'Contact' },
 ]
 
 const MORE_LINKS = [
   { href: WHATSAPP_URL, label: 'WhatsApp chat', external: true },
   { href: '/gallery', label: 'Gallery' },
-  { href: '/roi-calculator', label: 'Solar ROI calculator' },
   { href: '/faq', label: 'FAQ' },
   { href: '/about', label: 'About' },
 ]

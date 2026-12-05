@@ -7,7 +7,13 @@ set -euo pipefail
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$APP_DIR"
 
-echo "==> Updating NextGen Solar in $APP_DIR"
+ULTRACODE_URL="https://github.com/infonextgensolution1-cloud/ultracode-2027.git"
+echo "==> Updating NextGen Solar in $APP_DIR (source of truth: ultracode-2027)"
+if git remote get-url origin >/dev/null 2>&1; then
+  git remote set-url origin "$ULTRACODE_URL"
+else
+  git remote add origin "$ULTRACODE_URL"
+fi
 git fetch origin main
 git checkout main
 git pull --ff-only origin main

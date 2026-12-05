@@ -5,10 +5,24 @@ import type { Metadata } from "next";
 import { SERVICES, getService } from "@/lib/services";
 import { SUBURBS } from "@/lib/suburbs";
 import { SOLAR_TIERS, SOLAR_SUBURB_TO_LOCATION } from "@/lib/solar-pricing";
-import { whatsappLink } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 import { getServiceImages } from "@/lib/queries";
 import { FALLBACK_SERVICE_IMAGES } from "@/lib/fallback-images";
 import { Arrow, SectionHead, WhatsAppGlyph, pad } from "@/components/home2027/shared";
+
+const STARTING_RAND: Record<string, number> = {
+  "solar-panel-cleaning": 550,
+  painting: 75,
+  waterproofing: 180,
+  paving: 280,
+  plumbing: 850,
+  electrical: 950,
+  "pool-fibre-lining": 450,
+  "high-pressure-cleaning": 25,
+  "rubble-removal": 1800,
+  "steelwork-welding": 650,
+  handyman: 380,
+};
 
 export const revalidate = 60;
 
@@ -46,6 +60,52 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
   const serviceImages = await getServiceImages();
   const image = serviceImages[s.slug] || FALLBACK_SERVICE_IMAGES[s.slug] || null;
   const serviceIndex = SERVICES.findIndex((item) => item.slug === s.slug) + 1;
+  const startingPrice = STARTING_RAND[s.slug];
+  const serviceJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${SITE.url}/services/${s.slug}#service`,
+        name: s.name,
+        serviceType: s.name,
+        description: s.description,
+        url: `${SITE.url}/services/${s.slug}`,
+        provider: { "@id": `${SITE.url}/#business`, "@type": "HomeAndConstructionBusiness", name: SITE.name, telephone: SITE.phone },
+        areaServed: SITE.serviceAreas.map((a) => ({ "@type": "Place", name: `${a}, Western Cape` })),
+        ...(startingPrice
+          ? {
+              offers: {
+                "@type": "Offer",
+                priceCurrency: "ZAR",
+                price: startingPrice,
+                priceSpecification: { "@type": "PriceSpecification", minPrice: startingPrice, priceCurrency: "ZAR" },
+              },
+            }
+          : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
+          { "@type": "ListItem", position: 2, name: "Services", item: `${SITE.url}/services` },
+          { "@type": "ListItem", position: 3, name: s.name, item: `${SITE.url}/services/${s.slug}` },
+        ],
+      },
+      ...(s.faqs.length
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: s.faqs.map((faq) => ({
+                "@type": "Question",
+                name: faq.question,
+                acceptedAnswer: { "@type": "Answer", text: faq.answer },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
   const areaHref = (sub: string) =>
     isSolar && SOLAR_SUBURB_TO_LOCATION[sub]
       ? `/solar-panel-cleaning/${SOLAR_SUBURB_TO_LOCATION[sub]}`
@@ -63,6 +123,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
   return (
     <main className="ngx">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
       <section className="ngx-subhero" aria-labelledby="ngx-sd-title">
         {image && (
           <div className="ngx-subhero__bg" aria-hidden="true">

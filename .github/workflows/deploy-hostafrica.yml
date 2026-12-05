@@ -10,26 +10,30 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy Public Site & Admin Dashboard
+    name: Refresh Both HostAfrica Live Domains
     runs-on: ubuntu-latest
-    # Runs automatically once HOSTAFRICA_HOST, HOSTAFRICA_USER, HOSTAFRICA_SSH_KEY and HOSTAFRICA_APP_PATHS are saved in GitHub Actions Secrets.
-    if: ${{ vars.ENABLE_HOSTAFRICA_DEPLOY == 'true' || secrets.HOSTAFRICA_HOST != '' }}
+    if: ${{ secrets.DEPLOY_WEBHOOK_SECRET != '' || secrets.HOSTAFRICA_HOST != '' }}
     env:
+      WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
       SSH_HOST: ${{ secrets.HOSTAFRICA_HOST }}
       SSH_USER: ${{ secrets.HOSTAFRICA_USER }}
       SSH_KEY: ${{ secrets.HOSTAFRICA_SSH_KEY }}
       SSH_PORT: ${{ secrets.HOSTAFRICA_PORT || '22' }}
-      # Colon- or newline-separated application roots on HostAfrica (both nextgensolarmaintenance.co.za and nextgen.getmaintenance.co.za)
       APP_PATHS: ${{ secrets.HOSTAFRICA_APP_PATHS }}
     steps:
-      - name: Check secrets
+      - name: Trigger HTTPS In-Code Deploy Webhook on Both Live Domains
+        if: ${{ env.WEBHOOK_SECRET != '' }}
         run: |
-          if [[ -z "$SSH_HOST" || -z "$SSH_USER" || -z "$SSH_KEY" || -z "$APP_PATHS" ]]; then
-            echo "HostAfrica SSH secrets not configured yet; skipping remote SSH step."
-            exit 0
-          fi
+          for DOMAIN in "https://www.nextgensolarmaintenance.co.za" "https://nextgen.getmaintenance.co.za"; do
+            echo "Triggering deploy webhook on $DOMAIN ..."
+            curl -fsSL -X POST "$DOMAIN/api/webhooks/deploy" \
+              -H "Authorization: Bearer $WEBHOOK_SECRET" \
+              -H "Content-Type: application/json" \
+              -d '{"ref":"refs/heads/main"}'
+            echo ""
+          done
 
-      - name: Deploy over SSH to HostAfrica DirectAdmin
+      - name: Deploy over SSH to HostAfrica DirectAdmin (Optional Fallback)
         if: ${{ env.SSH_HOST != '' && env.SSH_USER != '' && env.SSH_KEY != '' && env.APP_PATHS != '' }}
         run: |
           mkdir -p ~/.ssh
@@ -44,5 +48,5 @@ jobs:
             [[ -z "$APP_DIR" ]] && continue
             echo "Deploying to $APP_DIR ..."
             ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
-              "cd '$APP_DIR' && git fetch origin main && git checkout main && git pull --ff-only origin main && npm ci --no-audit --no-fund && npm run build && mkdir -p tmp && touch tmp/restart.txt"
+              "cd '$APP_DIR' && git remote set-url origin https://github.com/infonextgensolution1-cloud/ultracode-2027.git && git fetch origin main && git checkout main && git pull --ff-only origin main && bash scripts/deploy-hostafrica.sh"
           done

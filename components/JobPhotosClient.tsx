@@ -4,10 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 
 type Stage = "before" | "after";
 type Photo = { id: string; stage: Stage; original_name: string; url: string };
-const STAGES: Array<{ key: Stage; label: string }> = [{ key: "before", label: "Before" }, { key: "after", label: "After" }];
+const STAGES: Array<{ key: Stage; label: string }> = [
+  { key: "before", label: "Before" },
+  { key: "after", label: "After" },
+];
 const MAX_EDGE = 2048;
 
-// Shrinks phone photos before upload. Re-encoding also drops location metadata.
 export async function prepare(file: File): Promise<File> {
   const url = URL.createObjectURL(file);
   try {
@@ -23,7 +25,7 @@ export async function prepare(file: File): Promise<File> {
     context.fillStyle = "#ffffff";
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
     if (!blob) throw new Error("no image");
     return new File([blob], file.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
   } catch {
@@ -41,9 +43,12 @@ async function getJson(response: Response) {
 
 export default function JobPhotosClient({ jobId, title, service }: { jobId: string; title: string; service: string }) {
   const endpoint = "/api/admin/jobs/" + encodeURIComponent(jobId) + "/photos";
+  const publishEndpoint = "/api/admin/jobs/" + encodeURIComponent(jobId) + "/publish-portfolio";
   const [photos, setPhotos] = useState<Photo[] | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [gbpPost, setGbpPost] = useState("");
+  const [copiedPost, setCopiedPost] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -53,7 +58,9 @@ export default function JobPhotosClient({ jobId, title, service }: { jobId: stri
       setError(e instanceof Error ? e.message : "Photos could not be loaded.");
     }
   }, [endpoint]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   async function upload(stage: Stage, input: HTMLInputElement) {
     const files = Array.from(input.files ?? []);
@@ -92,26 +99,126 @@ export default function JobPhotosClient({ jobId, title, service }: { jobId: stri
     }
   }
 
-  return <div className="admin-page">
-    <div className="admin-page-top">
-      <div><p className="eyebrow">NEXTGEN SOLAR / JOB PHOTOS</p><h1>{title}</h1><p>{service}. Photos stay private until you publish them.</p></div>
-      <a className="button button-outline button-dark-outline" href="/admin/jobs">Back to jobs</a>
-    </div>
-    {busy && <p className="inline-feedback" role="status">{busy}</p>}
-    {error && <p className="action-result action-result-error" role="alert">{error}</p>}
-    {STAGES.map(stage => {
-      const items = (photos ?? []).filter(photo => photo.stage === stage.key);
-      return <section className="data-panel job-photo-section" key={stage.key}>
-        <h2>{stage.label} <small>{photos ? items.length : "…"}</small></h2>
-        <div className="job-photo-actions">
-          <label className="button button-orange">Take photo<input type="file" accept="image/*" capture="environment" aria-label={"Take " + stage.key + " photo"} disabled={!!busy} onChange={e => void upload(stage.key, e.currentTarget)} /></label>
-          <label className="button button-outline button-dark-outline">Choose photos<input type="file" accept="image/*" multiple aria-label={"Choose " + stage.key + " photos"} disabled={!!busy} onChange={e => void upload(stage.key, e.currentTarget)} /></label>
+  async function publishToPortfolio() {
+    setBusy("Publishing photos to Website Portfolio & Homepage Slider…");
+    setError("");
+    try {
+      const data = await getJson(await fetch(publishEndpoint, { method: "POST" }));
+      setGbpPost(String(data.gbp_post || ""));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not publish job photos.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  return (
+    <div className="admin-page">
+      <div className="admin-page-top">
+        <div>
+          <p className="eyebrow">NEXTGEN SOLAR / JOB PHOTOS</p>
+          <h1>{title}</h1>
+          <p>{service}. Photos stay private until you publish them to the Website Portfolio.</p>
         </div>
-        {items.length > 0 && <ul className="job-photo-grid">{items.map(photo => <li key={photo.id}>
-          <a href={photo.url} target="_blank" rel="noreferrer"><img src={photo.url} alt={stage.label + " photo"} loading="lazy" /></a>
-          <button type="button" className="button button-small" disabled={!!busy} onClick={() => void remove(photo)}>Remove</button>
-        </li>)}</ul>}
-      </section>;
-    })}
-  </div>;
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <button
+            type="button"
+            className="button button-orange"
+            disabled={!!busy || !photos?.length}
+            onClick={() => void publishToPortfolio()}
+          >
+            Publish to Website Portfolio &amp; GBP
+          </button>
+          <a className="button button-outline button-dark-outline" href="/admin/jobs">
+            Back to jobs
+          </a>
+        </div>
+      </div>
+
+      {busy && (
+        <p className="inline-feedback" role="status">
+          {busy}
+        </p>
+      )}
+      {error && (
+        <p className="action-result action-result-error" role="alert">
+          {error}
+        </p>
+      )}
+      {gbpPost && (
+        <section className="data-panel" style={{ marginBottom: 16 }}>
+          <h2>Published to Website Portfolio · Google Business Profile Update Ready</h2>
+          <p style={{ fontSize: 13, marginBottom: 8 }}>
+            Your job photos are now live on <code>/portfolio</code> (and the homepage Before/After slider if both Before &amp; After were uploaded). Copy this geo-tagged post for Google Business Profile:
+          </p>
+          <pre style={{ whiteSpace: "pre-wrap", padding: 12, background: "rgba(0,0,0,0.3)", borderRadius: 4, fontSize: 12.5 }}>
+            {gbpPost}
+          </pre>
+          <p style={{ marginTop: 10 }}>
+            <button
+              type="button"
+              className="button button-small button-orange"
+              onClick={() => {
+                navigator.clipboard.writeText(gbpPost).then(() => {
+                  setCopiedPost(true);
+                  setTimeout(() => setCopiedPost(false), 1800);
+                });
+              }}
+            >
+              {copiedPost ? "Copied Google Business Post!" : "Copy Google Business Post"}
+            </button>
+          </p>
+        </section>
+      )}
+
+      {STAGES.map((stage) => {
+        const items = (photos ?? []).filter((photo) => photo.stage === stage.key);
+        return (
+          <section className="data-panel job-photo-section" key={stage.key}>
+            <h2>
+              {stage.label} <small>{photos ? items.length : "…"}</small>
+            </h2>
+            <div className="job-photo-actions">
+              <label className="button button-orange">
+                Take photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  aria-label={"Take " + stage.key + " photo"}
+                  disabled={!!busy}
+                  onChange={(e) => void upload(stage.key, e.currentTarget)}
+                />
+              </label>
+              <label className="button button-outline button-dark-outline">
+                Choose photos
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  aria-label={"Choose " + stage.key + " photos"}
+                  disabled={!!busy}
+                  onChange={(e) => void upload(stage.key, e.currentTarget)}
+                />
+              </label>
+            </div>
+            {items.length > 0 && (
+              <ul className="job-photo-grid">
+                {items.map((photo) => (
+                  <li key={photo.id}>
+                    <a href={photo.url} target="_blank" rel="noreferrer">
+                      <img src={photo.url} alt={stage.label + " photo"} loading="lazy" />
+                    </a>
+                    <button type="button" className="button button-small" disabled={!!busy} onClick={() => void remove(photo)}>
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
 }

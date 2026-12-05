@@ -1,10 +1,13 @@
+const resolvedSiteUrl = (process.env.SITE_URL || "https://www.nextgensolarmaintenance.co.za").replace(/\/$/, "");
+const isLivePublicDomain = resolvedSiteUrl.includes("nextgensolarmaintenance.co.za");
+
 export const site = {
   name: "NextGen Solar",
   shortName: "NextGen Solar",
   tagline: "One Call. All Solutions.",
-  // Both are read at build time. Indexing stays off unless SITE_INDEXABLE=true.
-  url: (process.env.SITE_URL || "https://nextgen.getmaintenance.co.za").replace(/\/$/, ""),
-  indexable: process.env.SITE_INDEXABLE === "true",
+  // Live public domain indexes automatically unless SITE_INDEXABLE=false; staging stays off unless SITE_INDEXABLE=true.
+  url: resolvedSiteUrl,
+  indexable: process.env.SITE_INDEXABLE ? process.env.SITE_INDEXABLE === "true" : isLivePublicDomain,
   // The current live website, used by pages that send visitors back to it.
   domain: "https://www.nextgensolarmaintenance.co.za",
   phoneDisplay: "063 138 7945",

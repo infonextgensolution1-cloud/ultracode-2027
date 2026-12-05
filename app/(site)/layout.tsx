@@ -10,6 +10,8 @@ import { SiteHeader } from '@/components/site-header'
 import { getBusinessHours, hoursLabel, hoursDayNames, type BusinessHours } from '@/lib/business-hours'
 import { Phone } from 'lucide-react'
 import PWARegister from '@/components/PWARegister'
+import AttributionTracker from '@/components/AttributionTracker'
+import { getGoogleReviews, type GoogleReviewsData } from '@/lib/google-reviews'
 import './globals.css'
 import './ngms-industrial-editorial.css'
 import './typography.css'
@@ -73,7 +75,7 @@ export const viewport: Viewport = {
   colorScheme: 'dark',
 }
 
-const localBusinessJsonLd = (hours: BusinessHours) => ({
+const localBusinessJsonLd = (hours: BusinessHours, gbp?: GoogleReviewsData) => ({
   '@context': 'https://schema.org',
   '@type': 'HomeAndConstructionBusiness',
   '@id': `${SITE.url}/#business`,
@@ -91,6 +93,27 @@ const localBusinessJsonLd = (hours: BusinessHours) => ({
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: hoursDayNames(hours.days), opens: hours.open, closes: hours.close }],
   contactPoint: [{ '@type': 'ContactPoint', telephone: SITE.phone, contactType: 'customer service', areaServed: 'ZA' }],
   sameAs: [FACEBOOK_URL],
+  ...(gbp?.rating && gbp.userRatingCount
+    ? {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: Number(gbp.rating.toFixed(1)),
+          reviewCount: gbp.userRatingCount,
+          bestRating: 5,
+          worstRating: 1,
+        },
+      }
+    : {}),
+  ...(gbp?.reviews?.length
+    ? {
+        review: gbp.reviews.slice(0, 4).map((r) => ({
+          '@type': 'Review',
+          author: { '@type': 'Person', name: r.authorName || 'Google Customer' },
+          reviewRating: { '@type': 'Rating', ratingValue: r.rating ?? 5, bestRating: 5 },
+          reviewBody: r.text || '',
+        })),
+      }
+    : {}),
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Property maintenance services',
@@ -99,13 +122,14 @@ const localBusinessJsonLd = (hours: BusinessHours) => ({
 })
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const hours = await getBusinessHours()
+  const [hours, gbp] = await Promise.all([getBusinessHours(), getGoogleReviews()])
   return (
     <html lang="en-ZA" className={`font-body ${bodyFont.variable} ${headingFont.variable} ${displayFont.variable}`}>
       <body className="bg-jet font-body">
         <a href="#main-content" className="skip-link">Skip to content</a>
         <PWARegister />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(hours)) }} />
+        <AttributionTracker />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(hours, gbp)) }} />
         <SiteHeader hours={hoursLabel(hours)} />
         <div id="main-content" tabIndex={-1} className="outline-none">
           {children}
@@ -141,7 +165,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <nav aria-label="Quick links">
               <p className="font-heading font-semibold text-paper mb-4 uppercase tracking-wide text-xs">Company</p>
               <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-3">
-                { [['/portfolio', 'Projects'], [WHATSAPP_URL, 'WhatsApp chat'], ['/gallery', 'Gallery'], ['/price-list', 'Price list'], ['/maintenance-packages', 'Maintenance plans'], ['/areas', 'Areas we serve'], ['/body-corporate-maintenance', 'Body corporates'], ['/roi-calculator', 'Solar ROI calculator'], ['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact']].map(([href, label]) => <li key={href}>{href.startsWith('https://') ? <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">{label}</a> : <Link href={href} className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">{label}</Link>}</li>)}
+                { [['/portfolio', 'Projects'], [WHATSAPP_URL, 'WhatsApp chat'], ['/gallery', 'Gallery'], ['/price-list', 'Price list'], ['/maintenance-packages', 'Maintenance plans'], ['/areas', 'Areas we serve'], ['/body-corporate-maintenance', 'Body corporates'], ['/roi-calculator', 'Instant estimator & ROI'], ['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact']].map(([href, label]) => <li key={href}>{href.startsWith('https://') ? <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">{label}</a> : <Link href={href} className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">{label}</Link>}</li>)}
               </ul>
             </nav>
             <div>

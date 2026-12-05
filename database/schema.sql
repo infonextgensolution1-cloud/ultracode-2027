@@ -927,3 +927,20 @@ CREATE TABLE IF NOT EXISTS drive_files (
   CONSTRAINT fk_drive_media FOREIGN KEY (media_id) REFERENCES media_assets(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT IGNORE INTO schema_migrations (version) VALUES ('008_drive_files');
+
+
+-- Automated follow-ups, Google review nudges, solar/waterproofing recalls & deploy history.
+CREATE TABLE IF NOT EXISTS automation_events (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  automation_key VARCHAR(60) NOT NULL,
+  entity_type VARCHAR(40) NOT NULL,
+  entity_id VARCHAR(80) NOT NULL,
+  recipient VARCHAR(254) NOT NULL DEFAULT '',
+  channel VARCHAR(30) NOT NULL DEFAULT 'log',
+  status VARCHAR(20) NOT NULL DEFAULT 'Sent',
+  message_preview VARCHAR(500) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_automation_once (automation_key,entity_type,entity_id),
+  KEY idx_automation_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO schema_migrations (version) VALUES ('009_automations_2027');

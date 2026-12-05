@@ -478,9 +478,18 @@ export type PublicQuotation = {
   notes: string;
 };
 
+export type PublicDepositInvoice = {
+  reference: string;
+  deposit_cents: number;
+  balance_cents: number;
+  bank_account: string;
+  online_payment_url: string | null;
+};
+
 export type PublicQuotationResponse = {
   quote: PublicQuotation;
   lines: QuotePublicLine[];
+  deposit_invoice?: PublicDepositInvoice | null;
 };
 
 async function requestPreviewJson<T>(
@@ -592,7 +601,14 @@ export async function readPublicQuotation(token: string, signal?: AbortSignal): 
 export async function submitPublicQuotationDecision(
   token: string,
   decision: "Accepted" | "Declined"
-): Promise<{ saved: boolean; decision: string; reference: string; job_id?: string | null; job_reference?: string | null }> {
+): Promise<{
+  saved: boolean;
+  decision: string;
+  reference: string;
+  job_id?: string | null;
+  job_reference?: string | null;
+  deposit_invoice?: PublicDepositInvoice | null;
+}> {
   if (!validPublicQuoteToken(token)) throw new AdminApiError("This quotation link is not valid.", "invalid-response");
   return requestPreviewJson(`/api/public/quotes/${token}`, {
     method: "POST",

@@ -41,12 +41,14 @@ export async function POST(request: Request) {
     await execute("INSERT INTO public_intake_attempts (ip_hash) VALUES (?)", [ipHash]);
 
     const id = randomUUID();
+    const rawSource = clean(body.source, 40).toLowerCase().replace(/[^a-z0-9:_/-]+/g, "-").replace(/^-+|-+$/g, "");
+    const source = rawSource || "website";
     const reference = "NGS-" + new Date().toISOString().slice(0,10).replace(/-/g,"") + "-" + randomUUID().slice(0,6).toUpperCase();
     await execute(
-      "INSERT INTO enquiries (id,reference,customer_name,phone,email,service,area,details,status,submission_key,source) VALUES (?,?,?,?,?,?,?,?,'New',?,'website')",
-      [id,reference,customer,phone,email,service,area,details,submissionKey || null],
+      "INSERT INTO enquiries (id,reference,customer_name,phone,email,service,area,details,status,submission_key,source) VALUES (?,?,?,?,?,?,?,?,'New',?,?)",
+      [id,reference,customer,phone,email,service,area,details,submissionKey || null,source],
     );
-    after(() => sendEnquiryAlert({ reference, customer, phone, email, service, area, details }));
+    after(() => sendEnquiryAlert({ reference, customer, phone, email, service, area, details, source }));
     return NextResponse.json({ ok: true, reference }, { status: 201 });
   } catch {
     return NextResponse.json({ ok: false, error: "Your request could not be saved. Please contact NextGen Solar on WhatsApp or telephone." }, { status: 500 });

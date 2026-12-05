@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { waLink } from '@/lib/site'
+import { readAttributionSource } from '@/components/AttributionTracker'
 
 const SERVICES = [
   'Solar panel cleaning',
@@ -40,6 +41,7 @@ export default function WhatsAppEnquiryForm() {
     const location = String(form.get('location') || '').trim()
     const description = String(form.get('description') || '').trim()
     const website = String(form.get('website') || '').trim()
+    const source = readAttributionSource('website')
 
     const message = [
       'NEW NextGen Solar WEBSITE ENQUIRY',
@@ -49,6 +51,7 @@ export default function WhatsAppEnquiryForm() {
       `Email: ${email || 'Not provided'}`,
       `Service: ${service}`,
       `Location: ${location}`,
+      ...(source !== 'website' ? [`Campaign: ${source}`] : []),
       '',
       'Job description:',
       description,
@@ -61,7 +64,7 @@ export default function WhatsAppEnquiryForm() {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, email, service, location, description, website }),
+        body: JSON.stringify({ name, phone, email, service, location, description, website, source }),
       })
       const result = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string }
 

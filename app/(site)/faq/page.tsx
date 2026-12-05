@@ -10,8 +10,25 @@ export const metadata = {
 }
 
 export default function FaqPage() {
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQS.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  }
+
   return (
     <main className="bg-[#F7F4EF] text-[#171717]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
+      />
       {/* Editorial hero: oversized type, restrained orange graphic and precise metadata. */}
       <section className="relative isolate mx-auto min-h-[590px] max-w-[1440px] overflow-hidden bg-[#F7F4EF] px-5 pb-10 pt-6 sm:px-10 lg:min-h-[650px] lg:px-16 lg:pt-8">
         <div className="flex items-center justify-between border-b border-[#D7D3CD] pb-4 text-[10px] font-bold uppercase tracking-[0.16em] sm:text-xs">
