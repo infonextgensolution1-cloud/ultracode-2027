@@ -12,7 +12,7 @@ export const site = {
   domain: "https://www.nextgensolarmaintenance.co.za",
   phoneDisplay: "063 138 7945",
   phoneHref: "+27631387945",
-  whatsappHref: "https://wa.me/27631387945?text=Hi%20NextGen%20Solar%2C%20I%27d%20like%20a%20quote%20please.",
+  whatsappHref: "/whatsapp-chat?text=Hi%20NextGen%20Solar%2C%20I%27d%20like%20a%20quote%20please.",
   serviceArea: "Strand, Gordon's Bay, Somerset West and surrounding Western Cape areas",
 };
 export type Service = { slug: string; name: string; tagline: string; description: string };

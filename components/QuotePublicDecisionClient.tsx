@@ -239,7 +239,7 @@ export default function QuotePublicDecisionClient({ token }: { token: string }) 
                         {copied ? "Copied reference!" : "Copy EFT reference & details"}
                       </button>
                       <a
-                        href={`https://wa.me/27631387945?text=${encodeURIComponent(
+                        href={`/whatsapp-chat?text=${encodeURIComponent(
                           `Hi NextGen Solar, I have accepted quotation ${quote.reference} and am sending proof of payment for 70% deposit invoice ${depositInv.reference} (${money(depositInv.deposit_cents)}).`,
                         )}`}
                         target="_blank"

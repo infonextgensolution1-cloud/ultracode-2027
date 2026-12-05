@@ -7,7 +7,7 @@ import {
   type EstimatorTradeId,
 } from "@/lib/estimator-pricing";
 import { groupThousands } from "@/lib/solar-pricing";
-import { SITE } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 
 const ZONES = [
   { value: "Strand", label: "Strand — R0 local callout", helderberg: true },
@@ -165,10 +165,10 @@ export default function MultiTradeEstimator() {
       const ref = data.reference || "ESTIMATE";
       setSubmittedRef(ref);
       const waText = `Hi NextGen Solar, please confirm a written quote for my online estimate (Ref: ${ref}):\n\n${summary}`;
-      window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(waText)}`, "_blank", "noopener,noreferrer");
+      window.open(whatsappLink(waText), "_blank", "noopener,noreferrer");
     } catch {
       const waText = `Hi NextGen Solar, please confirm a written quote for my online estimate:\n\n${summary}`;
-      window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(waText)}`, "_blank", "noopener,noreferrer");
+      window.open(whatsappLink(waText), "_blank", "noopener,noreferrer");
     } finally {
       setSubmitting(false);
     }

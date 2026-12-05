@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { readAttributionSource } from "@/components/AttributionTracker";
 import { groupThousands, solarCleanFromPrice } from "@/lib/solar-pricing";
-import { SITE } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 
 type TradeKey =
   | "roof_waterproofing"
@@ -270,11 +270,11 @@ export default function BodyCorporateAuditTool() {
       const ref = data.reference || "SUBMITTED";
       setSubmittedRef(ref);
       const waMsg = `Hi NextGen Solar, please book a free Body Corporate site walk-through (Ref: ${ref}).\n\n${summary}`;
-      window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(waMsg)}`, "_blank", "noopener,noreferrer");
+      window.open(whatsappLink(waMsg), "_blank", "noopener,noreferrer");
     } catch {
       setError("Network issue — opening WhatsApp directly with your schedule.");
       const waMsg = `Hi NextGen Solar, please book a free Body Corporate site walk-through.\n\n${summary}`;
-      window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(waMsg)}`, "_blank", "noopener,noreferrer");
+      window.open(whatsappLink(waMsg), "_blank", "noopener,noreferrer");
     } finally {
       setSubmitting(false);
     }
