@@ -190,6 +190,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <span className="flex flex-wrap gap-x-5">
               <Link href="/terms" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">Terms &amp; Conditions</Link>
               <Link href="/privacy" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">Privacy Policy (POPIA)</Link>
+              <a href="/admin" rel="nofollow" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">Admin login</a>
             </span>
           </div>
         </footer>
