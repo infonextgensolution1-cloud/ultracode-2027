@@ -41,7 +41,7 @@ export function buildWhatsAppAutoReply(rawText: string, hasPhoto: boolean, refer
 
   if (t === "1" || t === "/solar" || /\bsolar\b/.test(t)) {
     return [
-      `☀️ *NextGen Solar — Panel Cleaning Rates (excl. VAT):*`,
+      `☀️ *NextGen Solar — Panel Cleaning Rates:*`,
       `• Up to 10 panels: *R550*`,
       `• 11–20 panels: *R950*`,
       `• 21–30 panels: *R1 350*`,
@@ -55,7 +55,7 @@ export function buildWhatsAppAutoReply(rawText: string, hasPhoto: boolean, refer
 
   if (t === "2" || /\b(paint|waterproof|paving)\b/.test(t)) {
     return [
-      `🏗️ *NextGen Solar — Coating, Waterproofing & Paving (excl. VAT):*`,
+      `🏗️ *NextGen Solar — Coating, Waterproofing & Paving:*`,
       `• Painting (2 coats): Interior *R75–R110/m²* · Exterior *R85–R130/m²*`,
       `• Waterproofing: Membrane *R180–R280/m²* · Torch-on *R260–R480/m²*`,
       `• Paving (supply + lay): from *R280/m²*`,
@@ -67,7 +67,7 @@ export function buildWhatsAppAutoReply(rawText: string, hasPhoto: boolean, refer
 
   if (t === "3" || /\b(plumb|electr|handyman)\b/.test(t)) {
     return [
-      `🔧 *NextGen Solar — Repairs & Installations (excl. VAT):*`,
+      `🔧 *NextGen Solar — Repairs & Installations:*`,
       `• Plumbing (call-out + 1st hr): *R850*`,
       `• Electrical (call-out + 1st hr): *R950*`,
       `• Handyman (min 2 hrs): *R380/hr* · Gutter flush *R650*`,
@@ -78,7 +78,7 @@ export function buildWhatsAppAutoReply(rawText: string, hasPhoto: boolean, refer
 
   if (t === "4" || /\b(pressure|pool|rubble)\b/.test(t)) {
     return [
-      `💦 *NextGen Solar — Exterior, Pools & Clearance (excl. VAT):*`,
+      `💦 *NextGen Solar — Exterior, Pools & Clearance:*`,
       `• High-Pressure / Soft Wash: from *R25/m²* (Full single-storey exterior *R2 200*)`,
       `• Pool Fibre Lining: from *R450/m²* (surface prep included)`,
       `• Rubble Removal: *R1 800* per bakkie load (loaded & swept)`,
