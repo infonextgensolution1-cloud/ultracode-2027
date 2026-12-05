@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { PoolConnection } from "mysql2/promise";
+import { invoiceReference, jobNumber } from "@/lib/naming";
 import { executeOn } from "@/lib/server/db";
 
 type Row = Record<string, unknown>;
@@ -28,7 +29,7 @@ export async function createStageInvoice(connection: PoolConnection, quoteId: st
   if (amount <= 0) return null;
   const vat = stage === "deposit" ? Math.round(quoteVat * 0.7) : quoteVat - Number(deposit?.vat_cents ?? 0);
   const id = randomUUID();
-  const reference = "INV-" + stamp() + "-" + id.slice(0, 6).toUpperCase();
+  const reference = invoiceReference(String(quote.reference), stage) ?? "INV-" + stamp() + "-" + id.slice(0, 6).toUpperCase();
   const label = stage === "deposit" ? "70% deposit" : deposit ? "Balance on completion" : "Amount due on completion";
   await executeOn(connection,
     "INSERT INTO documents (id,reference,customer_id,customer_name,kind,amount_cents,subtotal_cents,discount_cents,vat_enabled,vat_rate_basis_points,vat_cents,status,issue_date,due_date,notes,source_document_id,invoice_stage) VALUES (?,?,?,?,'Invoice',?,?,0,?,?,?,'Draft',UTC_DATE(),DATE_ADD(UTC_DATE(),INTERVAL 7 DAY),?,?,?)",
@@ -73,7 +74,8 @@ export async function ensureJob(connection: PoolConnection, quoteId: string, sou
   const [costs] = await all(connection, "SELECT labour_cents FROM document_costs WHERE document_id=?", [quoteId]);
   const [materials] = await all(connection, "SELECT COALESCE(ROUND(SUM(quantity*unit_cost_cents)),0) AS total FROM document_materials WHERE document_id=?", [quoteId]);
   const id = randomUUID();
-  const reference = "JOB-" + stamp() + "-" + id.slice(0, 6).toUpperCase();
+  const shared = jobNumber(String(quote.reference));
+  const reference = shared ? "NGMS-" + shared : "JOB-" + stamp() + "-" + id.slice(0, 6).toUpperCase();
   await executeOn(connection,
     "INSERT INTO jobs (id,reference,customer_id,source_document_id,customer_name,service,area,details,status,labour_cost_cents,material_cost_cents) VALUES (?,?,?,?,?,?,?,?,'New',?,?)",
     [id, reference, quote.customer_id, quoteId, quote.customer_name, source.service || "Property maintenance", source.area || "", source.details || quote.notes || "",

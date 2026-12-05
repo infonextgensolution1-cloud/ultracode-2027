@@ -927,3 +927,27 @@ CREATE TABLE IF NOT EXISTS drive_files (
   CONSTRAINT fk_drive_media FOREIGN KEY (media_id) REFERENCES media_assets(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT IGNORE INTO schema_migrations (version) VALUES ('008_drive_files');
+
+-- Shared job numbers (last number used before this change: 125), plus Drive copies of generated PDFs and shortcuts.
+CREATE TABLE IF NOT EXISTS number_sequences (
+  name VARCHAR(20) NOT NULL PRIMARY KEY,
+  value INT UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO number_sequences (name,value) VALUES ('job',125);
+
+CREATE TABLE IF NOT EXISTS drive_documents (
+  document_id CHAR(36) NOT NULL PRIMARY KEY,
+  drive_file_id VARCHAR(120) NOT NULL DEFAULT '',
+  drive_path VARCHAR(600) NOT NULL DEFAULT '',
+  status VARCHAR(20) NOT NULL DEFAULT 'Synced',
+  error_text VARCHAR(500) NOT NULL DEFAULT '',
+  synced_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_drive_document FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS drive_shortcuts (
+  target_file_id VARCHAR(120) NOT NULL PRIMARY KEY,
+  shortcut_id VARCHAR(120) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO schema_migrations (version) VALUES ('009_job_numbers');
