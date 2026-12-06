@@ -1,0 +1,132 @@
+/* NGMS homepage refresh (see DESIGN.md). Loaded after homepage-2027.css and
+   every rule is scoped to .ngx so admin, portal and other pages are untouched. */
+
+/* Black header band with white text, orange as the single action colour. */
+.ngx .ngx-hero {
+  background: radial-gradient(70% 80% at 85% 20%, rgba(255, 85, 20, 0.1) 0%, transparent 65%), #0a0b0d;
+  border-bottom: 1px solid var(--line-d-strong);
+}
+
+.ngx .ngx-hero__title {
+  letter-spacing: -0.01em !important;
+}
+
+.ngx .ngx-hero__title .ngx-o {
+  color: var(--orange);
+}
+
+.ngx .ngx-hero__lead {
+  color: #c9ccd3;
+}
+
+/* Orange primary, outlined secondary. */
+/* buttons.css forces lime on every .ngx-btn with !important, so the primary
+   button needs !important too to stay orange. */
+html body main.ngx a.ngx-btn.ngx-btn--orange {
+  background: var(--orange) !important;
+  color: #0a0b0d !important;
+  border-color: var(--orange) !important;
+}
+
+html body main.ngx a.ngx-btn.ngx-btn--orange svg {
+  color: #0a0b0d !important;
+}
+
+html body main.ngx a.ngx-btn.ngx-btn--orange:hover,
+html body main.ngx a.ngx-btn.ngx-btn--orange:focus-visible {
+  background: var(--orange-hi) !important;
+  border-color: var(--orange-hi) !important;
+}
+
+.ngx .ngx-btn,
+.ngx .ngx-hero__wa {
+  min-height: 44px;
+}
+
+/* Photo frames: square corners and a single orange corner bracket. */
+.ngx .ngx-hero__frame {
+  position: relative;
+}
+
+.ngx .ngx-hero__frame::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 56px;
+  height: 56px;
+  border-top: 3px solid var(--orange);
+  border-left: 3px solid var(--orange);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Service cards: orange top rule on hover and keyboard focus. */
+.ngx .ngx-svc__card {
+  position: relative;
+}
+
+.ngx .ngx-svc__card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+  z-index: 3;
+}
+
+.ngx .ngx-svc__card:hover::before,
+.ngx .ngx-svc__card:focus-visible::before {
+  transform: scaleX(1);
+}
+
+/* Visible keyboard focus: lime ring, the restrained accent. */
+.ngx a:focus-visible,
+.ngx button:focus-visible,
+.ngx summary:focus-visible,
+.ngx input:focus-visible,
+.ngx select:focus-visible,
+.ngx textarea:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+/* Reduced motion: no reveal or card transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .ngx .ngx-svc__card::before {
+    transition: none;
+  }
+}
+
+/* Phones: tighter rhythm, full-width actions. */
+@media (max-width: 640px) {
+  .ngx .ngx-hero__cta .ngx-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .ngx .ngx-hero__frame::before {
+    width: 36px;
+    height: 36px;
+    top: -6px;
+    left: -6px;
+  }
+}
+
+/* Secondary buttons: white text and hairline border; lime stays for focus only. */
+html body main.ngx a.ngx-btn.ngx-btn--line {
+  color: var(--txt-d) !important;
+  border-color: var(--line-d-strong) !important;
+  background: transparent !important;
+}
+
+html body main.ngx a.ngx-btn.ngx-btn--line svg {
+  color: var(--txt-d) !important;
+}
+
+html body main.ngx a.ngx-btn.ngx-btn--line:hover {
+  border-color: var(--orange) !important;
+}

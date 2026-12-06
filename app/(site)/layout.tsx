@@ -18,6 +18,7 @@ import './ngms-industrial-editorial.css'
 import './typography.css'
 import './homepage-2027.css'
 import './interactions.css'
+import './homepage-refresh.css'
 import Interactions from '@/components/Interactions'
 import './buttons.css'
 
