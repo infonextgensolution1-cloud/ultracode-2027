@@ -39,7 +39,7 @@ The previous application is still on `main`. Not in this app yet: AI quote intak
 - No existing records are migrated. Export them first and verify counts after import.
 - Search indexing is off. At cutover set `SITE_URL` to the live address and `SITE_INDEXABLE=true`, then rebuild.
 - Replace the draft privacy and terms text.
-- Do not merge to `main` while any host auto-deploys `main`.
+- Merging to `main` does not deploy. The HostAfrica live deploy workflow is manual only (Actions > Deploy to HostAfrica Live Sites), so run it only when the live sites should be refreshed.
 
 ## Website pictures
 The public pages use the live site's design. Upload pictures in the admin Media Library, publish them, and add a tag for the position:
