@@ -1,0 +1,101 @@
+/* NGMS homepage, new look (v3). Loaded last and scoped to .ngx so admin,
+   portal and other pages are untouched. Markup, copy, routes, forms and SEO
+   are unchanged. Palette per DESIGN.md: black, white, orange; lime only for
+   focus rings and the availability dot. No pink. */
+
+.ngx {
+  --v3-ink: #0a0b0d;
+  --v3-panel: #15181e;
+  --v3-orange: #ff5514;
+  --v3-orange-hi: #ff6a2b;
+  --v3-white: #f6f5f2;
+  --v3-mut: #b4b9c2;
+}
+
+/* Hero: full-bleed black, large condensed headline, orange only on the key phrase. */
+.ngx .ngx-hero {
+  background:
+    linear-gradient(180deg, rgba(255, 85, 20, 0.08), transparent 40%),
+    var(--v3-ink);
+  padding-top: clamp(40px, 6vw, 88px);
+  padding-bottom: clamp(48px, 7vw, 96px);
+}
+
+.ngx .ngx-hero__title {
+  font-size: clamp(56px, 9vw, 140px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.ngx .ngx-hero__title .ngx-o {
+  color: var(--v3-orange);
+  display: block;
+}
+
+.ngx .ngx-hero__lead {
+  color: var(--v3-mut);
+  font-size: clamp(17px, 1.6vw, 20px);
+  max-width: 46ch;
+}
+
+.ngx .ngx-kicker {
+  color: var(--v3-white);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+/* Buttons: one loud orange action, outlined secondary. 44px minimum. */
+.ngx .ngx-btn {
+  min-height: 48px;
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.ngx .ngx-btn--orange,
+html body main.ngx a.ngx-btn.ngx-btn--orange {
+  background: var(--v3-orange) !important;
+  border-color: var(--v3-orange) !important;
+  color: #0a0b0d !important;
+}
+
+.ngx .ngx-btn--orange:hover,
+html body main.ngx a.ngx-btn.ngx-btn--orange:hover {
+  background: var(--v3-orange-hi) !important;
+  border-color: var(--v3-orange-hi) !important;
+}
+
+/* Photo frame: square, single orange corner bracket. */
+.ngx .ngx-hero__frame {
+  border-radius: 0;
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  outline-offset: 0;
+}
+
+.ngx .ngx-hero__proof {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ngx .ngx-hero__proof strong {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--v3-white);
+}
+
+/* Focus: lime ring, visible everywhere. */
+.ngx a:focus-visible,
+.ngx button:focus-visible {
+  outline: 2px solid #b7ff00;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ngx * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -21,6 +21,7 @@ import './interactions.css'
 import './homepage-refresh.css'
 import Interactions from '@/components/Interactions'
 import './buttons.css'
+import './homepage-v3.css'
 
 // Solar Forge type system: Inter for body/UI, Poppins for display headings,
 // Barlow Condensed for 2027 industrial-editorial headlines (.ngx).
