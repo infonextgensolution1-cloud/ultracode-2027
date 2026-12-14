@@ -125,7 +125,7 @@ const MODULES: Record<AdminModuleKey, ModuleDefinition> = {
 };
 
 const STATUS_OPTIONS: Record<"enquiries" | "jobs", string[]> = {
-  enquiries: ["New", "Contacted", "Quoted", "Converted", "Closed"],
+  enquiries: ["New", "Contacted", "Site visit", "Quoted", "Won", "Lost", "On hold"],
   jobs: ["New", "Quoted", "In progress", "Completed", "Cancelled"],
 };
 // Customer decisions arrive through the one-use public quote link; sharing changes Draft to Sent.
@@ -259,7 +259,7 @@ function ShareQuotationAction({ row, enquiries }: { row: AdminRow; enquiries: Ad
   const [enquiryId,setEnquiryId] = useState("");
   const canShare = row.status === "Draft" || row.status === "Sent";
   const matchingEnquiries = enquiries.filter((item) =>
-    item.customer_id === row.customer_id && ["Contacted", "Quoted"].includes(String(item.status ?? ""))
+    item.customer_id === row.customer_id && ["Contacted", "Site visit", "Quoted", "On hold"].includes(String(item.status ?? ""))
   );
   async function shareQuote() {
     if (!previewWritesEnabled() || !row.id || !canShare || share) return;
