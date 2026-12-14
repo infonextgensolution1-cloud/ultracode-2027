@@ -167,7 +167,48 @@ html body main.ngx .ngx-head__sub {
 }
 
 /* ==========================================================================
-   7. REDUCED MOTION — the depth stays, the movement goes.
+   7. EDITORIAL PAGES — portfolio and gallery.
+
+   These two are built from Tailwind utilities rather than the `.ngx-*` system,
+   so they are hooked by two added class names (`ngms-projects-frame` and
+   `ngms-gallery-page`) and by their own semantic `article` elements. Both are
+   light, hard-bordered layouts, so they take the light elevation scale and no
+   lit top edge, which only reads on a dark surface.
+   ========================================================================== */
+
+/* The outer framed sheet lifts off the page as one object. */
+html body main.ngms-projects-page .ngms-projects-frame {
+  box-shadow: var(--wd-e3-l);
+}
+
+/* Portfolio cards are bordered and filled, so the card itself takes the lift. */
+html body main.ngms-projects-page article {
+  box-shadow: var(--wd-e2-l);
+  transition: box-shadow var(--wd-mid), transform var(--wd-mid), border-color var(--wd-mid);
+}
+
+/* Gallery cards have no fill of their own: the photograph is the object, so the
+   shadow belongs on the image frame, not on the transparent article around it. */
+html body main.ngms-gallery-page article [class*="aspect-"] {
+  box-shadow: var(--wd-e2-l);
+  transition: box-shadow var(--wd-mid), transform var(--wd-mid);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body main.ngms-projects-page article:hover {
+    border-color: #ff5514;
+    box-shadow: var(--wd-e3-l), var(--wd-glow);
+    transform: translateY(-4px);
+  }
+
+  html body main.ngms-gallery-page article:hover [class*="aspect-"] {
+    box-shadow: var(--wd-e3-l), var(--wd-glow);
+    transform: translateY(-4px);
+  }
+}
+
+/* ==========================================================================
+   8. REDUCED MOTION — the depth stays, the movement goes.
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -181,6 +222,16 @@ html body main.ngx .ngx-head__sub {
   }
 
   html body main.ngx :is(.ngx-svc__card, .ngx-aud__card, .ngx-rev__card, .ngx-dir-card) {
+    transition: none;
+  }
+
+  html body main.ngms-projects-page article:hover,
+  html body main.ngms-gallery-page article:hover [class*="aspect-"] {
+    transform: none;
+  }
+
+  html body main.ngms-projects-page article,
+  html body main.ngms-gallery-page article [class*="aspect-"] {
     transition: none;
   }
 }
