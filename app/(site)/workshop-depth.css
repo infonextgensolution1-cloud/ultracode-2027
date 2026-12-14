@@ -1,0 +1,237 @@
+/* ==========================================================================
+   WORKSHOP DEPTH — approved design direction (Option A, design lab)
+   Loaded last, after buttons.css, so it refines what is already there rather
+   than replacing it. Nothing here changes a route, a form, a link or any copy.
+
+   The mobile layout was approved on 14 December 2026, so these rules now apply
+   at every width. Hover behaviour is kept behind `@media (hover: hover)`: on a
+   touch screen a tap would otherwise leave a card stuck in its hover state.
+   ========================================================================== */
+
+html body {
+  /* ---- Elevation: two layered shadows plus a lit top edge --------------- */
+  --wd-e1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.26);
+  --wd-e2: 0 2px 4px rgba(0, 0, 0, 0.42), 0 10px 22px -6px rgba(0, 0, 0, 0.5);
+  --wd-e3: 0 4px 10px rgba(0, 0, 0, 0.45), 0 26px 50px -12px rgba(0, 0, 0, 0.62);
+  --wd-edge: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --wd-edge-strong: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  /* Light bands get softer, cooler shadows. */
+  --wd-e1-l: 0 1px 2px rgba(10, 11, 13, 0.08), 0 2px 8px rgba(10, 11, 13, 0.06);
+  --wd-e2-l: 0 2px 4px rgba(10, 11, 13, 0.08), 0 12px 26px -8px rgba(10, 11, 13, 0.16);
+  --wd-e3-l: 0 4px 10px rgba(10, 11, 13, 0.1), 0 28px 54px -14px rgba(10, 11, 13, 0.24);
+  /* The orange edge-light used on hover and focus. */
+  --wd-glow: 0 0 0 1px rgba(255, 85, 20, 0.5), 0 10px 30px -10px rgba(255, 85, 20, 0.45);
+  --wd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wd-fast: 0.18s var(--wd-ease);
+  --wd-mid: 0.32s var(--wd-ease);
+}
+
+/* ==========================================================================
+   1. FOCUS — a visible lime ring on everything interactive.
+   ========================================================================== */
+
+html body :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #b7ff00;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   2. ORANGE BUTTONS — approved contrast fix.
+   White on #ff5514 measures 3.2:1, under the 4.5:1 AA threshold. Near-black
+   text on the same orange measures 6.2:1 and keeps the brand colour exactly.
+   ========================================================================== */
+
+html body :is(a, button).ngx-btn--orange,
+html body :is(a, button).button-orange,
+html body :is(a, button).btn-orange,
+html body :is(a, button)[data-wd-primary] {
+  background: #ff5514 !important;
+  border-color: #ff5514 !important;
+  color: #0a0b0d !important;
+  box-shadow: var(--wd-e2), var(--wd-edge-strong);
+  transition: background var(--wd-fast), box-shadow var(--wd-fast), transform var(--wd-fast);
+}
+
+html body :is(a, button).ngx-btn--orange svg,
+html body :is(a, button).button-orange svg,
+html body :is(a, button).btn-orange svg,
+html body :is(a, button)[data-wd-primary] svg {
+  color: #0a0b0d !important;
+}
+
+html body :is(a, button).ngx-btn--orange:focus-visible,
+html body :is(a, button).button-orange:focus-visible,
+html body :is(a, button).btn-orange:focus-visible,
+html body :is(a, button)[data-wd-primary]:focus-visible {
+  background: #ff6a2b !important;
+  border-color: #ff6a2b !important;
+  box-shadow: var(--wd-e3), var(--wd-edge-strong);
+}
+
+/* Tap-target height on phones is deliberately left to the existing rule in
+   homepage-refresh.css (`.ngx .ngx-btn { min-height: 44px }`), which is what
+   the approved mobile views show. Raising it to 48px is a separate change the
+   owner has not seen yet, so it is not made here. */
+
+/* ==========================================================================
+   3. DEPTH — layered elevation on the surfaces that already exist.
+   ========================================================================== */
+
+html body main.ngx
+  :is(.ngx-svc__card, .ngx-aud__card, .ngx-steps__card, .ngx-rev__card, .ngx-pillar, .ngx-qq__panel, .ngx-af__panel, .ngx-frame) {
+  box-shadow: var(--wd-e2), var(--wd-edge);
+  transition: box-shadow var(--wd-mid), border-color var(--wd-mid), transform var(--wd-mid);
+}
+
+/* Light bands take the softer shadow and no lit edge. */
+html body main.ngx .ngx-sec--paper :is(.ngx-tiers, .ngx-steps__card, .ngx-pillar, .ngx-aud__card--paper),
+html body main.ngx .ngx-dir-card {
+  box-shadow: var(--wd-e2-l);
+  transition: box-shadow var(--wd-mid), border-color var(--wd-mid), transform var(--wd-mid);
+}
+
+/* The orange edge-light also appears on keyboard focus, at every width. */
+html body main.ngx :is(.ngx-svc__card, .ngx-aud__card, .ngx-rev__card):focus-visible {
+  box-shadow: var(--wd-e3), var(--wd-edge-strong), var(--wd-glow);
+}
+
+html body main.ngx .ngx-dir-card:focus-within,
+html body main.ngx .ngx-sec--paper .ngx-aud__card--paper:focus-visible {
+  box-shadow: var(--wd-e3-l), var(--wd-glow);
+}
+
+/* ==========================================================================
+   4. PHOTOGRAPHY — frames clip their own image so nothing around them moves.
+   ========================================================================== */
+
+html body main.ngx :is(.ngx-svc__card, .ngx-frame__in, .ngx-solar__media, .ngx-why__photo, .ngx-bc__photo) {
+  overflow: hidden;
+}
+
+html body main.ngx :is(.ngx-svc__card, .ngx-frame__in, .ngx-solar__media, .ngx-why__photo, .ngx-bc__photo) img {
+  transition: transform 0.55s var(--wd-ease), filter 0.55s var(--wd-ease);
+}
+
+/* ==========================================================================
+   5. TYPE — tighter, more deliberate display settings.
+   ========================================================================== */
+
+html body main.ngx :is(.ngx-hero__title, .ngx-h2) {
+  letter-spacing: -0.012em;
+}
+
+html body main.ngx .ngx-hero__lead,
+html body main.ngx .ngx-head__sub {
+  max-width: 58ch;
+}
+
+/* ==========================================================================
+   6. HOVER — pointer devices only. A tap on a touch screen would otherwise
+   leave the card lit and raised until the visitor taps somewhere else.
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  html body :is(a, button):is(.ngx-btn--orange, .button-orange, .btn-orange):hover,
+  html body :is(a, button)[data-wd-primary]:hover {
+    background: #ff6a2b !important;
+    border-color: #ff6a2b !important;
+    box-shadow: var(--wd-e3), var(--wd-edge-strong);
+    transform: translateY(-1px);
+  }
+
+  html body main.ngx :is(.ngx-svc__card, .ngx-aud__card, .ngx-rev__card):hover {
+    box-shadow: var(--wd-e3), var(--wd-edge-strong), var(--wd-glow);
+    transform: translateY(-4px);
+  }
+
+  html body main.ngx .ngx-dir-card:hover,
+  html body main.ngx .ngx-sec--paper .ngx-aud__card--paper:hover {
+    box-shadow: var(--wd-e3-l), var(--wd-glow);
+    transform: translateY(-4px);
+  }
+
+  html body main.ngx .ngx-svc__card:hover img {
+    transform: scale(1.06);
+    filter: saturate(1.05);
+  }
+
+  html body main.ngx :is(.ngx-svc__link, .ngx-textlink) .ngx-arrow,
+  html body main.ngx .ngx-dir-card .ngx-arrow {
+    transition: transform var(--wd-mid);
+  }
+
+  html body main.ngx .ngx-svc__card:hover :is(.ngx-svc__link, .ngx-textlink) .ngx-arrow,
+  html body main.ngx .ngx-dir-card:hover .ngx-arrow {
+    transform: translate(3px, -3px);
+  }
+}
+
+/* ==========================================================================
+   7. EDITORIAL PAGES — portfolio and gallery.
+
+   These two are built from Tailwind utilities rather than the `.ngx-*` system,
+   so they are hooked by two added class names (`ngms-projects-frame` and
+   `ngms-gallery-page`) and by their own semantic `article` elements. Both are
+   light, hard-bordered layouts, so they take the light elevation scale and no
+   lit top edge, which only reads on a dark surface.
+   ========================================================================== */
+
+/* The outer framed sheet lifts off the page as one object. */
+html body main.ngms-projects-page .ngms-projects-frame {
+  box-shadow: var(--wd-e3-l);
+}
+
+/* Portfolio cards are bordered and filled, so the card itself takes the lift. */
+html body main.ngms-projects-page article {
+  box-shadow: var(--wd-e2-l);
+  transition: box-shadow var(--wd-mid), transform var(--wd-mid), border-color var(--wd-mid);
+}
+
+/* Gallery cards have no fill of their own: the photograph is the object, so the
+   shadow belongs on the image frame, not on the transparent article around it. */
+html body main.ngms-gallery-page article [class*="aspect-"] {
+  box-shadow: var(--wd-e2-l);
+  transition: box-shadow var(--wd-mid), transform var(--wd-mid);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body main.ngms-projects-page article:hover {
+    border-color: #ff5514;
+    box-shadow: var(--wd-e3-l), var(--wd-glow);
+    transform: translateY(-4px);
+  }
+
+  html body main.ngms-gallery-page article:hover [class*="aspect-"] {
+    box-shadow: var(--wd-e3-l), var(--wd-glow);
+    transform: translateY(-4px);
+  }
+}
+
+/* ==========================================================================
+   8. REDUCED MOTION — the depth stays, the movement goes.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html body main.ngx :is(.ngx-svc__card, .ngx-aud__card, .ngx-rev__card, .ngx-dir-card):is(:hover, :focus-visible, :focus-within),
+  html body :is(a, button):is(.ngx-btn--orange, .button-orange, .btn-orange):is(:hover, :focus-visible) {
+    transform: none;
+  }
+
+  html body main.ngx .ngx-svc__card:hover img {
+    transform: none;
+  }
+
+  html body main.ngx :is(.ngx-svc__card, .ngx-aud__card, .ngx-rev__card, .ngx-dir-card) {
+    transition: none;
+  }
+
+  html body main.ngms-projects-page article:hover,
+  html body main.ngms-gallery-page article:hover [class*="aspect-"] {
+    transform: none;
+  }
+
+  html body main.ngms-projects-page article,
+  html body main.ngms-gallery-page article [class*="aspect-"] {
+    transition: none;
+  }
+}
