@@ -54,6 +54,22 @@ try {
   if (await column("enquiries", "source")) {
     await connection.query("ALTER TABLE enquiries MODIFY source VARCHAR(80) NOT NULL DEFAULT 'website'");
   }
+  // Enquiries CRM, phase 1: next step, lost reason and the customer's last message time.
+  const enquiryColumns = [
+    ["next_step", "ALTER TABLE enquiries ADD COLUMN next_step VARCHAR(200) NOT NULL DEFAULT ''"],
+    ["next_step_at", "ALTER TABLE enquiries ADD COLUMN next_step_at DATETIME NULL"],
+    ["lost_reason", "ALTER TABLE enquiries ADD COLUMN lost_reason VARCHAR(80) NOT NULL DEFAULT ''"],
+    ["last_customer_message_at", "ALTER TABLE enquiries ADD COLUMN last_customer_message_at DATETIME NULL"],
+  ];
+  for (const [name, statement] of enquiryColumns) {
+    if (!await column("enquiries", name)) await connection.query(statement);
+  }
+  if (!await index("enquiries", "idx_enquiries_next_step")) {
+    await connection.query("ALTER TABLE enquiries ADD KEY idx_enquiries_next_step (status,next_step_at)");
+  }
+  // Seven pipeline stages: the old names Converted and Closed become Won and Lost.
+  await connection.query("UPDATE enquiries SET status='Won' WHERE status='Converted'");
+  await connection.query("UPDATE enquiries SET status='Lost' WHERE status='Closed'");
   console.log("NextGen Solar HostAfrica database schema applied.");
 } finally {
   await connection.end();

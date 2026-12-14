@@ -11,6 +11,8 @@ import { authUrl, completeConnection, driveConfigured, driveStatus, fileAllPendi
 import { billFullAmount, createStageInvoice, ensureJob } from "@/lib/server/billing";
 import { handleTemplates } from "@/lib/server/templates";
 import { handleCommandCentre } from "@/lib/server/insights";
+import { handleEnquiryCrm, logEnquiryActivity } from "@/lib/server/enquiry-crm";
+import { ENQUIRY_STAGES, normaliseStage, suggestedNextStep } from "@/lib/enquiry-crm";
 import { actionList } from "@/lib/server/action-list";
 import { handleCatalog } from "@/lib/server/pricing";
 import { getMediaRecord, listMedia, readMediaBytes, removeMedia, replaceMedia, saveMedia, updateMedia } from "@/lib/server/media";
@@ -296,7 +298,7 @@ async function convertEnquiry(id: string, user: StaffUser, request: Request) {
           [customerId,enquiry.customer_name,enquiry.phone,enquiry.email,enquiry.area],
         );
       }
-      await executeOn(connection,"UPDATE enquiries SET customer_id=?,status='Contacted' WHERE id=?",[customerId,id]);
+      await executeOn(connection,"UPDATE enquiries SET customer_id=?,status=IF(status='New','Contacted',status) WHERE id=?",[customerId,id]);
     }
     const [customerRows] = await executeOn(connection,"SELECT * FROM customers WHERE id=?",[customerId]);
     const customer = (customerRows as Array<Record<string,unknown>>)[0];
@@ -320,7 +322,12 @@ async function shareQuotation(id: string, input: Body, user: StaffUser, request:
   await execute("INSERT INTO quote_public_links (token_hash,document_id,enquiry_id,customer_id,expires_at) VALUES (?,?,?,?,?)",
     [createHash("sha256").update(token).digest("hex"),id,enquiryId || null,quotation.customer_id,expires]);
   await execute("UPDATE documents SET status='Sent' WHERE id=?",[id]);
-  await execute("UPDATE enquiries SET status='Quoted' WHERE id=?",[enquiryId]);
+  if (enquiryId) {
+    const followUp = suggestedNextStep("Quoted", new Date());
+    await execute("UPDATE enquiries SET status='Quoted',next_step=?,next_step_at=? WHERE id=?",
+      [followUp?.text ?? "",followUp?.dueAt ? followUp.dueAt.toISOString().slice(0,19).replace("T"," ") : null,enquiryId]);
+    await logEnquiryActivity(enquiryId,"quote_sent",`Quote ${String(quotation.reference)} shared with the customer`,user.id);
+  }
   await audit(user,request,"share","quotation",id,{enquiry_id:enquiryId,expires_at:expires});
   const base = (process.env.APP_BASE_URL || new URL(request.url).origin).replace(/\/$/,"");
   return {url:base+"/quote/"+token,expires_at:new Date(expires+"Z").toISOString(),reference:quotation.reference};
@@ -464,6 +471,8 @@ async function handleAdmin(request: Request, path: string[], user: StaffUser): P
 
   const centre = await handleCommandCentre(request, method, path, input, user);
   if (centre) return centre as NextResponse;
+  const enquiryCrm = await handleEnquiryCrm(request, method, path, input, user);
+  if (enquiryCrm) return enquiryCrm as NextResponse;
 
   if (resource === "action-list" && !id && method === "GET") return send(await actionList());
   if (resource === "quote-templates") {
@@ -966,11 +975,11 @@ function safeSlideUrl(value:string):string {
   }
   if (id && !action && method === "PATCH" && ["enquiries","jobs","schedules"].includes(resource)) {
     const allowed: Record<string,string[]> = {
-      enquiries:["New","Contacted","Quoted","Converted","Closed"],
+      enquiries:[...ENQUIRY_STAGES],
       jobs:["New","Quoted","In progress","Completed","Cancelled"],
       schedules:["Scheduled","Confirmed","In progress","Completed","Cancelled"],
     };
-    const status = text(input.status,30);
+    const status = resource === "enquiries" ? (normaliseStage(input.status) ?? "") : text(input.status,30);
     if (!allowed[resource].includes(status)) return send({error:"Unsupported status."},400);
     // Completing a job raises the draft balance invoice in the same transaction.
     const outcome = await transaction(async connection => {
