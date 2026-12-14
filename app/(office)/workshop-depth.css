@@ -1,0 +1,103 @@
+/* ==========================================================================
+   WORKSHOP DEPTH — admin and client-facing office pages
+   The approved design direction (Option A) carried through to the dashboard,
+   so the office looks like the rest of the business. Loaded last, after
+   admin-theme.css, and purely a refinement: no layout, route, form or data
+   change, and nothing here touches the public site.
+
+   The admin sits on a light paper background, so it uses the softer, cooler
+   shadow scale. Phone layouts are untouched while the mobile views are being
+   approved: anything that could move or reflow sits behind min-width 768px.
+   ========================================================================== */
+
+.admin-app,
+.login-theme {
+  /* Softer, cooler elevation for light surfaces. */
+  --wd-e1: 0 1px 2px rgba(10, 11, 13, 0.08), 0 2px 8px rgba(10, 11, 13, 0.06);
+  --wd-e2: 0 2px 4px rgba(10, 11, 13, 0.08), 0 12px 26px -8px rgba(10, 11, 13, 0.16);
+  --wd-e3: 0 4px 10px rgba(10, 11, 13, 0.1), 0 28px 54px -14px rgba(10, 11, 13, 0.24);
+  --wd-glow: 0 0 0 1px rgba(255, 85, 20, 0.45), 0 12px 28px -12px rgba(255, 85, 20, 0.35);
+  --wd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wd-mid: 0.32s var(--wd-ease);
+}
+
+/* ---- Focus: the same lime ring as the public site, at every width ------- */
+
+.admin-app :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.login-theme :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #b7ff00;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   TABLET AND DESKTOP (>= 768px) — the design direction itself.
+   Phones render exactly as they did before this file existed, to the pixel,
+   until the mobile views are approved.
+   ========================================================================== */
+
+@media (min-width: 768px) {
+  /* ---- Depth on the surfaces that already exist -------------------------- */
+
+  .admin-app :is(.metric-card, .data-panel, .action-panel, .centre-panel, .admin-shortcut, .form-card) {
+    box-shadow: var(--wd-e1);
+    transition: box-shadow var(--wd-mid), border-color var(--wd-mid), transform var(--wd-mid);
+  }
+
+  /* The headline figures sit one step above the panels around them. */
+  .admin-app .metric-card {
+    box-shadow: var(--wd-e2);
+  }
+
+  .admin-app :is(.metric-card, .admin-shortcut):is(:hover, :focus-within) {
+    box-shadow: var(--wd-e3), var(--wd-glow);
+  }
+
+  .admin-app :is(.data-panel, .action-panel, .centre-panel):is(:hover, :focus-within) {
+    box-shadow: var(--wd-e2);
+  }
+
+  /* Sidebar and topbar are the black chrome: they get a cast shadow instead. */
+  .admin-app .admin-sidebar {
+    box-shadow: 2px 0 18px -8px rgba(10, 11, 13, 0.4);
+  }
+
+  .admin-app .admin-topbar {
+    box-shadow: 0 2px 14px -6px rgba(10, 11, 13, 0.35);
+  }
+
+  /* Orange buttons: near-black text, 6.2:1, as approved. admin-theme.css
+     already sets the colour; this adds the lit edge and the hover lift. */
+  .admin-app :is(.button-orange, .button.button-orange) {
+    box-shadow: var(--wd-e1), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition: background var(--wd-mid), box-shadow var(--wd-mid), transform var(--wd-mid);
+  }
+
+  .admin-app :is(.button-orange, .button.button-orange):is(:hover, :focus-visible) {
+    box-shadow: var(--wd-e2), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+
+  /* Sign-in sits on the black band, so it takes the dark scale. */
+  .login-theme :is(form, .login-card, .form-card) {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), 0 26px 50px -12px rgba(0, 0, 0, 0.62),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+
+  /* Hover lift. */
+  .admin-app :is(.metric-card, .admin-shortcut):is(:hover, :focus-within) {
+    transform: translateY(-3px);
+  }
+
+  .admin-app :is(.button-orange, .button.button-orange):is(:hover, :focus-visible) {
+    transform: translateY(-1px);
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+  .admin-app :is(.metric-card, .admin-shortcut, .button-orange):is(:hover, :focus-within, :focus-visible) {
+    transform: none;
+  }
+
+  .admin-app :is(.metric-card, .data-panel, .action-panel, .centre-panel, .admin-shortcut, .form-card) {
+    transition: none;
+  }
+}

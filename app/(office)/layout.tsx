@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./tw.css";
 import "./admin-theme.css";
+// Approved design direction (Option A, "Workshop Depth"); see DESIGN.md.
+import "./workshop-depth.css";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import { site } from "@/lib/office-site";
 const bodyFont=Inter({subsets:["latin"],variable:"--font-body",display:"swap"});
