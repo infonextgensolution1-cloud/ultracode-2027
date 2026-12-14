@@ -3,11 +3,9 @@
    Loaded last, after buttons.css, so it refines what is already there rather
    than replacing it. Nothing here changes a route, a form, a link or any copy.
 
-   PHONES ARE DELIBERATELY UNTOUCHED. Every visible rule — shadows, button
-   colour, photo movement, type tracking — sits inside `@media (min-width:
-   768px)`, so a phone renders exactly as it did before this file existed, to
-   the pixel, until the mobile views are approved. The one exception is the
-   keyboard focus ring, which is invisible until someone tabs to a control.
+   The mobile layout was approved on 14 December 2026, so these rules now apply
+   at every width. Hover behaviour is kept behind `@media (hover: hover)`: on a
+   touch screen a tap would otherwise leave a card stuck in its hover state.
    ========================================================================== */
 
 html body {
@@ -29,9 +27,7 @@ html body {
 }
 
 /* ==========================================================================
-   FOCUS — a visible lime ring on everything interactive, at every width.
-   Shows nothing until a control is focused from the keyboard, so it cannot
-   alter how any page looks on a phone.
+   1. FOCUS — a visible lime ring on everything interactive.
    ========================================================================== */
 
 html body :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -40,97 +36,124 @@ html body :where(a, button, input, select, textarea, summary, [tabindex]):focus-
 }
 
 /* ==========================================================================
-   TABLET AND DESKTOP (>= 768px) — the design direction itself.
+   2. ORANGE BUTTONS — approved contrast fix.
+   White on #ff5514 measures 3.2:1, under the 4.5:1 AA threshold. Near-black
+   text on the same orange measures 6.2:1 and keeps the brand colour exactly.
    ========================================================================== */
 
-@media (min-width: 768px) {
-  /* ---- 1. Orange buttons: approved contrast fix -----------------------
-     White on #ff5514 measures 3.2:1, under the 4.5:1 AA threshold. Near-black
-     text on the same orange measures 6.2:1 and keeps the brand colour exactly.
-     The homepage already did this; these rules make it consistent. */
+html body :is(a, button).ngx-btn--orange,
+html body :is(a, button).button-orange,
+html body :is(a, button).btn-orange,
+html body :is(a, button)[data-wd-primary] {
+  background: #ff5514 !important;
+  border-color: #ff5514 !important;
+  color: #0a0b0d !important;
+  box-shadow: var(--wd-e2), var(--wd-edge-strong);
+  transition: background var(--wd-fast), box-shadow var(--wd-fast), transform var(--wd-fast);
+}
 
-  html body :is(a, button).ngx-btn--orange,
-  html body :is(a, button).button-orange,
-  html body :is(a, button).btn-orange,
-  html body :is(a, button)[data-wd-primary] {
-    background: #ff5514 !important;
-    border-color: #ff5514 !important;
-    color: #0a0b0d !important;
-    box-shadow: var(--wd-e2), var(--wd-edge-strong);
-    transition: background var(--wd-fast), box-shadow var(--wd-fast), transform var(--wd-fast);
-  }
+html body :is(a, button).ngx-btn--orange svg,
+html body :is(a, button).button-orange svg,
+html body :is(a, button).btn-orange svg,
+html body :is(a, button)[data-wd-primary] svg {
+  color: #0a0b0d !important;
+}
 
-  html body :is(a, button).ngx-btn--orange svg,
-  html body :is(a, button).button-orange svg,
-  html body :is(a, button).btn-orange svg,
-  html body :is(a, button)[data-wd-primary] svg {
-    color: #0a0b0d !important;
-  }
+html body :is(a, button).ngx-btn--orange:focus-visible,
+html body :is(a, button).button-orange:focus-visible,
+html body :is(a, button).btn-orange:focus-visible,
+html body :is(a, button)[data-wd-primary]:focus-visible {
+  background: #ff6a2b !important;
+  border-color: #ff6a2b !important;
+  box-shadow: var(--wd-e3), var(--wd-edge-strong);
+}
 
-  html body :is(a, button).ngx-btn--orange:is(:hover, :focus-visible),
-  html body :is(a, button).button-orange:is(:hover, :focus-visible),
-  html body :is(a, button).btn-orange:is(:hover, :focus-visible),
-  html body :is(a, button)[data-wd-primary]:is(:hover, :focus-visible) {
+/* Tap-target height on phones is deliberately left to the existing rule in
+   homepage-refresh.css (`.ngx .ngx-btn { min-height: 44px }`), which is what
+   the approved mobile views show. Raising it to 48px is a separate change the
+   owner has not seen yet, so it is not made here. */
+
+/* ==========================================================================
+   3. DEPTH — layered elevation on the surfaces that already exist.
+   ========================================================================== */
+
+html body main.ngx
+  :is(.ngx-svc__card, .ngx-aud__card, .ngx-steps__card, .ngx-rev__card, .ngx-pillar, .ngx-qq__panel, .ngx-af__panel, .ngx-frame) {
+  box-shadow: var(--wd-e2), var(--wd-edge);
+  transition: box-shadow var(--wd-mid), border-color var(--wd-mid), transform var(--wd-mid);
+}
+
+/* Light bands take the softer shadow and no lit edge. */
+html body main.ngx .ngx-sec--paper :is(.ngx-tiers, .ngx-steps__card, .ngx-pillar, .ngx-aud__card--paper),
+html body main.ngx .ngx-dir-card {
+  box-shadow: var(--wd-e2-l);
+  transition: box-shadow var(--wd-mid), border-color var(--wd-mid), transform var(--wd-mid);
+}
+
+/* The orange edge-light also appears on keyboard focus, at every width. */
+html body main.ngx :is(.ngx-svc__card, .ngx-aud__card, .ngx-rev__card):focus-visible {
+  box-shadow: var(--wd-e3), var(--wd-edge-strong), var(--wd-glow);
+}
+
+html body main.ngx .ngx-dir-card:focus-within,
+html body main.ngx .ngx-sec--paper .ngx-aud__card--paper:focus-visible {
+  box-shadow: var(--wd-e3-l), var(--wd-glow);
+}
+
+/* ==========================================================================
+   4. PHOTOGRAPHY — frames clip their own image so nothing around them moves.
+   ========================================================================== */
+
+html body main.ngx :is(.ngx-svc__card, .ngx-frame__in, .ngx-solar__media, .ngx-why__photo, .ngx-bc__photo) {
+  overflow: hidden;
+}
+
+html body main.ngx :is(.ngx-svc__card, .ngx-frame__in, .ngx-solar__media, .ngx-why__photo, .ngx-bc__photo) img {
+  transition: transform 0.55s var(--wd-ease), filter 0.55s var(--wd-ease);
+}
+
+/* ==========================================================================
+   5. TYPE — tighter, more deliberate display settings.
+   ========================================================================== */
+
+html body main.ngx :is(.ngx-hero__title, .ngx-h2) {
+  letter-spacing: -0.012em;
+}
+
+html body main.ngx .ngx-hero__lead,
+html body main.ngx .ngx-head__sub {
+  max-width: 58ch;
+}
+
+/* ==========================================================================
+   6. HOVER — pointer devices only. A tap on a touch screen would otherwise
+   leave the card lit and raised until the visitor taps somewhere else.
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  html body :is(a, button):is(.ngx-btn--orange, .button-orange, .btn-orange):hover,
+  html body :is(a, button)[data-wd-primary]:hover {
     background: #ff6a2b !important;
     border-color: #ff6a2b !important;
     box-shadow: var(--wd-e3), var(--wd-edge-strong);
     transform: translateY(-1px);
   }
 
-  /* ---- 2. Depth on the surfaces that already exist -------------------- */
-
-  html body main.ngx
-    :is(.ngx-svc__card, .ngx-aud__card, .ngx-steps__card, .ngx-rev__card, .ngx-pillar, .ngx-qq__panel, .ngx-af__panel, .ngx-frame),
-  html body main.ngx .ngx-dir-card {
-    box-shadow: var(--wd-e2), var(--wd-edge);
-    transition: box-shadow var(--wd-mid), border-color var(--wd-mid), transform var(--wd-mid);
-  }
-
-  /* Light bands take the softer shadow and no lit edge. */
-  html body main.ngx .ngx-sec--paper :is(.ngx-tiers, .ngx-steps__card, .ngx-pillar, .ngx-aud__card--paper),
-  html body main.ngx .ngx-dir-card {
-    box-shadow: var(--wd-e2-l);
-  }
-
-  /* The orange edge-light, on hover or keyboard focus. */
-  html body main.ngx :is(.ngx-svc__card, .ngx-aud__card, .ngx-rev__card):is(:hover, :focus-visible) {
+  html body main.ngx :is(.ngx-svc__card, .ngx-aud__card, .ngx-rev__card):hover {
     box-shadow: var(--wd-e3), var(--wd-edge-strong), var(--wd-glow);
     transform: translateY(-4px);
   }
 
-  html body main.ngx .ngx-dir-card:is(:hover, :focus-within),
-  html body main.ngx .ngx-sec--paper .ngx-aud__card--paper:is(:hover, :focus-visible) {
+  html body main.ngx .ngx-dir-card:hover,
+  html body main.ngx .ngx-sec--paper .ngx-aud__card--paper:hover {
     box-shadow: var(--wd-e3-l), var(--wd-glow);
     transform: translateY(-4px);
   }
 
-  /* ---- 3. Photography: a slow, contained zoom ------------------------- */
-
-  html body main.ngx :is(.ngx-svc__card, .ngx-frame__in, .ngx-solar__media, .ngx-why__photo, .ngx-bc__photo) {
-    overflow: hidden;
-  }
-
-  html body main.ngx :is(.ngx-svc__card, .ngx-frame__in, .ngx-solar__media, .ngx-why__photo, .ngx-bc__photo) img {
-    transition: transform 0.55s var(--wd-ease), filter 0.55s var(--wd-ease);
-  }
-
-  html body main.ngx .ngx-svc__card:is(:hover, :focus-visible) img {
+  html body main.ngx .ngx-svc__card:hover img {
     transform: scale(1.06);
     filter: saturate(1.05);
   }
-
-  /* ---- 4. Type: tighter, more deliberate display settings ------------- */
-
-  html body main.ngx :is(.ngx-hero__title, .ngx-h2) {
-    letter-spacing: -0.012em;
-  }
-
-  html body main.ngx .ngx-hero__lead,
-  html body main.ngx .ngx-head__sub {
-    max-width: 58ch;
-  }
-
-  /* ---- 5. The arrow in a card link steps forward on hover ------------- */
 
   html body main.ngx :is(.ngx-svc__link, .ngx-textlink) .ngx-arrow,
   html body main.ngx .ngx-dir-card .ngx-arrow {
@@ -144,17 +167,16 @@ html body :where(a, button, input, select, textarea, summary, [tabindex]):focus-
 }
 
 /* ==========================================================================
-   REDUCED MOTION — the depth stays, the movement goes.
+   7. REDUCED MOTION — the depth stays, the movement goes.
    ========================================================================== */
 
-@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
-  html body main.ngx :is(.ngx-svc__card, .ngx-aud__card, .ngx-rev__card):is(:hover, :focus-visible),
-  html body main.ngx .ngx-dir-card:is(:hover, :focus-within),
+@media (prefers-reduced-motion: reduce) {
+  html body main.ngx :is(.ngx-svc__card, .ngx-aud__card, .ngx-rev__card, .ngx-dir-card):is(:hover, :focus-visible, :focus-within),
   html body :is(a, button):is(.ngx-btn--orange, .button-orange, .btn-orange):is(:hover, :focus-visible) {
     transform: none;
   }
 
-  html body main.ngx .ngx-svc__card:is(:hover, :focus-visible) img {
+  html body main.ngx .ngx-svc__card:hover img {
     transform: none;
   }
 
