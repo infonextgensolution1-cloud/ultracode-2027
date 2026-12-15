@@ -71,7 +71,7 @@ LIST="$WORK/scripts/staging-files.txt"
 while IFS= read -r file; do
   [[ -z "$file" ]] && continue
   case "$file" in
-    *..*|/*|"app/(site)/"*|public/*|components/home*|components/site-header.tsx|components/PublicShell.tsx)
+    ../*|*/../*|*/..|/*|"app/(site)/"*|public/*|components/home*|components/site-header.tsx|components/PublicShell.tsx)
       echo "STOPPED: $file would change the public site. Nothing was changed."; exit 1;;
   esac
   [[ -f "$WORK/$file" ]] || { echo "STOPPED: $file is missing from the branch. Nothing was changed."; exit 1; }
