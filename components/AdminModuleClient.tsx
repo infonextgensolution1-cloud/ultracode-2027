@@ -13,7 +13,7 @@ import {
   AdminRow, adminApiConfigurationMessage, adminApiErrorMessage, billInvoiceFullAmount, convertAcceptedQuotationToJob, createAdminCustomer, createAdminRecord, createAdminSchedule,
   createCommercialDocument, createCommercialShareLink, convertEnquiryToCustomer, getAdminApiBase, getAdminApiHealthUrl, getAdminMediaDownloadUrl,
   previewWritesEnabled, readAdminCollection, readAdminCustomers, readCommercialDocument, readCommercialDocuments,
-  readInvoicePayments, recordInvoicePayment, updateAdminMediaMetadata, replaceAdminMedia, deleteAdminMedia, updateAdminStatus, updateCommercialDocumentStatus, uploadAdminMedia,
+  readInvoicePayments, recordInvoicePayment, updateAdminMediaMetadata, replaceAdminMedia, deleteAdminMedia, updateAdminStatus, updateCommercialDocumentStatus, deleteCommercialDocument, DocumentDeleteNeedsConfirmation, uploadAdminMedia,
   AdminPublishingSnapshot, cmsWritesEnabled, readAdminPublishing, saveAdminCmsDraft, requestAdminPublication, reviewAdminPublication, rollbackAdminPublication,
 } from "@/lib/admin-api";
 import { services } from "@/lib/office-site";
@@ -446,6 +446,31 @@ function InvoiceState({ row }: { row: AdminRow }) {
   </div>;
 }
 
+function DeleteDocumentAction({ row, onUpdated }: { row: AdminRow; onUpdated: () => void }) {
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState("");
+  async function remove() {
+    if (!previewWritesEnabled() || !row.id || busy) return;
+    const label = String(row.reference || "this document");
+    if (!window.confirm("Delete " + label + " permanently? This also removes its line items and cannot be undone.")) return;
+    setBusy(true); setMessage("");
+    try {
+      try { await deleteCommercialDocument(String(row.id)); }
+      catch (error) {
+        if (!(error instanceof DocumentDeleteNeedsConfirmation)) throw error;
+        if (!window.confirm(error.message + "\n\nDelete " + label + " and its payment records anyway?")) { setBusy(false); return; }
+        await deleteCommercialDocument(String(row.id), true);
+      }
+      onUpdated();
+    } catch (error) { setMessage(adminApiErrorMessage(error)); }
+    finally { setBusy(false); }
+  }
+  return <div className="mt-3">
+    <button type="button" className="button button-small button-outline button-dark-outline" onClick={remove} disabled={!previewWritesEnabled()||busy||!row.id}>{busy ? "Deleting…" : "Delete"}</button>
+    {message && <small className="inline-feedback block mt-1" role="alert">{message}</small>}
+  </div>;
+}
+
 function CommercialDocumentActions({ moduleKey, row, onUpdated, enquiries }: { moduleKey: "quotes"|"invoices"; row: AdminRow; onUpdated: () => void; enquiries: AdminRow[] }) {
   const documentComplete = Boolean(row.reference) && ["Complete","OK"].includes(String(row.integrity_status ?? "")) && Number(row.line_item_count) > 0;
   return <div className="min-w-[260px]">
@@ -462,6 +487,7 @@ function CommercialDocumentActions({ moduleKey, row, onUpdated, enquiries }: { m
       <BillFullAmountAction row={row} onUpdated={onUpdated}/>
       <InvoicePaymentsPanel row={row} onUpdated={onUpdated}/>
     </>}
+    {row.id ? <DeleteDocumentAction row={row} onUpdated={onUpdated}/> : null}
   </div>;
 }
 
