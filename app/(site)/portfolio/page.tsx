@@ -21,7 +21,7 @@ export default async function PortfolioPage() {
   return (
     <main className="ngms-projects-page bg-[#f1f0ec] text-[#111111]">
       <div className="mx-auto max-w-[1500px] px-3 py-3 sm:px-6 sm:py-6 lg:px-8">
-        <div className="overflow-hidden border border-[#222222] bg-[#f8f7f3]">
+        <div className="ngms-projects-frame overflow-hidden border border-[#222222] bg-[#f8f7f3]">
           <header className="grid grid-cols-3 border-b border-[#222222] sm:grid-cols-[1fr_auto_auto_auto]">
             <Link href="/" aria-label="NextGen home" className="flex items-center px-4 py-4 text-lg font-black tracking-[0.16em] sm:px-6">
               NextGen Solar<span className="ml-2 text-[#ed4b26]">↗</span>

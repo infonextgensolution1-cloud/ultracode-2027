@@ -21,6 +21,9 @@ import './interactions.css'
 import './homepage-refresh.css'
 import Interactions from '@/components/Interactions'
 import './buttons.css'
+// Approved design direction (Option A, "Workshop Depth"). Loaded last so it
+// refines the existing styles; see DESIGN.md.
+import './workshop-depth.css'
 
 // Solar Forge type system: Inter for body/UI, Poppins for display headings,
 // Barlow Condensed for 2027 industrial-editorial headlines (.ngx).
