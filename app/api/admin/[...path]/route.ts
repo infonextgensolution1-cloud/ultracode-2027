@@ -227,6 +227,23 @@ async function commercialDetails(id: string) {
   return { item, lines, materials, costs };
 }
 
+async function deleteCommercialDocument(id: string, input: Body, user: StaffUser, request: Request) {
+  const doc = await row("SELECT id,reference,kind,status,customer_name,amount_cents FROM documents WHERE id=? LIMIT 1",[id]);
+  if (!doc) return {status:404,body:{error:"Document not found."}};
+  const label = `${String(doc.kind).toLowerCase()} ${String(doc.reference||id)}`;
+  const linkedJob = await row("SELECT id,reference FROM jobs WHERE source_document_id=? LIMIT 1",[id]);
+  if (linkedJob) return {status:409,body:{error:`Cannot delete ${label}: job ${String(linkedJob.reference||linkedJob.id)} was created from it. Delete that job first.`}};
+  const payments = await rows("SELECT id,amount_cents,method,paid_at,reference FROM invoice_payments WHERE document_id=?",[id]);
+  if (payments.length && input.confirm_payments !== true) {
+    const paid = payments.reduce((sum,p)=>sum+Number(p.amount_cents||0),0);
+    return {status:409,body:{error:`${label} has ${payments.length} recorded payment(s) totalling R${(paid/100).toFixed(2)}. Confirm to delete the payments with it.`,requires_confirmation:true,payment_count:payments.length,paid_cents:paid}};
+  }
+  const lines = await rows("SELECT description,quantity,unit,unit_price_cents,line_total_cents FROM document_lines WHERE document_id=? ORDER BY sort_order",[id]);
+  // Linked invoices and claims keep their own records; the foreign keys clear their link to this document.
+  await execute("DELETE FROM documents WHERE id=?",[id]);
+  await audit(user,request,"delete",String(doc.kind).toLowerCase(),id,{snapshot:doc,lines,payments});
+  return {status:200,body:{deleted:true}};
+}
 async function updateDocumentStatus(id: string, status: string, user: StaffUser, request: Request) {
   const allowed = ["Draft","Sent","Expired","Overdue","Cancelled","Paid"];
   if (!allowed.includes(status)) throw new Error("Accepted and declined quotation decisions must be recorded through the customer's one-use link.");
@@ -461,7 +478,7 @@ async function updateOperationStatus(category:string,id:string,status:string,use
 async function handleAdmin(request: Request, path: string[], user: StaffUser): Promise<NextResponse> {
   const method = request.method.toUpperCase();
   const [resource, id, action, extraId] = path;
-  const input = method === "POST" || method === "PATCH" || method === "PUT" ? await bodyOf(request) : {};
+  const input = method === "POST" || method === "PATCH" || method === "PUT" || method === "DELETE" ? await bodyOf(request) : {};
 
   const centre = await handleCommandCentre(request, method, path, input, user);
   if (centre) return centre as NextResponse;
@@ -773,6 +790,10 @@ function safeSlideUrl(value:string):string {
     if (id && !action && method === "GET") {
       const detail = await commercialDetails(id);
       return detail ? send(detail) : send({error:"Document not found."},404);
+    }
+    if (id && !action && method === "DELETE") {
+      const result = await deleteCommercialDocument(id,input,user,request);
+      return send(result.body,result.status);
     }
     if (id && action === "status" && method === "PATCH") {
       const saved = await updateDocumentStatus(id,text(input.status,30),user,request);
