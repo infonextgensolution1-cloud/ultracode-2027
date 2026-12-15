@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { executeOn, row, rows, transaction } from "@/lib/server/db";
 import { assertSameOrigin } from "@/lib/server/auth";
 import { createStageInvoice, ensureJob } from "@/lib/server/billing";
+import { logEnquiryActivity } from "@/lib/server/enquiry-crm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -140,11 +141,13 @@ export async function POST(request: Request, context: Context) {
         job = await ensureJob(connection, String(link.document_id), link);
         await createStageInvoice(connection, String(link.document_id), "deposit");
         if (link.enquiry_id) {
-          await executeOn(connection, "UPDATE enquiries SET status='Converted' WHERE id=?", [link.enquiry_id]);
+          await executeOn(connection, "UPDATE enquiries SET status='Won',next_step='',next_step_at=NULL WHERE id=?", [link.enquiry_id]);
+          await logEnquiryActivity(String(link.enquiry_id), "quote_decision", "Customer accepted the quote online. A job was created.", null, null, connection);
         }
       } else if (link.enquiry_id) {
         await executeOn(connection, "UPDATE documents SET status='Declined' WHERE id=?", [link.document_id]);
-        await executeOn(connection, "UPDATE enquiries SET status='Closed' WHERE id=?", [link.enquiry_id]);
+        await executeOn(connection, "UPDATE enquiries SET status='Lost',next_step='Ask why the quote was declined',next_step_at=NULL WHERE id=?", [link.enquiry_id]);
+        await logEnquiryActivity(String(link.enquiry_id), "quote_decision", "Customer declined the quote online.", null, null, connection);
       } else {
         await executeOn(connection, "UPDATE documents SET status='Declined' WHERE id=?", [link.document_id]);
       }

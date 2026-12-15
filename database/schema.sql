@@ -993,3 +993,18 @@ CREATE TABLE IF NOT EXISTS site_events (
   KEY idx_site_events_source (event_day, source)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT IGNORE INTO schema_migrations (version) VALUES ('011_site_events');
+
+-- Enquiries CRM, phase 1: one timeline per enquiry (notes, calls, WhatsApp, stage changes).
+CREATE TABLE IF NOT EXISTS enquiry_activity (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  enquiry_id CHAR(36) NOT NULL,
+  kind VARCHAR(30) NOT NULL,
+  body TEXT NULL,
+  media_id CHAR(36) NULL,
+  created_by CHAR(36) NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_enquiry_activity (enquiry_id,created_at),
+  CONSTRAINT fk_enquiry_activity_enquiry FOREIGN KEY (enquiry_id) REFERENCES enquiries(id) ON DELETE CASCADE,
+  CONSTRAINT fk_enquiry_activity_staff FOREIGN KEY (created_by) REFERENCES staff_users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO schema_migrations (version) VALUES ('012_enquiry_crm');

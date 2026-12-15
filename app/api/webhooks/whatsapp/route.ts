@@ -3,6 +3,7 @@ import { after, NextResponse } from "next/server";
 import { sendEnquiryAlert } from "@/lib/server/notify";
 import { normaliseZaPhone, sendWhatsAppText } from "@/lib/server/whatsapp";
 import { recordIncomingMessage } from "@/lib/server/whatsapp-intake";
+import { logEnquiryActivity } from "@/lib/server/enquiry-crm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -88,10 +89,14 @@ export async function POST(request: Request) {
         processed++;
 
         after(async () => {
-          await Promise.all([
+          const [sent] = await Promise.all([
             result.reply ? sendWhatsAppText(phone, result.reply) : null,
             result.alert ? sendEnquiryAlert(result.alert) : null,
           ]);
+          // Show the automatic reply on the enquiry's timeline once WhatsApp has accepted it.
+          if (sent?.sent && result.reply && result.enquiryId) {
+            await logEnquiryActivity(result.enquiryId, "auto_reply", result.reply).catch(() => undefined);
+          }
         });
       }
     }
