@@ -139,7 +139,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AttributionTracker />
         <SiteAnalytics />
         <Interactions />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(hours, gbp)) }} />
+        {/* Escape "<" so review text from Google can never close this script tag and run as script. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(hours, gbp)).replace(/</g, '\\u003c') }} />
         <SiteHeader hours={hoursLabel(hours)} />
         <div id="main-content" tabIndex={-1} className="outline-none">
           {children}
@@ -199,7 +200,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </footer>
         <a data-site-marketing href={WHATSAPP_URL} aria-label="WhatsApp NextGen — start a chat" target="_blank" rel="noopener noreferrer" className="hidden sm:flex fixed z-50 items-center justify-center h-16 w-16 sm:h-[5.5rem] sm:w-[5.5rem] rounded-full border border-orange bg-jet shadow-[0_0_0_1px_rgba(255,106,0,0.25),0_8px_28px_rgba(0,0,0,0.45)] transition-transform duration-200 hover:scale-105 hover:shadow-[0_0_20px_rgba(255,106,0,0.18)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange" style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom))', right: 'calc(1rem + env(safe-area-inset-right))' }}>
-          <WhatsAppIcon className="h-10 w-10 text-[#B7FF00] drop-shadow-[0_0_8px_rgba(183,255,0,0.8)]" />
+          <WhatsAppIcon className="h-10 w-10 text-[#25D366] drop-shadow-[0_0_8px_rgba(37,211,102,0.8)]" />
         </a>
         <div className="sm:hidden fixed inset-x-0 bottom-0 z-50 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] bg-jet/95 backdrop-blur-xl border-t border-darkgrey" data-site-marketing>
           <div className="grid grid-cols-[1fr_auto] gap-2">

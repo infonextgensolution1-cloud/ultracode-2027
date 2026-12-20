@@ -1,6 +1,6 @@
 import "server-only";
 import { execFile } from "node:child_process";
-import { mkdir, utimes, writeFile, readFile } from "node:fs/promises";
+import { mkdir, utimes, writeFile, readFile, open, rm, cp, stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
@@ -9,6 +9,52 @@ const execFileAsync = promisify(execFile);
 export const ULTRACODE_REPO_URL = "https://github.com/infonextgensolution1-cloud/ultracode-2027.git";
 
 const STATUS_FILE = path.join(process.cwd(), "tmp", "last-deploy.json");
+const LOCK_FILE = path.join(process.cwd(), "tmp", "deploy.lock");
+const NEXT_DIR = path.join(process.cwd(), ".next");
+const NEXT_BACKUP_DIR = path.join(process.cwd(), ".next.previous");
+// A deploy that has held the lock longer than this is treated as crashed.
+const LOCK_STALE_MS = 30 * 60 * 1000;
+
+/**
+ * Takes an exclusive deploy lock. Two deploys at once (a webhook redelivery, a push
+ * landing while the admin button runs) would run `npm ci` and `next build` over the
+ * same node_modules and .next and corrupt both.
+ */
+async function acquireDeployLock(): Promise<() => Promise<void>> {
+  await mkdir(path.dirname(LOCK_FILE), { recursive: true });
+  const claim = () => JSON.stringify({ pid: process.pid, at: new Date().toISOString() });
+  try {
+    const handle = await open(LOCK_FILE, "wx");
+    await handle.writeFile(claim(), "utf8");
+    await handle.close();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    let heldSince = 0;
+    try {
+      const held = JSON.parse(await readFile(LOCK_FILE, "utf8")) as { at?: string };
+      heldSince = held.at ? Date.parse(held.at) : 0;
+    } catch {
+      heldSince = 0;
+    }
+    if (heldSince && Date.now() - heldSince < LOCK_STALE_MS) {
+      throw new Error("A deployment is already running. Wait for it to finish before starting another.");
+    }
+    // The previous holder crashed or timed out; take the lock over.
+    await writeFile(LOCK_FILE, claim(), "utf8");
+  }
+  return async () => {
+    await rm(LOCK_FILE, { force: true }).catch(() => undefined);
+  };
+}
+
+async function exists(target: string): Promise<boolean> {
+  try {
+    await stat(target);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 async function runCmd(cmd: string, args: string[], timeoutMs = 240_000): Promise<string> {
   const { stdout, stderr } = await execFileAsync(cmd, args, {
@@ -59,6 +105,24 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
     steps.push({ step: label, ok: true, detail: out.slice(-500) });
   };
 
+  let releaseLock: (() => Promise<void>) | null = null;
+  try {
+    releaseLock = await acquireDeployLock();
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : "Could not take the deployment lock.";
+    return {
+      ok: false,
+      trigger: opts?.trigger || "manual",
+      started_at: startedAt,
+      completed_at: new Date().toISOString(),
+      error: msg,
+      steps: [{ step: "Take deployment lock", ok: false, detail: msg }],
+    };
+  }
+
+  // The commit to return to if this deploy fails part-way.
+  const previousCommit = await runCmd("git", ["rev-parse", "HEAD"], 10_000).catch(() => "");
+
   try {
     if (opts?.switchToUltracode !== false) {
       await step("Set origin to ultracode-2027", async () => {
@@ -80,14 +144,35 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
     );
 
     if (process.env.DB_HOST && process.env.DB_NAME && process.env.DB_USER) {
+      // Always back up before touching the schema. README tells a human to do this;
+      // the webhook and the admin button are the paths that actually get used.
+      await step("Back up database and media", () =>
+        runCmd("bash", [path.join(process.cwd(), "scripts", "backup.sh")], 300_000),
+      );
       await step("Apply additive database migrations", () =>
         runCmd("npm", ["run", "db:migrate"], 60_000),
       );
     }
 
+    // Keep the last good build so a failed build can be put back.
+    await step("Snapshot current build", async () => {
+      if (!(await exists(NEXT_DIR))) return "No existing .next to snapshot";
+      await rm(NEXT_BACKUP_DIR, { recursive: true, force: true });
+      await cp(NEXT_DIR, NEXT_BACKUP_DIR, { recursive: true });
+      return "Copied .next to .next.previous";
+    });
+
     await step("Build production Next.js bundle", () =>
       runCmd("npm", ["run", "build"], 300_000),
     );
+
+    // A build can exit non-zero late or leave a partial directory; refuse to restart on one.
+    await step("Verify build output", async () => {
+      if (!(await exists(path.join(NEXT_DIR, "BUILD_ID")))) {
+        throw new Error("Build finished but .next/BUILD_ID is missing, so the bundle is incomplete.");
+      }
+      return "Found .next/BUILD_ID";
+    });
 
     await step("Restart Phusion Passenger (tmp/restart.txt)", async () => {
       const tmpDir = path.join(process.cwd(), "tmp");
@@ -99,6 +184,7 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
       return "Touched tmp/restart.txt";
     });
 
+    await rm(NEXT_BACKUP_DIR, { recursive: true, force: true }).catch(() => undefined);
     const newCommit = await runCmd("git", ["rev-parse", "--short", "HEAD"], 10_000).catch(() => "unknown");
     const summary = {
       ok: true,
@@ -114,6 +200,32 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
   } catch (error) {
     const msg = error instanceof Error ? error.message : "Deployment step failed.";
     steps.push({ step: "error", ok: false, detail: msg.slice(-600) });
+
+    // Put the last good code and build back, so the next Passenger restart boots a
+    // working site instead of the half-written .next this failure left behind.
+    try {
+      if (previousCommit) await runCmd("git", ["reset", "--hard", previousCommit], 30_000);
+      if (await exists(NEXT_BACKUP_DIR)) {
+        await rm(NEXT_DIR, { recursive: true, force: true });
+        await cp(NEXT_BACKUP_DIR, NEXT_DIR, { recursive: true });
+        await rm(NEXT_BACKUP_DIR, { recursive: true, force: true }).catch(() => undefined);
+      }
+      const tmpDir = path.join(process.cwd(), "tmp");
+      await mkdir(tmpDir, { recursive: true });
+      const restartFile = path.join(tmpDir, "restart.txt");
+      const now = new Date();
+      await writeFile(restartFile, now.toISOString() + "\n", "utf8");
+      await utimes(restartFile, now, now).catch(() => undefined);
+      steps.push({
+        step: "Roll back to previous build",
+        ok: true,
+        detail: previousCommit ? `Restored commit ${previousCommit.slice(0, 7)} and its build` : "Restored previous build",
+      });
+    } catch (rollbackError) {
+      const rollbackMsg = rollbackError instanceof Error ? rollbackError.message : "Rollback failed.";
+      steps.push({ step: "Roll back to previous build", ok: false, detail: rollbackMsg.slice(-400) });
+    }
+
     const summary = {
       ok: false,
       trigger: opts?.trigger || "manual",
@@ -125,5 +237,7 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
     await mkdir(path.dirname(STATUS_FILE), { recursive: true }).catch(() => undefined);
     await writeFile(STATUS_FILE, JSON.stringify(summary, null, 2), "utf8").catch(() => undefined);
     return summary;
+  } finally {
+    if (releaseLock) await releaseLock();
   }
 }

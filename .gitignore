@@ -6,3 +6,7 @@ out
 *.tsbuildinfo
 private-media
 tmp
+
+# Deploy lock and previous-build snapshot (created by lib/server/deploy.ts)
+tmp/deploy.lock
+.next.previous/

@@ -37,6 +37,10 @@ html body :where(a, button, input, select, textarea, summary, [tabindex]):focus-
 
 /* ==========================================================================
    2. ORANGE BUTTONS — approved contrast fix.
+   The .btn-quote family is included because it is the main call to action on
+   the service, suburb and area pages; without it those pages showed a lime
+   button, against the black/white/orange rule. WhatsApp links keep their own
+   green treatment from buttons.css, whose selectors outrank these.
    White on #ff5514 measures 3.2:1, under the 4.5:1 AA threshold. Near-black
    text on the same orange measures 6.2:1 and keeps the brand colour exactly.
    ========================================================================== */
@@ -44,6 +48,10 @@ html body :where(a, button, input, select, textarea, summary, [tabindex]):focus-
 html body :is(a, button).ngx-btn--orange,
 html body :is(a, button).button-orange,
 html body :is(a, button).btn-orange,
+html body :is(a, button).btn-quote,
+html body :is(a, button).btn-quote-popup,
+html body :is(a, button).btn-quote-hero,
+html body :is(a, button).btn-glow,
 html body :is(a, button)[data-wd-primary] {
   background: #ff5514 !important;
   border-color: #ff5514 !important;
@@ -55,6 +63,10 @@ html body :is(a, button)[data-wd-primary] {
 html body :is(a, button).ngx-btn--orange svg,
 html body :is(a, button).button-orange svg,
 html body :is(a, button).btn-orange svg,
+html body :is(a, button).btn-quote svg,
+html body :is(a, button).btn-quote-popup svg,
+html body :is(a, button).btn-quote-hero svg,
+html body :is(a, button).btn-glow svg,
 html body :is(a, button)[data-wd-primary] svg {
   color: #0a0b0d !important;
 }
@@ -62,6 +74,10 @@ html body :is(a, button)[data-wd-primary] svg {
 html body :is(a, button).ngx-btn--orange:focus-visible,
 html body :is(a, button).button-orange:focus-visible,
 html body :is(a, button).btn-orange:focus-visible,
+html body :is(a, button).btn-quote:focus-visible,
+html body :is(a, button).btn-quote-popup:focus-visible,
+html body :is(a, button).btn-quote-hero:focus-visible,
+html body :is(a, button).btn-glow:focus-visible,
 html body :is(a, button)[data-wd-primary]:focus-visible {
   background: #ff6a2b !important;
   border-color: #ff6a2b !important;

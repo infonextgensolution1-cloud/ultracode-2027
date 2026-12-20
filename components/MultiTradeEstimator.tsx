@@ -563,7 +563,7 @@ export default function MultiTradeEstimator() {
             )}
 
             {estimate.promoDiscount > 0 && (
-              <div className="flex items-center justify-between text-xs font-semibold text-[#B7FF00]">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#ff5514]">
                 <span>First-booking promo (NGX10 · 10% off)</span>
                 <span>-{rand(estimate.promoDiscount)}</span>
               </div>
@@ -631,7 +631,7 @@ export default function MultiTradeEstimator() {
 
             {error && <p className="text-xs font-semibold text-orange">{error}</p>}
             {submittedRef && (
-              <p className="text-xs font-semibold text-[#B7FF00]">
+              <p className="text-xs font-semibold text-[#ff5514]">
                 Estimate saved (Ref: {submittedRef}). Send a quick photo in WhatsApp so we can confirm your exact fixed price!
               </p>
             )}

@@ -123,7 +123,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
   return (
     <main className="ngx">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd).replace(/</g, '\\u003c') }} />
       <section className="ngx-subhero" aria-labelledby="ngx-sd-title">
         {image && (
           <div className="ngx-subhero__bg" aria-hidden="true">

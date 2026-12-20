@@ -155,8 +155,14 @@ export function assertSameOrigin(request: Request): void {
 }
 
 export function requestIpHash(request: Request): string {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
-    || request.headers.get("x-real-ip")
+  // Take the LAST x-forwarded-for entry, not the first. Apache/Passenger appends the real client
+  // address to whatever the caller sent, so the first entry is caller-controlled: rotating it gave
+  // unlimited password guesses against the login brake and unlimited public enquiry submissions.
+  // The last entry is the one our own proxy added and cannot be spoofed from outside.
+  const forwarded = request.headers.get("x-forwarded-for");
+  const hops = forwarded?.split(",").map(part => part.trim()).filter(Boolean) ?? [];
+  const ip = hops[hops.length - 1]
+    || request.headers.get("x-real-ip")?.trim()
     || "unknown";
   return createHmac("sha256", secret()).update(ip).digest("hex");
 }

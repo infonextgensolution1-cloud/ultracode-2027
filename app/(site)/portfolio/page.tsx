@@ -109,14 +109,13 @@ export default async function PortfolioPage() {
             ) : (
               <div className="grid min-h-[260px] items-center border border-dashed border-[#aaa9a3] bg-[#f8f7f3] px-6 py-12 text-center">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ed4b26]">{featured ? "One photo published" : "No project photos published"}</p>
-                  <h3 className="mt-3 text-2xl font-black uppercase leading-tight tracking-[-0.05em] sm:text-3xl">{featured ? "More project photographs are coming." : "Your real project photographs belong here."}</h3>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ed4b26]">Projects coming soon</p>
+                  <h3 className="mt-3 text-2xl font-black uppercase leading-tight tracking-[-0.05em] sm:text-3xl">More project photographs are coming.</h3>
                   <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#555555]">
-                    Upload job photographs in Admin → Media Library using the “Project photo” category, then assign them in Admin → Website Images → “12 portfolio project photos”. Assigned images appear here automatically.
+                    We are busy photographing our latest work across the Helderberg. In the meantime, send us a photo of your job and we will come back to you with a quote.
                   </p>
                   <div className="mt-6 flex flex-wrap justify-center gap-3">
-                    <Link href="/admin/media-library" className="inline-flex min-h-11 items-center bg-[#111111] px-4 py-3 text-xs font-bold uppercase tracking-wide text-white hover:bg-[#333333]">Open Media Library ↗</Link>
-                    <Link href="/admin/website-images" className="inline-flex min-h-11 items-center border border-[#111111] px-4 py-3 text-xs font-bold uppercase tracking-wide text-[#111111] hover:bg-[#ed4b26]">Assign Portfolio Photos ↗</Link>
+                    <Link href="/contact" className="inline-flex min-h-11 items-center bg-[#111111] px-4 py-3 text-xs font-bold uppercase tracking-wide text-white hover:bg-[#333333]">Request a quote ↗</Link>
                   </div>
                 </div>
               </div>
