@@ -144,11 +144,16 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
     );
 
     if (process.env.DB_HOST && process.env.DB_NAME && process.env.DB_USER) {
-      // Always back up before touching the schema. README tells a human to do this;
-      // the webhook and the admin button are the paths that actually get used.
-      await step("Back up database and media", () =>
-        runCmd("bash", [path.join(process.cwd(), "scripts", "backup.sh")], 300_000),
-      );
+      // Back up before touching the schema. README tells a human to do this; the webhook
+      // and the admin button are the paths that actually get used. scripts/backup.sh needs
+      // BACKUP_DIR and MEDIA_ROOT as well as DB_*; if those are not set we record a loud
+      // warning and carry on rather than blocking every deploy on a missing variable.
+      await step("Back up database and media", async () => {
+        if (!process.env.BACKUP_DIR?.trim() || !process.env.MEDIA_ROOT?.trim()) {
+          return "SKIPPED - no backup taken. Set BACKUP_DIR and MEDIA_ROOT so migrations run against a backed-up database.";
+        }
+        return runCmd("bash", [path.join(process.cwd(), "scripts", "backup.sh")], 300_000);
+      });
       await step("Apply additive database migrations", () =>
         runCmd("npm", ["run", "db:migrate"], 60_000),
       );
