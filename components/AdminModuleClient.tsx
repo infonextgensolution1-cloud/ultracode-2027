@@ -487,7 +487,7 @@ function CommercialDocumentActions({ moduleKey, row, onUpdated, enquiries }: { m
       <BillFullAmountAction row={row} onUpdated={onUpdated}/>
       <InvoicePaymentsPanel row={row} onUpdated={onUpdated}/>
     </>}
-    {row.id ? <DeleteDocumentAction row={row} onUpdated={onUpdated}/> : null}
+    {row.id && row.status === "Draft" ? <DeleteDocumentAction row={row} onUpdated={onUpdated}/> : null}
   </div>;
 }
 
