@@ -10,12 +10,28 @@ set -euo pipefail
 BRANCH="${1:?Give the branch name, for example feat/enquiries-crm-phase1}"
 APP="$HOME/domains/staging.getmaintenance.co.za/ngms-v4-app/ngms-main"
 VENV="$HOME/nodevenv/domains/staging.getmaintenance.co.za/ngms-v4-app/ngms-main/22/bin/activate"
+LIVE_APP="$HOME/domains/nextgen.getmaintenance.co.za/ngms-app"
 LIVE_DB="getmaint_ngms_staging" # the live site's database, despite its name
 STAMP="$(date +%Y%m%d-%H%M)"
 WORK="$HOME/builds/stage-$STAMP"
 
 [[ "$BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "STOPPED: odd branch name."; exit 1; }
 [[ -d "$APP" && -f "$VENV" ]] || { echo "STOPPED: staging app folder or Node 22 not found."; exit 1; }
+
+echo "==> Checking that staging is its own app, separate from the live site"
+if [[ -e "$LIVE_APP" && "$(readlink -f "$APP")" == "$(readlink -f "$LIVE_APP")" ]]; then
+  echo "STOPPED: the staging folder is the live app's folder. Nothing was changed."; exit 1
+fi
+STAGING_ROOT="$(sed -n 's/^PassengerAppRoot "\(.*\)"$/\1/p' "$HOME/domains/staging.getmaintenance.co.za/public_html/.htaccess" 2>/dev/null | head -1)"
+if [[ "$(readlink -f "${STAGING_ROOT:-/nonexistent}")" != "$(readlink -f "$APP")" ]]; then
+  echo "STOPPED: staging.getmaintenance.co.za does not run from $APP. Nothing was changed."; exit 1
+fi
+for site in nextgensolarmaintenance.co.za nextgen.getmaintenance.co.za; do
+  root="$(sed -n 's/^PassengerAppRoot "\(.*\)"$/\1/p' "$HOME/domains/$site/public_html/.htaccess" 2>/dev/null | head -1)"
+  if [[ -n "$root" && "$(readlink -f "$root")" == "$(readlink -f "$APP")" ]]; then
+    echo "STOPPED: the live site $site runs from the staging folder. Nothing was changed."; exit 1
+  fi
+done
 
 echo "==> Reading the staging app's database settings"
 DB_SETTINGS="$(python3 - "$APP" <<'PY'
@@ -42,14 +58,28 @@ walk(data, [])
 for key in ("DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"):
     if found.get(key):
         print(f"export {key}={shlex.quote(str(found[key]))}")
+live = set()
+def walk_live(node, trail):
+    if isinstance(node, dict):
+        env = node.get("env_vars")
+        here = " ".join(trail + [str(v) for v in node.values() if isinstance(v, str)])
+        if isinstance(env, dict) and "staging.getmaintenance.co.za" not in here and env.get("DB_NAME"):
+            live.add(str(env["DB_NAME"]))
+        for key, value in node.items():
+            walk_live(value, trail + [str(key)])
+    elif isinstance(node, list):
+        for value in node:
+            walk_live(value, trail)
+walk_live(data, [])
+print(f"export OTHER_APP_DBS={shlex.quote(' '.join(sorted(live)))}")
 PY
 )"
 eval "$DB_SETTINGS"
 if [[ -z "${DB_NAME:-}" || -z "${DB_USER:-}" ]]; then
   echo "STOPPED: no database is set for the staging app. Nothing was changed."; exit 1
 fi
-if [[ "$DB_NAME" == "$LIVE_DB" ]]; then
-  echo "STOPPED: staging points at the live database ($DB_NAME). Nothing was changed."; exit 1
+if [[ "$DB_NAME" == "$LIVE_DB" || " ${OTHER_APP_DBS:-} " == *" $DB_NAME "* ]]; then
+  echo "STOPPED: staging uses the same database as the live site ($DB_NAME). Nothing was changed."; exit 1
 fi
 echo "    staging database: $DB_NAME"
 
