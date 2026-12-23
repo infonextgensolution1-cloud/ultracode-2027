@@ -1,6 +1,7 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { execute, row, rows } from "@/lib/server/db";
+import { DriveError, driveErrorCode, driveErrorText, neverConnected } from "@/lib/drive-errors";
 import { readMediaBytes } from "@/lib/server/media";
 import { baseName, jobNumber, monthPath, serviceOf } from "@/lib/naming";
 
@@ -44,13 +45,23 @@ export function authUrl(request: Request, state: string): string {
   return "https://accounts.google.com/o/oauth2/v2/auth?" + params;
 }
 
-async function tokenRequest(body: Record<string, string>): Promise<Record<string, string>> {
-  const response = await fetch(TOKEN_URL, {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID || "", client_secret: process.env.GOOGLE_CLIENT_SECRET || "", ...body }),
-  });
+async function tokenRequest(body: Record<string, string>, attempts = 1): Promise<Record<string, string>> {
+  let response: Response;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      response = await fetch(TOKEN_URL, {
+        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID || "", client_secret: process.env.GOOGLE_CLIENT_SECRET || "", ...body }),
+      });
+      break;
+    } catch (error) {
+      // A sign-in code works once, so only repeat when Google was never reached.
+      if (attempt >= attempts || !neverConnected(error)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+    }
+  }
   const data = await response.json().catch(() => ({})) as Record<string, string>;
-  if (!response.ok) throw new Error("Google refused the sign-in (" + (data.error_description || data.error || response.status) + ").");
+  if (!response.ok) throw new DriveError("google-" + (data.error || response.status), "Google refused the sign-in (" + (data.error_description || data.error || response.status) + ").");
   return data;
 }
 
@@ -73,13 +84,13 @@ export async function api(path: string, init: RequestInit = {}, upload = false):
     try {
       response = await fetch(base + path, { ...init, headers: { Authorization: "Bearer " + await accessToken(), ...(init.headers || {}) } });
     } catch (error) {
-      if (create || attempt >= 3) throw error;
+      if ((create && !neverConnected(error)) || attempt >= 3) throw error;
       await pause(); continue;
     }
     // A create is only repeated when Google refused it outright, so nothing is filed twice.
     if (attempt < 3 && (response.status === 429 || response.status === 503 || (!create && response.status >= 500))) { await pause(); continue; }
     const data = await response.json().catch(() => ({})) as Record<string, unknown>;
-    if (!response.ok) throw new Error("Google Drive error: " + String((data.error as Record<string, unknown> | undefined)?.message || response.status));
+    if (!response.ok) throw new DriveError("drive-" + response.status, "Google Drive error: " + String((data.error as Record<string, unknown> | undefined)?.message || response.status));
     return data;
   }
 }
@@ -111,8 +122,8 @@ export async function ensurePath(segments: string[]): Promise<{ folderId: string
 }
 
 export async function completeConnection(code: string, redirect: string, userId: string): Promise<string> {
-  const data = await tokenRequest({ grant_type: "authorization_code", code, redirect_uri: redirect });
-  if (!data.refresh_token) throw new Error("Google did not return a long-lived sign-in. Remove NextGen Solar Admin at myaccount.google.com/permissions and connect again.");
+  const data = await tokenRequest({ grant_type: "authorization_code", code, redirect_uri: redirect }, 3);
+  if (!data.refresh_token) throw new DriveError("no-long-sign-in", "Google did not return a long-lived sign-in. Remove NextGen Solar Admin at myaccount.google.com/permissions and connect again.");
   cached = { token: data.access_token, expires: Date.now() + Number(data.expires_in || 3000) * 1000 };
   const profile = await fetch(API_ROOT + "/oauth2/v2/userinfo", { headers: { Authorization: "Bearer " + data.access_token } })
     .then(r => r.json()).catch(() => ({})) as Record<string, string>;
@@ -215,7 +226,8 @@ export async function fileMedia(mediaId: string): Promise<{ ok: boolean; path?: 
     if (place.shortcut) await ensureShortcut(driveId, place.name, place.shortcut).catch(error => console.error("Drive shortcut failed", error));
     return { ok: true, path: folder.text };
   } catch (error) {
-    const message = (error instanceof Error ? error.message : "Upload failed.").slice(0, 480);
+    const code = driveErrorCode(error);
+    const message = (code.startsWith("network-") ? driveErrorText(code) : error instanceof Error ? error.message : "Upload failed.").slice(0, 480);
     await execute(
       `INSERT INTO drive_files (id,media_id,status,error_text) VALUES (UUID(),?,'Failed',?)
        ON DUPLICATE KEY UPDATE status='Failed',error_text=VALUES(error_text),synced_at=CURRENT_TIMESTAMP`, [mediaId, message]).catch(() => undefined);

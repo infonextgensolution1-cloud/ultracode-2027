@@ -6,6 +6,7 @@ import { handleClaims } from "@/lib/server/claims";
 import { handleImports } from "@/lib/server/imports";
 import { nextQuoteReference } from "@/lib/server/numbering";
 import { invoiceReference } from "@/lib/naming";
+import { driveErrorCode } from "@/lib/drive-errors";
 import { fileDocument } from "@/lib/server/drive-documents";
 import { authUrl, completeConnection, driveConfigured, driveStatus, fileAllPending, fileMedia, fileMediaQuietly, redirectUri } from "@/lib/server/drive";
 import { billFullAmount, createStageInvoice, ensureJob } from "@/lib/server/billing";
@@ -520,7 +521,7 @@ async function handleAdmin(request: Request, path: string[], user: StaffUser): P
       const done = (flag: string) => { const r = NextResponse.redirect(redirectUri(request).replace("/api/admin/drive/callback", "/admin/files?" + flag)); r.cookies.set("ngms_drive_state", "", { maxAge: 0, path: "/" }); return r; };
       if (url.searchParams.get("error") || !expected || expected !== url.searchParams.get("state") || !url.searchParams.get("code")) return done("drive=cancelled");
       if (!["owner","admin"].includes(user.role)) return done("drive=denied");
-      try { await completeConnection(String(url.searchParams.get("code")), redirectUri(request), user.id); } catch (error) { return done("drive_error=" + encodeURIComponent(error instanceof Error ? error.message : "failed")); }
+      try { await completeConnection(String(url.searchParams.get("code")), redirectUri(request), user.id); } catch (error) { console.error("Google Drive connection failed", error); return done("drive_error=" + driveErrorCode(error)); }
       await audit(user,request,"connect","drive","1");
       return done("drive=connected");
     }
