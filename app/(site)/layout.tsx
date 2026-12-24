@@ -21,6 +21,7 @@ import './interactions.css'
 import './homepage-refresh.css'
 import Interactions from '@/components/Interactions'
 import './buttons.css'
+import './homepage-v3.css'
 // Approved design direction (Option A, "Workshop Depth"). Loaded last so it
 // refines the existing styles; see DESIGN.md.
 import './workshop-depth.css'
