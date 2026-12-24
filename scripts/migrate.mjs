@@ -67,6 +67,8 @@ try {
   if (!await index("enquiries", "idx_enquiries_next_step")) {
     await connection.query("ALTER TABLE enquiries ADD KEY idx_enquiries_next_step (status,next_step_at)");
   }
+  // Completion report: numbered before/after pairs (1 to 3) on a job's photos. NULL means a loose job photo.
+  if (!await column("job_photos", "pair_no")) await connection.query("ALTER TABLE job_photos ADD COLUMN pair_no TINYINT NULL");
   // Seven pipeline stages: the old names Converted and Closed become Won and Lost.
   await connection.query("UPDATE enquiries SET status='Won' WHERE status='Converted'");
   await connection.query("UPDATE enquiries SET status='Lost' WHERE status='Closed'");

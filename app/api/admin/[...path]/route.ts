@@ -723,25 +723,35 @@ function safeSlideUrl(value:string):string {
   if (resource === "jobs" && id && action === "photos") {
     if (!(await row("SELECT id FROM jobs WHERE id=?",[id]))) return send({error:"Job not found."},404);
     if (!extraId && method === "GET") {
-      const photos=await rows("SELECT jp.id,jp.stage,jp.media_id,m.original_name FROM job_photos jp JOIN media_assets m ON m.id=jp.media_id WHERE jp.job_id=? ORDER BY jp.created_at",[id]);
+      const photos=await rows("SELECT jp.id,jp.stage,jp.pair_no,jp.media_id,m.original_name FROM job_photos jp JOIN media_assets m ON m.id=jp.media_id WHERE jp.job_id=? ORDER BY jp.created_at",[id]);
       return send({items:photos.map(photo=>({...photo,url:"/api/admin/media/"+encodeURIComponent(String(photo.media_id))+"/file"}))});
     }
     if (!extraId && method === "POST") {
       const form = await request.formData();
       const file = form.get("file"), stage = String(form.get("stage") ?? "");
+      const pairRaw = form.get("pair");
+      const pair = pairRaw === null || String(pairRaw) === "" ? null : Number(pairRaw);
       if (!["before","after"].includes(stage)) return send({error:"Choose before or after."},400);
+      if (pair !== null && ![1,2,3].includes(pair)) return send({error:"Choose completion pair 1, 2 or 3."},400);
       if (!(file instanceof File) || !file.type.startsWith("image/")) return send({error:"Attach a photo."},400);
       const media = await saveMedia(file,user,"Job photo");
       const photoId = randomUUID();
+      // A completion report slot holds one photo, so a new upload replaces the one already in it.
+      const replaced = pair === null ? [] : await rows("SELECT id,media_id FROM job_photos WHERE job_id=? AND stage=? AND pair_no=?",[id,stage,pair]);
       try {
-        await execute("INSERT INTO job_photos (id,job_id,media_id,stage) VALUES (?,?,?,?)",[photoId,id,media.id,stage]);
+        await execute("INSERT INTO job_photos (id,job_id,media_id,stage,pair_no) VALUES (?,?,?,?,?)",[photoId,id,media.id,stage,pair]);
       } catch (error) {
         await removeMedia(String(media.id));
         throw error;
       }
+      for (const old of replaced) {
+        await execute("DELETE FROM job_photos WHERE id=?",[old.id]);
+        const used=await row("SELECT 1 AS used FROM project_photos WHERE media_id=? UNION SELECT 1 FROM homepage_slides WHERE media_id=? LIMIT 1",[old.media_id,old.media_id]);
+        if (!used) await removeMedia(String(old.media_id));
+      }
       await fileMediaQuietly(String(media.id));
-      await audit(user,request,"attach_photo","job",id,{media_id:media.id,stage});
-      return send({item:{id:photoId,stage,media_id:media.id}},201);
+      await audit(user,request,"attach_photo","job",id,{media_id:media.id,stage,pair});
+      return send({item:{id:photoId,stage,media_id:media.id,pair_no:pair}},201);
     }
     if (extraId && method === "DELETE") {
       const photo=await row("SELECT media_id FROM job_photos WHERE id=? AND job_id=?",[extraId,id]);
