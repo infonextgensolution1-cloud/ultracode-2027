@@ -1,8 +1,9 @@
 import "server-only";
 import { execFile } from "node:child_process";
-import { mkdir, utimes, writeFile, readFile, open, rm, cp, stat } from "node:fs/promises";
+import { mkdir, utimes, writeFile, readFile, open, rm, cp, stat, lstat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
+import { DEFAULT_SYSTEM_NODE_BIN, NPM_CI_ARGS, deployPath } from "./deploy-env";
 
 const execFileAsync = promisify(execFile);
 
@@ -56,12 +57,23 @@ async function exists(target: string): Promise<boolean> {
   }
 }
 
+/** HostAfrica's built-in Node 22, when the server has it (see lib/server/deploy-env.ts). */
+async function systemNodeBin(): Promise<string | null> {
+  const bin = process.env.DEPLOY_NODE_BIN?.trim() || DEFAULT_SYSTEM_NODE_BIN;
+  return (await exists(path.join(bin, "npm"))) ? bin : null;
+}
+
 async function runCmd(cmd: string, args: string[], timeoutMs = 240_000): Promise<string> {
   const { stdout, stderr } = await execFileAsync(cmd, args, {
     cwd: process.cwd(),
     timeout: timeoutMs,
     maxBuffer: 8 * 1024 * 1024,
-    env: { ...process.env, CI: "1", NEXT_TELEMETRY_DISABLED: "1" },
+    env: {
+      ...process.env,
+      PATH: deployPath(process.env.PATH, await systemNodeBin()),
+      CI: "1",
+      NEXT_TELEMETRY_DISABLED: "1",
+    },
   });
   return [stdout, stderr].filter(Boolean).join("\n").trim();
 }
@@ -139,9 +151,16 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
       return runCmd("git", ["pull", "--ff-only", "origin", "main"], 60_000);
     });
 
-    await step("Install locked npm dependencies", () =>
-      runCmd("npm", ["ci", "--no-audit", "--no-fund"], 180_000),
-    );
+    await step("Install locked npm dependencies", async () => {
+      // A node_modules link points at the shared CloudLinux folder, where builds fail.
+      // Remove only the link; npm ci then installs into the app's own folder.
+      const modules = path.join(process.cwd(), "node_modules");
+      const info = await lstat(modules).catch(() => null);
+      if (info?.isSymbolicLink()) await unlink(modules);
+      const nodeBin = await systemNodeBin();
+      const out = await runCmd("npm", NPM_CI_ARGS, 300_000);
+      return `${nodeBin ? `Using ${nodeBin}` : "System Node not found, using PATH"}\n${out}`;
+    });
 
     if (process.env.DB_HOST && process.env.DB_NAME && process.env.DB_USER) {
       // Back up before touching the schema. README tells a human to do this; the webhook
