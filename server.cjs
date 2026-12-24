@@ -4,7 +4,7 @@ const dns = require("node:dns");
 const net = require("node:net");
 
 // Connections from the HostAfrica server to addresses that also publish IPv6, such as
-// Google's, can fail with "fetch failed". Use IPv4 only.
+// Google's, can fail with "fetch failed". Use IPv4 first.
 dns.setDefaultResultOrder("ipv4first");
 net.setDefaultAutoSelectFamily(false);
 
