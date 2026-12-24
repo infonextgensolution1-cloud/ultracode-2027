@@ -2,11 +2,9 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "./shared";
+import { services } from "@/lib/services";
 
-const SERVICES = [
-  "Solar panel cleaning", "Painting", "Waterproofing", "Paving", "Plumbing", "Electrical", "Pool fibre lining",
-  "High-pressure cleaning", "Rubble removal", "Steelwork and welding", "Handyman", "Other",
-];
+const SERVICES = [...services.map(service => service.name), "Other"];
 const SOURCES: [string, string][] = [["phone", "Phone call"], ["walk-in", "Walk-in"], ["email", "Email"], ["referral", "Referral"]];
 
 /** Five fields for a phone call, walk-in or email. Opens the new enquiry when saved. */
