@@ -20,6 +20,12 @@ Next.js app for NextGen Solar. Runs as a Node.js 22 application on HostAfrica Di
 3. Nightly backup cron (put the variables in a file only your account can read):
    `15 2 * * * set -a; . $HOME/ngms-backup.env; bash /path/to/app/scripts/backup.sh >> $HOME/ngms-backup.log 2>&1`
 
+## Enquiries
+
+- Stages: New, Contacted, Site visit, Quoted, Won, Lost (with a reason) and On hold. `npm run db:migrate` renames the old Converted to Won and Closed to Lost, and gives enquiries past New a starting timeline entry (once).
+- **Waiting on you** means the customer wrote last. Sending a quote, changing the stage, or a call, WhatsApp or email you confirm clears it. Tapping Call, WhatsApp or Email is logged but does not clear it.
+- To review the admin on staging, run `scripts/stage-branch.sh BRANCH` on the server. It copies only the files in `scripts/staging-files.txt`; add any new admin file to that list.
+
 ## Admin upgrades
 See `docs/UPGRADES.md`.
 
