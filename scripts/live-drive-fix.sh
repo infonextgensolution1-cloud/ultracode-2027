@@ -2,6 +2,8 @@
 # One-time update: puts only the Google Drive connection fix on the live app.
 # Builds in a separate folder, swaps it in, checks the site and puts the old version back if a check fails.
 # No database, design or package changes. Give the commit to install as the first argument.
+# Run it so that a closed terminal does not stop it:
+#   nohup bash ~/live-drive-fix.sh COMMIT > ~/live-drive-fix.log 2>&1 &
 set -Eeuo pipefail
 
 SHA="${1:?Give the full commit id}"
@@ -13,22 +15,29 @@ RAW="https://raw.githubusercontent.com/infonextgensolution1-cloud/ultracode-2027
 STAMP="$(date +%Y%m%d-%H%M%S)"
 WORK="$HOME/builds/drive-fix-$STAMP"
 BACK="$HOME/backups/live-before-drive-fix-$STAMP"
+LOCK="$APP/tmp/deploy.lock"
 ROUTE='app/api/admin/[...path]/route.ts'
 FILES=(server.cjs "$ROUTE" components/FilesClient.tsx lib/server/drive.ts)
 
 # The result is also left as an empty file whose name can be read from the file list.
 finish() { rm -f "$HOME"/drive-fix-result.*; touch "$HOME/drive-fix-result.$1"; echo "RESULT: $1"; }
 stop() { echo "STOPPED: $1 The live site was not changed."; finish "STOPPED-$2"; trap - ERR; exit 1; }
+trap 'stop "The update was interrupted." interrupted' HUP INT TERM
 trap 'echo "STOPPED at line $LINENO. The live site was not changed."; finish "STOPPED-line-$LINENO"' ERR
 code() { curl -s -o /dev/null -m 30 -w '%{http_code}' "$1" || true; }
 robots() { curl -s -m 30 "$SITE/robots.txt" | sha256sum; }
-site_ok() { [[ "$(code "$SITE/")" == 200 && "$(code "$SITE/admin/files")" == 200 && "$(code "$SITE/api/health")" == "$HEALTH" && "$(robots)" == "$ROBOTS" ]]; }
+# A signed-out visitor to an admin page is sent to the login page, so 307 is the healthy answer there.
+site_ok() { [[ "$(code "$SITE/")" == 200 && "$(code "$SITE/login")" == 200 && "$(code "$SITE/admin/files")" == 307 && "$(code "$SITE/api/health")" == 200 && "$(robots)" == "$ROBOTS" ]]; }
 
 echo "==> Checking the live app"
 [[ -d "$APP/.next" && -d "$APP/node_modules" && -e "$VENV" ]] || stop "The live app folder is not as expected." folder
 ROOT="$(sed -n 's/^PassengerAppRoot "\(.*\)"$/\1/p' "$HOME/domains/nextgensolarmaintenance.co.za/public_html/.htaccess" | head -1)"
 [[ "$(readlink -f "$ROOT")" == "$(readlink -f "$APP")" ]] || stop "The website runs from a different folder." root
-[[ ! -e "$APP/tmp/deploy.lock" ]] || stop "Another update is running." lock
+# The same lock the app's own deploy uses (lib/server/deploy.ts), so the two cannot run together.
+mkdir -p "$APP/tmp"
+( set -o noclobber; printf '{"pid":%s,"at":"%s"}' "$$" "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)" > "$LOCK" ) 2>/dev/null \
+  || stop "Another update is running. If none is, delete $LOCK and try again." lock
+trap 'rm -f "$LOCK"' EXIT
 [[ ! -e "$APP/lib/drive-errors.ts" ]] || stop "The fix is already there." already
 # These are the exact files the fix was written for. Anything else must not be overwritten.
 ( cd "$APP" && sha256sum --quiet -c - ) <<'SUMS' || stop "The live files are not the version this fix was made for." files
@@ -37,7 +46,7 @@ d595d36cbe378534e52c1a40a6a4aca265232098e9d80206ae823382eafdd959  app/api/admin/
 a38c0c1cf53f589519dce2722ecec38e63347afed9df7d488c4fdf70a3bf36ec  components/FilesClient.tsx
 1c542a2bbe11205a1f05390a8e59daa5904be7af9138cb37468763b2695a857e  lib/server/drive.ts
 SUMS
-HEALTH="$(code "$SITE/api/health")"; ROBOTS="$(robots)"
+ROBOTS="$(robots)"
 site_ok || stop "The live site does not answer normally right now." site
 
 set +u
@@ -104,7 +113,7 @@ if [[ -d "$APP/.next/cache/images" ]]; then mkdir -p "$WORK/.next/cache"; cp -a 
 echo "==> Backing up to $BACK and switching over"
 ( cd "$APP" && cp -a --parents "${FILES[@]}" "$BACK/" )
 restore() {
-  trap - ERR; set +e
+  trap - ERR; trap '' HUP INT TERM; set +e
   echo "==> Putting the previous version back"
   if [[ -d "$BACK/.next" ]]; then rm -rf "${APP:?}/.next"; mv "$BACK/.next" "$APP/.next"; fi
   ( cd "$BACK" && cp -a --parents "${FILES[@]}" "$APP/" ); rm -f "${APP:?}/lib/drive-errors.ts"
@@ -112,7 +121,7 @@ restore() {
   if site_ok; then finish "ROLLED-BACK-site-ok"; else finish "ROLLED-BACK-check-site"; fi
   exit 1
 }
-trap restore ERR
+trap restore ERR HUP INT TERM
 mv "$APP/.next" "$BACK/.next"
 mv "$WORK/.next" "$APP/.next"
 for file in "${FILES[@]}" lib/drive-errors.ts; do cp "$WORK/$file" "$APP/$file"; done
@@ -123,6 +132,6 @@ sleep 10
 GOOD=0
 for _ in 1 2 3 4 5 6 7 8; do if site_ok; then GOOD=$((GOOD + 1)); else GOOD=0; fi; [[ $GOOD -ge 3 ]] && break; sleep 5; done
 [[ $GOOD -ge 3 ]] || restore
-trap - ERR
+trap - ERR HUP INT TERM
 rm -rf "${WORK:?}"
 finish "LIVE.google-now-$NOW.google-ipv4-$IPV4"
