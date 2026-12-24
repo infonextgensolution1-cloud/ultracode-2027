@@ -205,6 +205,7 @@ CREATE TABLE IF NOT EXISTS job_photos (
   job_id CHAR(36) NOT NULL,
   media_id CHAR(36) NOT NULL,
   stage VARCHAR(10) NOT NULL,
+  pair_no TINYINT NULL,
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   UNIQUE KEY uq_job_photo_media (media_id),
   KEY idx_job_photos_job (job_id,stage,created_at),

@@ -17,3 +17,8 @@ lib/server/enquiry-crm.ts
 lib/server/insights.ts
 lib/server/whatsapp-intake.ts
 scripts/migrate.mjs
+app/(office)/admin/job-photos/[id]/report/page.tsx
+lib/completion-report.ts
+components/ActionList.tsx
+lib/server/action-list.ts
+components/JobPhotosClient.tsx

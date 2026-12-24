@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { REPORT_PAIR_NUMBERS, REPORT_PHOTO_COUNT } from "@/lib/completion-report";
 
 type Stage = "before" | "after";
-type Photo = { id: string; stage: Stage; original_name: string; url: string };
+type Photo = { id: string; stage: Stage; pair_no: number | null; original_name: string; url: string };
 const STAGES: Array<{ key: Stage; label: string }> = [
   { key: "before", label: "Before" },
   { key: "after", label: "After" },
@@ -62,7 +63,7 @@ export default function JobPhotosClient({ jobId, title, service }: { jobId: stri
     void load();
   }, [load]);
 
-  async function upload(stage: Stage, input: HTMLInputElement) {
+  async function upload(stage: Stage, input: HTMLInputElement, pair: number | null = null) {
     const files = Array.from(input.files ?? []);
     input.value = "";
     if (!files.length) return;
@@ -73,6 +74,7 @@ export default function JobPhotosClient({ jobId, title, service }: { jobId: stri
         setBusy(`Uploading ${saved + 1} of ${files.length}…`);
         const form = new FormData();
         form.set("stage", stage);
+        if (pair !== null) form.set("pair", String(pair));
         form.set("file", await prepare(file));
         await getJson(await fetch(endpoint, { method: "POST", body: form }));
         saved++;
@@ -129,6 +131,9 @@ export default function JobPhotosClient({ jobId, title, service }: { jobId: stri
           >
             Publish to Website Portfolio &amp; GBP
           </button>
+          <a className="button button-outline button-dark-outline" href={"/admin/job-photos/" + encodeURIComponent(jobId) + "/report"}>
+            Completion report
+          </a>
           <a className="button button-outline button-dark-outline" href="/admin/jobs">
             Back to jobs
           </a>
@@ -171,8 +176,57 @@ export default function JobPhotosClient({ jobId, title, service }: { jobId: stri
         </section>
       )}
 
+      <section className="data-panel" style={{ marginBottom: 16 }}>
+        <h2>
+          Completion report <small>{photos ? (photos.filter((photo) => photo.pair_no !== null).length) : "…"} of {REPORT_PHOTO_COUNT} photos</small>
+        </h2>
+        <p style={{ fontSize: 13, marginBottom: 12 }}>
+          Three before and after pairs. Each slot holds one photo, so a new upload replaces the one already there. The printed report puts the NextGen Solar logo top left.
+        </p>
+        <div style={{ display: "grid", gap: 12 }}>
+          {REPORT_PAIR_NUMBERS.map((pairNo) => (
+            <div key={pairNo} style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
+              {STAGES.map((stage) => {
+                const photo = (photos ?? []).find((item) => item.stage === stage.key && item.pair_no === pairNo);
+                return (
+                  <div key={stage.key} className="border border-[#383d45] p-3">
+                    <strong className="text-sm uppercase">
+                      Pair {pairNo} · {stage.label}
+                    </strong>
+                    {photo ? (
+                      <img src={photo.url} alt={`${stage.label} photo, pair ${pairNo}`} style={{ marginTop: 8, width: "100%", aspectRatio: "4 / 3", objectFit: "cover" }} />
+                    ) : (
+                      <div style={{ marginTop: 8, aspectRatio: "4 / 3", display: "grid", placeItems: "center" }} className="text-xs text-mist">
+                        No photo yet
+                      </div>
+                    )}
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+                      <label className="button button-small button-orange">
+                        {photo ? "Replace" : "Add"} {stage.key} photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          aria-label={`${photo ? "Replace" : "Add"} ${stage.key} photo, pair ${pairNo}`}
+                          disabled={!!busy}
+                          onChange={(e) => void upload(stage.key, e.currentTarget, pairNo)}
+                        />
+                      </label>
+                      {photo && (
+                        <button type="button" className="text-orange underline text-xs" disabled={!!busy} onClick={() => void remove(photo)}>
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </section>
+
       {STAGES.map((stage) => {
-        const items = (photos ?? []).filter((photo) => photo.stage === stage.key);
+        const items = (photos ?? []).filter((photo) => photo.stage === stage.key && photo.pair_no === null);
         return (
           <section className="data-panel job-photo-section" key={stage.key}>
             <h2>
