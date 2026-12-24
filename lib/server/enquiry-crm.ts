@@ -57,22 +57,26 @@ function decorate(item: Row, now: Date): Decorated {
 
 async function inbox() {
   const now = new Date();
-  const items = await rows(`
+  // Every open enquiry is loaded (waiting and overdue only apply to these). Closed ones are limited to the recent ones.
+  const selectColumns = `
     SELECT e.id,e.reference,e.customer_id,e.customer_name,e.phone,e.email,e.service,e.area,e.details,e.status,e.source,e.preferred_date,
            e.next_step,e.next_step_at,e.lost_reason,e.created_at,e.updated_at,
            ${LAST_CUSTOMER_SQL} AS last_customer_at,
            ${LAST_STAFF_SQL} AS last_staff_at,
            (SELECT COUNT(*) FROM whatsapp_messages m WHERE m.enquiry_id=e.id AND m.has_photo=1) AS photo_count
-    FROM enquiries e
-    WHERE e.status IN (${openList},'Converted') OR e.updated_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 60 DAY)
-    ORDER BY e.created_at DESC LIMIT 400`);
-  const decorated = items.map(item => decorate(item as Row, now)).map((item): Decorated => ({ ...item, details: s(item.details).slice(0, 220) }));
+    FROM enquiries e`;
+  const [openItems, recentItems, stageRows] = await Promise.all([
+    rows(`${selectColumns} WHERE e.status IN (${openList},'Converted') ORDER BY e.created_at DESC`),
+    rows(`${selectColumns} WHERE e.status NOT IN (${openList},'Converted') AND e.updated_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 60 DAY) ORDER BY e.updated_at DESC LIMIT 400`),
+    rows("SELECT status, COUNT(*) AS n FROM enquiries GROUP BY status"),
+  ]);
+  const decorated = [...openItems, ...recentItems].map(item => decorate(item as Row, now)).map((item): Decorated => ({ ...item, details: s(item.details).slice(0, 220) }));
   decorated.sort((a, b) => inboxRank(
     { waitingOnYou: a.waiting_on_you, overdue: a.overdue, score: OPEN_STAGES.includes(a.status as EnquiryStage) ? a.score : -1, createdAt: s(a.created_at) },
     { waitingOnYou: b.waiting_on_you, overdue: b.overdue, score: OPEN_STAGES.includes(b.status as EnquiryStage) ? b.score : -1, createdAt: s(b.created_at) },
   ));
   const counts: Record<string, number> = Object.fromEntries(ENQUIRY_STAGES.map(stage => [stage, 0]));
-  for (const item of decorated) if (item.status in counts) counts[item.status]++;
+  for (const row of stageRows) if (String(row.status) in counts) counts[String(row.status)] = Number(row.n);
   return {
     items: decorated,
     counts,
