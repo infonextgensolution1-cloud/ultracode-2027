@@ -6,7 +6,7 @@ import { requestIpHash, type StaffUser } from "@/lib/server/auth";
 import { scoreLead } from "@/lib/insights";
 import {
   ENQUIRY_STAGES, LOST_REASONS, MANUAL_ACTIVITY_KINDS, OPEN_STAGES, QUICK_ADD_SOURCES, STAFF_CONTACT_KINDS, TAP_KINDS,
-  enquiryFlags, inboxRank, normaliseStage, parseDbTime, suggestedNextStep, type ActivityKind, type EnquiryStage,
+  enquiryFlags, inboxRank, normaliseStage, parseDbTime, phoneKey, suggestedNextStep, type ActivityKind, type EnquiryStage,
 } from "@/lib/enquiry-crm";
 
 type Body = Record<string, unknown>;
@@ -118,7 +118,7 @@ function nextStepInput(input: Body): { text: string; at: string | null } | null 
   let at: string | null = null;
   if (rawAt !== null && rawAt !== undefined && rawAt !== "") {
     const date = new Date(String(rawAt));
-    if (Number.isNaN(date.getTime())) throw new Error("Enter a valid date and time for the next step.");
+    if (Number.isNaN(date.getTime()) || date.getUTCFullYear() < 2000 || date.getUTCFullYear() > 2100) throw new Error("Enter a valid date and time for the next step.");
     at = dbTime(date);
   }
   return { text: stepText, at };
@@ -186,6 +186,7 @@ async function quickAdd(input: Body, user: StaffUser, request: Request) {
   const source = (QUICK_ADD_SOURCES as readonly string[]).includes(text(input.source, 20)) ? text(input.source, 20) : "phone";
   if (name.length < 2 || !service) throw new Error("Enter the customer's name and the service.");
   if (!phone && !email) throw new Error("Enter a phone number or email address.");
+  if (phone && !phoneKey(phone)) throw new Error("Enter a full phone number, for example 063 000 0000.");
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email address.");
   const id = randomUUID();
   const reference = "NGS-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + id.slice(0, 6).toUpperCase();
