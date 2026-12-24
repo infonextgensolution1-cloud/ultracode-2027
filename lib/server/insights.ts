@@ -45,8 +45,8 @@ async function money() {
 
 async function sales() {
   const [leads, bySource, quotes] = await Promise.all([
-    rows(`SELECT id,reference,customer_name,service,area,phone,email,details,preferred_date,status,DATEDIFF(CURDATE(),DATE(created_at)) AS age FROM enquiries WHERE status IN ('New','Contacted') ORDER BY created_at DESC LIMIT 200`),
-    rows("SELECT source,COUNT(*) AS total,SUM(status='Converted' OR EXISTS(SELECT 1 FROM quote_public_links l WHERE l.enquiry_id=enquiries.id AND l.decision='Accepted')) AS won,SUM(status IN ('Quoted','Converted')) AS quoted FROM enquiries GROUP BY source ORDER BY total DESC"),
+    rows(`SELECT id,reference,customer_name,service,area,phone,email,details,preferred_date,status,DATEDIFF(CURDATE(),DATE(created_at)) AS age FROM enquiries WHERE status IN ('New','Contacted','Site visit') ORDER BY created_at DESC LIMIT 200`),
+    rows("SELECT source,COUNT(*) AS total,SUM(status IN ('Won','Converted') OR EXISTS(SELECT 1 FROM quote_public_links l WHERE l.enquiry_id=enquiries.id AND l.decision='Accepted')) AS won,SUM(status IN ('Quoted','Won','Converted')) AS quoted FROM enquiries GROUP BY source ORDER BY total DESC"),
     rows(`SELECT d.id,d.reference,d.customer_name,d.amount_cents,c.primary_phone AS phone,c.primary_email AS email,
         DATEDIFF(CURDATE(),DATE(COALESCE((SELECT MAX(l.created_at) FROM quote_public_links l WHERE l.document_id=d.id),d.updated_at))) AS days
         FROM documents d LEFT JOIN customers c ON c.id=d.customer_id WHERE d.kind='Quotation' AND d.status='Sent' ORDER BY days DESC LIMIT 200`),
