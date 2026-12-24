@@ -3227,7 +3227,19 @@ html body main.ngx .ngx-subhero__title {
   width: 100%;
   height: 360px;
   border: 0;
-  filter: grayscale(1) contrast(1.05);
+}
+
+.ngx-map__link {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line-d);
+  font-size: 14px;
+}
+
+.ngx-map__link a {
+  color: var(--orange);
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 /* Subpage Responsive */

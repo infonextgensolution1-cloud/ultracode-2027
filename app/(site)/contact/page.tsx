@@ -192,10 +192,17 @@ export default function ContactPage() {
 
           <div className="ngx-map">
             <iframe
-              title="NextGen service area — Helderberg Basin"
-              src="https://maps.google.com/maps?q=Somerset+West,+Western+Cape&z=11&output=embed"
+              title="NextGen Solar on Google Maps — live map"
+              src="https://www.google.com/maps?q=place_id:ChIJA4Z3AZU_jUURHiApfVOkoNY&z=12&output=embed"
               loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
             />
+            <p className="ngx-map__link">
+              <a href="https://www.google.com/maps/search/?api=1&query=NextGen%20Solar%20Cleaning%20Maintenance%20Solutions&query_place_id=ChIJA4Z3AZU_jUURHiApfVOkoNY" target="_blank" rel="noopener noreferrer">
+                Open in Google Maps
+              </a>
+            </p>
           </div>
         </div>
       </section>
