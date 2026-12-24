@@ -120,7 +120,10 @@ done < "$LIST"
 
 echo "==> Updating the staging database"
 # shellcheck disable=SC1090
+# The CloudLinux activate script reads variables that may be unset, so relax -u while it runs.
+set +u
 source "$VENV"
+set -u
 cd "$APP"
 export NODE_OPTIONS='--no-network-family-autoselection --dns-result-order=ipv4first'
 if ! npm run db:migrate > "$WORK/migrate.log" 2>&1; then
