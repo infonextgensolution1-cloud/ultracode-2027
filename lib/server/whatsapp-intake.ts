@@ -6,6 +6,7 @@ import type { StaffUser } from "@/lib/server/auth";
 import { fetchWhatsAppMedia } from "@/lib/server/whatsapp";
 import { detectSuburb, inferServiceFromMessage, planIntakeReply, refineService } from "@/lib/whatsapp-bot";
 import type { EnquiryAlert } from "@/lib/server/notify";
+import { logEnquiryActivity } from "@/lib/server/enquiry-crm";
 
 /** Messages join an open enquiry if the last one arrived within this many days. */
 const GROUP_DAYS = 7;
@@ -20,7 +21,7 @@ export type IncomingMessage = {
   imageMediaId: string;
 };
 
-export type IntakeResult = { reply: string | null; alert: EnquiryAlert | null };
+export type IntakeResult = { reply: string | null; alert: EnquiryAlert | null; enquiryId?: string };
 
 const keyFor = (id: string) => createHash("sha256").update(id).digest("hex");
 
@@ -85,7 +86,7 @@ export async function recordIncomingMessage(message: IncomingMessage): Promise<I
 
     const [open] = await executeOn(connection,
       `SELECT e.id,e.reference,e.status,e.service,e.area,e.details FROM enquiries e
-       WHERE e.source='whatsapp' AND e.phone=? AND e.status IN ('New','Contacted','Quoted')
+       WHERE e.source='whatsapp' AND e.phone=? AND e.status IN ('New','Contacted','Site visit','Quoted','On hold')
          AND COALESCE((SELECT MAX(m.received_at) FROM whatsapp_messages m WHERE m.enquiry_id=e.id), e.created_at) > DATE_SUB(NOW(), INTERVAL ${GROUP_DAYS} DAY)
        ORDER BY e.created_at DESC LIMIT 1 FOR UPDATE`, [phone]);
     const current = open[0] as Record<string, string> | undefined;
@@ -135,13 +136,15 @@ export async function recordIncomingMessage(message: IncomingMessage): Promise<I
     await executeOn(connection,
       "INSERT INTO whatsapp_messages (message_key,enquiry_id,media_id,has_photo,reply_kind) VALUES (?,?,?,?,?)",
       [key, enquiryId, mediaId, isPhoto ? 1 : 0, plan?.kind ?? null]);
+    await logEnquiryActivity(enquiryId, "whatsapp_in", note, null, mediaId, connection);
+    await executeOn(connection, "UPDATE enquiries SET last_customer_message_at=UTC_TIMESTAMP() WHERE id=?", [enquiryId]);
     await connection.commit();
 
     // Email the owner for a new enquiry and again once the details are complete.
     const alert = isNew || plan?.kind === "complete"
       ? { reference, customer: message.profileName, phone, email: "", service, area: area || "WhatsApp", details, source: "whatsapp" }
       : null;
-    return { reply: plan?.text ?? null, alert };
+    return { reply: plan?.text ?? null, alert, enquiryId };
   } catch (error) {
     await connection.rollback();
     throw error;

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { driveErrorText } from "@/lib/drive-errors";
 import "./files.css";
 
 type Status = {
@@ -23,7 +24,7 @@ export default function FilesClient() {
     if (params.get("drive") === "connected") setMessage("Google Drive is connected.");
     else if (params.get("drive") === "cancelled") setMessage("The Google sign-in was cancelled or expired. Try Connect again.");
     else if (params.get("drive") === "denied") setMessage("Only an owner or administrator can connect Google Drive.");
-    else if (params.get("drive_error")) setMessage(params.get("drive_error") || "");
+    else if (params.get("drive_error")) setMessage(driveErrorText(params.get("drive_error") || ""));
   }, [load]);
 
   async function connect() {

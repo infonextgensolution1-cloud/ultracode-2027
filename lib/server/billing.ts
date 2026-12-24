@@ -23,11 +23,17 @@ export async function createStageInvoice(connection: PoolConnection, quoteId: st
   const existing = await all(connection, "SELECT invoice_stage,status,amount_cents,vat_cents FROM documents WHERE source_document_id=? AND kind='Invoice' FOR UPDATE", [quoteId]);
   // A full invoice already bills the whole quotation.
   if (existing.some(i => i.invoice_stage === "full" || i.invoice_stage === stage)) return null;
-  const deposit = existing.find(i => i.invoice_stage === "deposit" && i.status !== "Cancelled");
+  const live = existing.filter(i => i.status !== "Cancelled");
+  const deposit = live.find(i => i.invoice_stage === "deposit");
   const total = Number(quote.amount_cents), quoteVat = Number(quote.vat_cents);
-  const amount = stage === "deposit" ? depositCents(total) : total - Number(deposit?.amount_cents ?? 0);
+  // Never bill past the quotation total: net off every invoice still standing, not just the deposit.
+  // A deleted or missing deposit row must not re-open the full amount for billing a second time.
+  const billed = live.reduce((sum, i) => sum + Number(i.amount_cents ?? 0), 0);
+  const billedVat = live.reduce((sum, i) => sum + Number(i.vat_cents ?? 0), 0);
+  const remaining = total - billed, remainingVat = Math.max(0, quoteVat - billedVat);
+  const amount = stage === "deposit" ? Math.min(depositCents(total), remaining) : remaining;
   if (amount <= 0) return null;
-  const vat = stage === "deposit" ? Math.round(quoteVat * 0.7) : quoteVat - Number(deposit?.vat_cents ?? 0);
+  const vat = stage === "deposit" ? Math.min(Math.round(quoteVat * 0.7), remainingVat) : remainingVat;
   const id = randomUUID();
   const reference = invoiceReference(String(quote.reference), stage) ?? "INV-" + stamp() + "-" + id.slice(0, 6).toUpperCase();
   const label = stage === "deposit" ? "70% deposit" : deposit ? "Balance on completion" : "Amount due on completion";

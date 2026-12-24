@@ -1,5 +1,12 @@
 const next = require("next");
 const http = require("node:http");
+const dns = require("node:dns");
+const net = require("node:net");
+
+// Connections from the HostAfrica server to addresses that also publish IPv6, such as
+// Google's, can fail with "fetch failed". Use IPv4 only.
+dns.setDefaultResultOrder("ipv4first");
+net.setDefaultAutoSelectFamily(false);
 
 const port = Number(process.env.PORT || 3000);
 const host = process.env.BIND_ADDRESS || "0.0.0.0";

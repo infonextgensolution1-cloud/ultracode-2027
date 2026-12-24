@@ -13,7 +13,7 @@ import {
   AdminRow, adminApiConfigurationMessage, adminApiErrorMessage, billInvoiceFullAmount, convertAcceptedQuotationToJob, createAdminCustomer, createAdminRecord, createAdminSchedule,
   createCommercialDocument, createCommercialShareLink, convertEnquiryToCustomer, getAdminApiBase, getAdminApiHealthUrl, getAdminMediaDownloadUrl,
   previewWritesEnabled, readAdminCollection, readAdminCustomers, readCommercialDocument, readCommercialDocuments,
-  readInvoicePayments, recordInvoicePayment, updateAdminMediaMetadata, replaceAdminMedia, deleteAdminMedia, updateAdminStatus, updateCommercialDocumentStatus, uploadAdminMedia,
+  readInvoicePayments, recordInvoicePayment, updateAdminMediaMetadata, replaceAdminMedia, deleteAdminMedia, updateAdminStatus, updateCommercialDocumentStatus, deleteCommercialDocument, DocumentDeleteNeedsConfirmation, uploadAdminMedia,
   AdminPublishingSnapshot, cmsWritesEnabled, readAdminPublishing, saveAdminCmsDraft, requestAdminPublication, reviewAdminPublication, rollbackAdminPublication,
 } from "@/lib/admin-api";
 import { services } from "@/lib/office-site";
@@ -125,7 +125,7 @@ const MODULES: Record<AdminModuleKey, ModuleDefinition> = {
 };
 
 const STATUS_OPTIONS: Record<"enquiries" | "jobs", string[]> = {
-  enquiries: ["New", "Contacted", "Quoted", "Converted", "Closed"],
+  enquiries: ["New", "Contacted", "Site visit", "Quoted", "Won", "Lost", "On hold"],
   jobs: ["New", "Quoted", "In progress", "Completed", "Cancelled"],
 };
 // Customer decisions arrive through the one-use public quote link; sharing changes Draft to Sent.
@@ -259,7 +259,7 @@ function ShareQuotationAction({ row, enquiries }: { row: AdminRow; enquiries: Ad
   const [enquiryId,setEnquiryId] = useState("");
   const canShare = row.status === "Draft" || row.status === "Sent";
   const matchingEnquiries = enquiries.filter((item) =>
-    item.customer_id === row.customer_id && ["Contacted", "Quoted"].includes(String(item.status ?? ""))
+    item.customer_id === row.customer_id && ["Contacted", "Site visit", "Quoted", "On hold"].includes(String(item.status ?? ""))
   );
   async function shareQuote() {
     if (!previewWritesEnabled() || !row.id || !canShare || share) return;
@@ -446,6 +446,31 @@ function InvoiceState({ row }: { row: AdminRow }) {
   </div>;
 }
 
+function DeleteDocumentAction({ row, onUpdated }: { row: AdminRow; onUpdated: () => void }) {
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState("");
+  async function remove() {
+    if (!previewWritesEnabled() || !row.id || busy) return;
+    const label = String(row.reference || "this document");
+    if (!window.confirm("Delete " + label + " permanently? This also removes its line items and cannot be undone.")) return;
+    setBusy(true); setMessage("");
+    try {
+      try { await deleteCommercialDocument(String(row.id)); }
+      catch (error) {
+        if (!(error instanceof DocumentDeleteNeedsConfirmation)) throw error;
+        if (!window.confirm(error.message + "\n\nDelete " + label + " and its payment records anyway?")) { setBusy(false); return; }
+        await deleteCommercialDocument(String(row.id), true);
+      }
+      onUpdated();
+    } catch (error) { setMessage(adminApiErrorMessage(error)); }
+    finally { setBusy(false); }
+  }
+  return <div className="mt-3">
+    <button type="button" className="button button-small button-outline button-dark-outline" onClick={remove} disabled={!previewWritesEnabled()||busy||!row.id}>{busy ? "Deleting…" : "Delete"}</button>
+    {message && <small className="inline-feedback block mt-1" role="alert">{message}</small>}
+  </div>;
+}
+
 function CommercialDocumentActions({ moduleKey, row, onUpdated, enquiries }: { moduleKey: "quotes"|"invoices"; row: AdminRow; onUpdated: () => void; enquiries: AdminRow[] }) {
   const documentComplete = Boolean(row.reference) && ["Complete","OK"].includes(String(row.integrity_status ?? "")) && Number(row.line_item_count) > 0;
   return <div className="min-w-[260px]">
@@ -462,6 +487,7 @@ function CommercialDocumentActions({ moduleKey, row, onUpdated, enquiries }: { m
       <BillFullAmountAction row={row} onUpdated={onUpdated}/>
       <InvoicePaymentsPanel row={row} onUpdated={onUpdated}/>
     </>}
+    {row.id && row.status === "Draft" ? <DeleteDocumentAction row={row} onUpdated={onUpdated}/> : null}
   </div>;
 }
 

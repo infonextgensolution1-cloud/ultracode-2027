@@ -28,7 +28,7 @@ export default async function GalleryPage() {
   const hasStockPhotos = photos.some((photo) => photo.is_stock)
 
   return (
-    <main className="bg-[#F7F4EF] text-[#171717]">
+    <main className="ngms-gallery-page bg-[#F7F4EF] text-[#171717]">
       {/* Editorial cover inspired by the supplied gallery reference. */}
       <section className="relative isolate mx-auto flex min-h-[520px] max-w-[1440px] flex-col overflow-hidden bg-[#171717] px-5 pb-7 pt-6 text-white sm:min-h-[600px] sm:px-10 sm:pt-8 lg:min-h-[660px] lg:px-16">
         <header className="flex items-center justify-between border-b border-white/20 pb-4 text-[10px] font-bold uppercase tracking-[0.16em] sm:text-xs">
@@ -172,7 +172,7 @@ export default async function GalleryPage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <a href="/whatsapp-chat" target="_blank" rel="noreferrer" aria-label="Contact NextGen on WhatsApp" className="ng-wa inline-flex min-h-12 items-center gap-3 border border-[#FF6A00] bg-[#171717] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#303030]">
-              <span aria-hidden="true" className="text-lg text-[#B7FF00]">◉</span> WhatsApp ↗
+              <span aria-hidden="true" className="text-lg text-[#ff5514]">◉</span> WhatsApp ↗
             </a>
             <Link href="/contact" className="inline-flex min-h-12 items-center gap-4 bg-[#FF6A00] px-5 py-3 text-sm font-bold text-[#171717] transition-colors hover:bg-[#E85E00]">
               Contact NextGen Solar <span aria-hidden="true">↗</span>

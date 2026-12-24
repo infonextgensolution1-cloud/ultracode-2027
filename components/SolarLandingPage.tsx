@@ -132,7 +132,7 @@ export default async function SolarLandingPage({
 
   return (
     <main className="bg-jet pb-20 md:pb-0">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
 
       {/* 1. HERO — benefit headline + one clear action */}
       <section className="bg-jet text-white pt-14 pb-12 text-center px-4">

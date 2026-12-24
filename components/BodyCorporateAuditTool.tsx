@@ -402,7 +402,7 @@ export default function BodyCorporateAuditTool() {
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center justify-between gap-2 text-xs font-black uppercase tracking-[.03em] text-[#101112]">
                         <span>{opt.label}</span>
-                        <span className="bg-[#080909] px-2 py-0.5 font-mono text-[10px] text-[#B7FF00]">
+                        <span className="bg-[#080909] px-2 py-0.5 font-mono text-[10px] text-[#ff5514]">
                           {opt.quarter}
                         </span>
                       </span>
@@ -450,7 +450,7 @@ export default function BodyCorporateAuditTool() {
                 <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/60 print:text-black/60">
                   Per unit / month guide
                 </p>
-                <p className="mt-1 text-2xl font-black tracking-tight text-[#B7FF00] sm:text-3xl print:text-black">
+                <p className="mt-1 text-2xl font-black tracking-tight text-[#ff5514] sm:text-3xl print:text-black">
                   ≈ {rand(plan.perUnitPerMonth)}
                 </p>
                 <p className="mt-0.5 text-[11px] text-white/55 print:text-black/60">
@@ -532,7 +532,7 @@ export default function BodyCorporateAuditTool() {
 
             {error && <p className="mt-2 text-xs font-semibold text-[#ff704d]">{error}</p>}
             {submittedRef && (
-              <p className="mt-2 text-xs font-semibold text-[#B7FF00]">
+              <p className="mt-2 text-xs font-semibold text-[#ff5514]">
                 Saved to NextGen Solar CRM (Ref: {submittedRef}). Your schedule has also opened in WhatsApp.
               </p>
             )}

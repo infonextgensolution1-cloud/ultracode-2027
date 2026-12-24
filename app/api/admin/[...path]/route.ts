@@ -6,11 +6,14 @@ import { handleClaims } from "@/lib/server/claims";
 import { handleImports } from "@/lib/server/imports";
 import { nextQuoteReference } from "@/lib/server/numbering";
 import { invoiceReference } from "@/lib/naming";
+import { driveErrorCode } from "@/lib/drive-errors";
 import { fileDocument } from "@/lib/server/drive-documents";
 import { authUrl, completeConnection, driveConfigured, driveStatus, fileAllPending, fileMedia, fileMediaQuietly, redirectUri } from "@/lib/server/drive";
 import { billFullAmount, createStageInvoice, ensureJob } from "@/lib/server/billing";
 import { handleTemplates } from "@/lib/server/templates";
 import { handleCommandCentre } from "@/lib/server/insights";
+import { changeEnquiryStage, handleEnquiryCrm, logEnquiryActivity } from "@/lib/server/enquiry-crm";
+import { ENQUIRY_STAGES, normaliseStage, suggestedNextStep } from "@/lib/enquiry-crm";
 import { websiteTraffic } from "@/lib/server/site-events";
 import { actionList } from "@/lib/server/action-list";
 import { handleCatalog } from "@/lib/server/pricing";
@@ -209,6 +212,7 @@ async function commercialList(url: URL) {
   const items = await rows(
     `SELECT d.*, (SELECT COUNT(*) FROM document_lines l WHERE l.document_id=d.id) AS line_item_count,
      (SELECT COALESCE(SUM(p.amount_cents),0) FROM invoice_payments p WHERE p.document_id=d.id) AS paid_cents,
+     (SELECT j.reference FROM jobs j WHERE j.source_document_id=d.id LIMIT 1) AS job_id,
      c.primary_phone AS customer_phone, c.primary_email AS customer_email,
      CASE WHEN d.kind='Invoice' AND d.amount_cents < (SELECT COALESCE(SUM(p.amount_cents),0) FROM invoice_payments p WHERE p.document_id=d.id) THEN 'OVERPAID'
           ELSE 'OK' END AS integrity_status
@@ -227,6 +231,37 @@ async function commercialDetails(id: string) {
   return { item, lines, materials, costs };
 }
 
+async function deleteCommercialDocument(id: string, input: Body, user: StaffUser, request: Request) {
+  const doc = await row("SELECT id,reference,kind,status,customer_name,amount_cents FROM documents WHERE id=? LIMIT 1",[id]);
+  if (!doc) return {status:404,body:{error:"Document not found."}};
+  const label = `${String(doc.kind).toLowerCase()} ${String(doc.reference||id)}`;
+  // Only an untouched draft may be removed. Cancelling keeps the billing history; deleting an issued
+  // document re-opens the quotation so the same work can be invoiced a second time.
+  if (doc.status !== "Draft") return {status:409,body:{error:`Cannot delete ${label}: only a Draft document can be deleted, and this one is ${String(doc.status)}. Set it to Cancelled instead, which keeps the billing history intact.`}};
+  const linkedJob = await row("SELECT id,reference FROM jobs WHERE source_document_id=? LIMIT 1",[id]);
+  if (linkedJob) return {status:409,body:{error:`Cannot delete ${label}: job ${String(linkedJob.reference||linkedJob.id)} was created from it. Delete that job first.`}};
+  const payments = await rows("SELECT id,amount_cents,method,paid_at,reference FROM invoice_payments WHERE document_id=?",[id]);
+  if (payments.length) {
+    const paid = payments.reduce((sum,p)=>sum+Number(p.amount_cents||0),0);
+    return {status:409,body:{error:`Cannot delete ${label}: it has ${payments.length} recorded payment(s) totalling R${(paid/100).toFixed(2)}. Deleting it would erase the receipt and leave the job billable again. Set it to Cancelled instead.`}};
+  }
+  const childInvoice = await row("SELECT id,reference FROM documents WHERE source_document_id=? LIMIT 1",[id]);
+  if (childInvoice) return {status:409,body:{error:`Cannot delete ${label}: invoice ${String(childInvoice.reference||childInvoice.id)} was raised from it. Delete that invoice first.`}};
+  const linkedClaim = await row("SELECT id,reference FROM insurance_claims WHERE quote_document_id=? LIMIT 1",[id]);
+  if (linkedClaim) return {status:409,body:{error:`Cannot delete ${label}: insurance claim ${String(linkedClaim.reference||linkedClaim.id)} is linked to it. Unlink that claim first.`}};
+  const lines = await rows("SELECT description,quantity,unit,unit_price_cents,line_total_cents FROM document_lines WHERE document_id=? ORDER BY sort_order",[id]);
+  const materials = await rows("SELECT * FROM document_materials WHERE document_id=? ORDER BY sort_order",[id]);
+  const costs = await row("SELECT labour_cents,transport_cents FROM document_costs WHERE document_id=?",[id]);
+  await transaction(async connection => {
+    // Audit first, in the same transaction: a destroyed record must never outlive its snapshot.
+    // Materials and costs cascade away with the document, so they are captured here too.
+    await executeOn(connection,
+      "INSERT INTO audit_logs (id,actor_id,action,entity_type,entity_id,details_json,ip_hash) VALUES (?,?,?,?,?,?,?)",
+      [randomUUID(), user.id, "delete", String(doc.kind).toLowerCase(), id, JSON.stringify({snapshot:doc,lines,materials,costs}), requestIpHash(request)]);
+    await executeOn(connection,"DELETE FROM documents WHERE id=?",[id]);
+  });
+  return {status:200,body:{deleted:true}};
+}
 async function updateDocumentStatus(id: string, status: string, user: StaffUser, request: Request) {
   const allowed = ["Draft","Sent","Expired","Overdue","Cancelled","Paid"];
   if (!allowed.includes(status)) throw new Error("Accepted and declined quotation decisions must be recorded through the customer's one-use link.");
@@ -297,7 +332,7 @@ async function convertEnquiry(id: string, user: StaffUser, request: Request) {
           [customerId,enquiry.customer_name,enquiry.phone,enquiry.email,enquiry.area],
         );
       }
-      await executeOn(connection,"UPDATE enquiries SET customer_id=?,status='Contacted' WHERE id=?",[customerId,id]);
+      await executeOn(connection,"UPDATE enquiries SET customer_id=?,status=IF(status='New','Contacted',status) WHERE id=?",[customerId,id]);
     }
     const [customerRows] = await executeOn(connection,"SELECT * FROM customers WHERE id=?",[customerId]);
     const customer = (customerRows as Array<Record<string,unknown>>)[0];
@@ -318,10 +353,18 @@ async function shareQuotation(id: string, input: Body, user: StaffUser, request:
   }
   const token = randomBytes(32).toString("hex");
   const expires = new Date(Date.now()+30*86400000).toISOString().slice(0,19).replace("T"," ");
-  await execute("INSERT INTO quote_public_links (token_hash,document_id,enquiry_id,customer_id,expires_at) VALUES (?,?,?,?,?)",
-    [createHash("sha256").update(token).digest("hex"),id,enquiryId || null,quotation.customer_id,expires]);
-  await execute("UPDATE documents SET status='Sent' WHERE id=?",[id]);
-  await execute("UPDATE enquiries SET status='Quoted' WHERE id=?",[enquiryId]);
+  // One transaction, so a failed step never leaves a quote marked Sent without its link.
+  await transaction(async connection => {
+    await executeOn(connection,"INSERT INTO quote_public_links (token_hash,document_id,enquiry_id,customer_id,expires_at) VALUES (?,?,?,?,?)",
+      [createHash("sha256").update(token).digest("hex"),id,enquiryId || null,quotation.customer_id,expires]);
+    await executeOn(connection,"UPDATE documents SET status='Sent' WHERE id=?",[id]);
+    if (enquiryId) {
+      const followUp = suggestedNextStep("Quoted", new Date());
+      await executeOn(connection,"UPDATE enquiries SET status='Quoted',next_step=?,next_step_at=? WHERE id=?",
+        [followUp?.text ?? "",followUp?.dueAt ? followUp.dueAt.toISOString().slice(0,19).replace("T"," ") : null,enquiryId]);
+      await logEnquiryActivity(enquiryId,"quote_sent",`Quote ${String(quotation.reference)} shared with the customer`,user.id,null,connection);
+    }
+  });
   await audit(user,request,"share","quotation",id,{enquiry_id:enquiryId,expires_at:expires});
   const base = (process.env.APP_BASE_URL || new URL(request.url).origin).replace(/\/$/,"");
   return {url:base+"/quote/"+token,expires_at:new Date(expires+"Z").toISOString(),reference:quotation.reference};
@@ -461,10 +504,12 @@ async function updateOperationStatus(category:string,id:string,status:string,use
 async function handleAdmin(request: Request, path: string[], user: StaffUser): Promise<NextResponse> {
   const method = request.method.toUpperCase();
   const [resource, id, action, extraId] = path;
-  const input = method === "POST" || method === "PATCH" || method === "PUT" ? await bodyOf(request) : {};
+  const input = method === "POST" || method === "PATCH" || method === "PUT" || method === "DELETE" ? await bodyOf(request) : {};
 
   const centre = await handleCommandCentre(request, method, path, input, user);
   if (centre) return centre as NextResponse;
+  const enquiryCrm = await handleEnquiryCrm(request, method, path, input, user);
+  if (enquiryCrm) return enquiryCrm as NextResponse;
 
   if (resource === "action-list" && !id && method === "GET") return send(await actionList());
   if (resource === "quote-templates") {
@@ -488,7 +533,7 @@ async function handleAdmin(request: Request, path: string[], user: StaffUser): P
       const done = (flag: string) => { const r = NextResponse.redirect(redirectUri(request).replace("/api/admin/drive/callback", "/admin/files?" + flag)); r.cookies.set("ngms_drive_state", "", { maxAge: 0, path: "/" }); return r; };
       if (url.searchParams.get("error") || !expected || expected !== url.searchParams.get("state") || !url.searchParams.get("code")) return done("drive=cancelled");
       if (!["owner","admin"].includes(user.role)) return done("drive=denied");
-      try { await completeConnection(String(url.searchParams.get("code")), redirectUri(request), user.id); } catch (error) { return done("drive_error=" + encodeURIComponent(error instanceof Error ? error.message : "failed")); }
+      try { await completeConnection(String(url.searchParams.get("code")), redirectUri(request), user.id); } catch (error) { console.error("Google Drive connection failed", error); return done("drive_error=" + driveErrorCode(error)); }
       await audit(user,request,"connect","drive","1");
       return done("drive=connected");
     }
@@ -774,6 +819,10 @@ function safeSlideUrl(value:string):string {
       const detail = await commercialDetails(id);
       return detail ? send(detail) : send({error:"Document not found."},404);
     }
+    if (id && !action && method === "DELETE") {
+      const result = await deleteCommercialDocument(id,input,user,request);
+      return send(result.body,result.status);
+    }
     if (id && action === "status" && method === "PATCH") {
       const saved = await updateDocumentStatus(id,text(input.status,30),user,request);
       return saved ? send({item:saved}) : send({error:"Document not found."},404);
@@ -969,13 +1018,18 @@ function safeSlideUrl(value:string):string {
     const item = await createBasicRecord(resource,input,user,request);
     return send({item},201);
   }
+  if (id && !action && method === "PATCH" && resource === "enquiries") {
+    // Same rules as the enquiry page: a reason for Lost, a timeline entry and a fresh next step.
+    const updated = await changeEnquiryStage(id,input,user,request);
+    return updated ? send(updated) : send({error:"Record not found."},404);
+  }
   if (id && !action && method === "PATCH" && ["enquiries","jobs","schedules"].includes(resource)) {
     const allowed: Record<string,string[]> = {
-      enquiries:["New","Contacted","Quoted","Converted","Closed"],
+      enquiries:[...ENQUIRY_STAGES],
       jobs:["New","Quoted","In progress","Completed","Cancelled"],
       schedules:["Scheduled","Confirmed","In progress","Completed","Cancelled"],
     };
-    const status = text(input.status,30);
+    const status = resource === "enquiries" ? (normaliseStage(input.status) ?? "") : text(input.status,30);
     if (!allowed[resource].includes(status)) return send({error:"Unsupported status."},400);
     // Completing a job raises the draft balance invoice in the same transaction.
     const outcome = await transaction(async connection => {

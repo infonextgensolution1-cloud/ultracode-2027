@@ -421,6 +421,35 @@ export async function createAdminCustomer(payload: Record<string, unknown>): Pro
   });
 }
 
+export class DocumentDeleteNeedsConfirmation extends Error {
+  constructor(message: string, readonly paymentCount: number, readonly paidCents: number) { super(message); }
+}
+
+export async function deleteCommercialDocument(id: string, confirmPayments = false): Promise<void> {
+  if (!/^[A-Za-z0-9-]{1,100}$/.test(id)) {
+    throw new AdminApiError("The document identifier is not valid.", "invalid-response");
+  }
+  if (!previewWritesEnabled()) throw new AdminApiError("Write actions are disabled.", "not-configured");
+  let response: Response;
+  try {
+    response = await fetch(`/api/admin/commercial-documents/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      credentials: "include",
+      cache: "no-store",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm_payments: confirmPayments }),
+    });
+  } catch {
+    throw new AdminApiError("The API request failed. Nothing was deleted.", "network");
+  }
+  const body = await response.json().catch(() => ({})) as Record<string, unknown>;
+  if (response.status === 409 && body.requires_confirmation === true) {
+    throw new DocumentDeleteNeedsConfirmation(String(body.error ?? "Confirm deletion."), Number(body.payment_count ?? 0), Number(body.paid_cents ?? 0));
+  }
+  if (!response.ok) throw new AdminApiError(String(body.error ?? "The document could not be deleted."), "invalid-response");
+  if (body.deleted !== true) throw new AdminApiError("The server did not confirm the deletion.", "invalid-response");
+}
+
 export async function updateCommercialDocumentStatus(id: string, status: string): Promise<AdminRow> {
   if (!/^[A-Za-z0-9-]{1,100}$/.test(id)) {
     throw new AdminApiError("The document identifier is not valid.", "invalid-response");

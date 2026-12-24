@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { AuthError, assertSameOrigin, requestIpHash, requireStaff } from "@/lib/server/auth";
+import { AuthError, assertSameOrigin, requestIpHash, requireAdmin } from "@/lib/server/auth";
 import { execute, row, rows } from "@/lib/server/db";
 
 export const runtime = "nodejs";
@@ -11,7 +11,10 @@ type Context = { params: Promise<{ id: string }> };
 export async function POST(request: Request, context: Context) {
   try {
     assertSameOrigin(request);
-    const user = await requireStaff();
+    const user = await requireAdmin();
+    // Publishing puts customer job photos on the public website, so it follows the same
+    // owner-or-admin rule as every other website publication step.
+    if (user.role !== "owner" && user.role !== "admin") throw new AuthError("Only an owner or administrator can publish to the website.", 403);
     const { id: jobId } = await context.params;
 
     const job = await row("SELECT id,reference,service,area,details FROM jobs WHERE id=? LIMIT 1", [jobId]);

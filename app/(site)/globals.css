@@ -170,9 +170,9 @@ textarea:disabled {
 
   .btn-wa, .btn-wa-price { @apply btn bg-jet text-white border-orange hover:bg-cardgrey; box-shadow:0 2px 0 rgba(0,0,0,.25),0 4px 10px rgba(255,106,0,.08); }
   .btn-wa:hover, .btn-wa-price:hover { transform:translateY(-2px); box-shadow:0 2px 0 rgba(0,0,0,.2),0 8px 16px rgba(255,106,0,.14); }
-  .btn-wa svg, .btn-wa .icon, .btn-wa [data-icon], .btn-wa-price svg { color:#B7FF00; filter:drop-shadow(0 0 5px rgba(183,255,0,.55)); }
+  .btn-wa svg, .btn-wa .icon, .btn-wa [data-icon], .btn-wa-price svg { color:#25D366; filter:drop-shadow(0 0 5px rgba(37,211,102,.55)); }
 
-  .btn-glow, .btn-quote { @apply btn text-jet border-[#B7FF00] bg-[#B7FF00] hover:bg-[#A5E600] hover:border-[#A5E600]; box-shadow:0 2px 0 rgba(0,0,0,.3),0 5px 12px rgba(183,255,0,.12); }
+  .btn-glow, .btn-quote { @apply btn text-jet border-[#ff5514] bg-[#ff5514] hover:bg-[#ff6a2b] hover:border-[#ff6a2b]; box-shadow:0 2px 0 rgba(0,0,0,.3),0 5px 12px rgba(255,85,20,.12); }
   .btn-quote:hover, .btn-glow:hover { transform:translateY(-2px); box-shadow:0 2px 0 rgba(0,0,0,.26),0 9px 18px rgba(183,255,0,.18); }
   .btn-quote:hover::after, .btn-glow:hover::after { animation:forge-btn-sweep .55s ease-out 1; }
   .btn-popular { @apply inline-block bg-cardgrey text-orange font-heading font-bold uppercase tracking-wide border-2 border-orange px-3 py-1; border-radius:2px; }
@@ -577,21 +577,22 @@ h1, h2, h3, h4 {
 .text-mist { color: #C4C1BB; }
 .text-paper { color: var(--ngms-white); }
 
-/* Primary quote actions use lime; orange remains a restrained border accent. */
+/* Primary quote actions use the brand orange. Lime is reserved for focus rings
+   and the availability dot (DESIGN.md). */
 .btn {
   border-radius: 2px;
   min-height: 3rem;
   transition: transform .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .btn-glow, .btn-quote, .btn-quote-popup, .btn-quote-hero {
-  background: #B7FF00 !important;
-  border-color: #B7FF00 !important;
-  color: #101010 !important;
+  background: #ff5514 !important;
+  border-color: #ff5514 !important;
+  color: #0a0b0d !important;
 }
 .btn-glow:hover, .btn-quote:hover, .btn-quote-popup:hover, .btn-quote-hero:hover {
-  background: #A5E600 !important;
-  border-color: #A5E600 !important;
-  color: #101010 !important;
+  background: #ff6a2b !important;
+  border-color: #ff6a2b !important;
+  color: #0a0b0d !important;
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(183,255,0,.18);
 }
@@ -614,7 +615,7 @@ h1, h2, h3, h4 {
   color: #FFFFFF !important;
 }
 .btn-wa:hover, .btn-wa-price:hover { background: #202020 !important; border-color: var(--ngms-orange) !important; color: #FFFFFF !important; }
-.btn-wa svg, .btn-wa .icon, .btn-wa [data-icon], .btn-wa-price svg { color: #B7FF00 !important; filter: drop-shadow(0 0 5px rgba(183,255,0,.55)); }
+.btn-wa svg, .btn-wa .icon, .btn-wa [data-icon], .btn-wa-price svg { color: #25D366 !important; filter: drop-shadow(0 0 5px rgba(37,211,102,.55)); }
 .btn-facebook {
   background: var(--ngms-facebook) !important;
   border-color: var(--ngms-facebook) !important;
