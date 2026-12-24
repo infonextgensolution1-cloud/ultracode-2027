@@ -122,10 +122,17 @@ echo "==> Updating the staging database"
 # shellcheck disable=SC1090
 source "$VENV"
 cd "$APP"
-npm run db:migrate
+export NODE_OPTIONS='--no-network-family-autoselection --dns-result-order=ipv4first'
+if ! npm run db:migrate > "$WORK/migrate.log" 2>&1; then
+  echo "--- database update output ---"
+  tail -25 "$WORK/migrate.log"
+  echo "STOPPED: the staging database update failed (output above). Staging still shows its previous build."
+  exit 1
+fi
+tail -3 "$WORK/migrate.log"
 
 echo "==> Building (takes a few minutes)"
-NODE_OPTIONS='--no-network-family-autoselection --dns-result-order=ipv4first' SITE_URL=https://staging.getmaintenance.co.za npm run build
+SITE_URL=https://staging.getmaintenance.co.za npm run build
 
 mkdir -p tmp && touch tmp/restart.txt
 echo "STAGING_DONE $BRANCH $(date '+%H:%M')"
