@@ -6,7 +6,7 @@ const PAID = "(SELECT COALESCE(SUM(p.amount_cents),0) FROM invoice_payments p WH
 
 /** What needs attention on the dashboard, most urgent groups first. */
 export async function actionList() {
-  const [enquiries, followUps, accepted, invoices, jobs] = await Promise.all([
+  const [enquiries, followUps, accepted, invoices, jobs, completionReports] = await Promise.all([
     rows("SELECT id,customer_name,service,area,phone,email,created_at FROM enquiries WHERE status='New' ORDER BY created_at LIMIT 50"),
     // Sent quotations with no answer two days or more after the last customer link.
     rows(`SELECT d.id,d.reference,d.customer_name,d.amount_cents,c.primary_phone AS phone,c.primary_email AS email,
@@ -22,6 +22,11 @@ export async function actionList() {
         WHERE j.status NOT IN ('Completed','Cancelled') AND DATE(DATE_ADD(j.scheduled_start,INTERVAL 2 HOUR))=${TODAY}
       UNION ALL SELECT s.id,'' AS reference,s.customer_name,s.service,s.area,s.status,s.title FROM schedules s
         WHERE s.status NOT IN ('Completed','Cancelled') AND DATE(DATE_ADD(s.scheduled_start,INTERVAL 2 HOUR))=${TODAY}`),
+    // Completed jobs whose completion report still lacks one of its six photos (three before/after pairs).
+    rows(`SELECT j.id,j.reference,j.customer_name,j.service,j.area,
+        (SELECT COUNT(*) FROM job_photos jp WHERE jp.job_id=j.id AND jp.pair_no IS NOT NULL) AS report_photos
+      FROM jobs j WHERE j.status='Completed'
+      HAVING report_photos<6 ORDER BY j.updated_at DESC LIMIT 50`),
   ]);
-  return { enquiries, followUps, draftInvoices: accepted, invoices, jobs };
+  return { enquiries, followUps, draftInvoices: accepted, invoices, jobs, completionReports };
 }

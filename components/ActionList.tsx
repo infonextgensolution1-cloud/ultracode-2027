@@ -8,7 +8,7 @@ import { followUpMessage, invoiceMessage } from "@/lib/messages";
 import "./quoting.css";
 
 type Item = Record<string, string | number | null>;
-type Data = { enquiries: Item[]; followUps: Item[]; draftInvoices: Item[]; invoices: Item[]; jobs: Item[] };
+type Data = { enquiries: Item[]; followUps: Item[]; draftInvoices: Item[]; invoices: Item[]; jobs: Item[]; completionReports: Item[] };
 
 function Group({ title, href, items, render }: { title: string; href: string; items: Item[]; render: (item: Item) => ReactNode }) {
   return <section className="action-group">
@@ -54,6 +54,10 @@ export default function ActionList({ version }: { version: number }) {
     </>} />
     <Group title="Today’s jobs" href="/admin/calendar" items={data.jobs} render={j => <>
       <strong>{j.title || j.service}</strong><span>{[j.customer_name, j.area, j.status].filter(Boolean).join(" · ")}</span>
+    </>} />
+    <Group title="Completion reports to finish" href="/admin/jobs" items={data.completionReports} render={r => <>
+      <strong>{r.customer_name}</strong><span>{r.reference} · {r.report_photos} of 6 photos</span>
+      <a className="text-link" href={"/admin/job-photos/" + encodeURIComponent(String(r.id))}>Add the before and after photos</a>
     </>} />
   </div>;
 }
