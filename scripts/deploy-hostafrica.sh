@@ -18,8 +18,21 @@ git fetch origin main
 git checkout main
 git pull --ff-only origin main
 
-echo "==> Installing locked dependencies"
-npm ci --no-audit --no-fund
+# Use HostAfrica's built-in Node 22, not the CloudLinux nodevenv: its npm links
+# node_modules to a shared folder, and builds fail with packages there.
+SYSTEM_NODE_BIN="${DEPLOY_NODE_BIN:-/opt/alt/alt-nodejs22/root/usr/bin}"
+if [[ -x "$SYSTEM_NODE_BIN/npm" ]]; then
+  CLEAN_PATH="$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '/nodevenv/' | paste -sd: -)"
+  export PATH="$SYSTEM_NODE_BIN:$CLEAN_PATH"
+  echo "==> Using Node from $SYSTEM_NODE_BIN ($(node -v))"
+fi
+
+echo "==> Installing locked dependencies (with build tools)"
+if [[ -L node_modules ]]; then
+  echo "    Removing node_modules link to the shared folder"
+  rm node_modules
+fi
+npm ci --include=dev --no-audit --no-fund
 
 if [[ -n "${DB_HOST:-}" && -n "${DB_NAME:-}" && -n "${DB_USER:-}" ]]; then
   echo "==> Running database migrations"
@@ -30,6 +43,10 @@ fi
 
 echo "==> Building production Next.js bundle"
 npm run build
+if [[ ! -f .next/BUILD_ID ]]; then
+  echo "!! Build finished but .next/BUILD_ID is missing; not restarting." >&2
+  exit 1
+fi
 
 echo "==> Signalling Phusion Passenger to restart"
 mkdir -p tmp
