@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { enquiryFlags, firstReplyMessage, inboxRank, isOpenStage, normaliseStage, parseDbTime, phoneKey, suggestedNextStep } from "../lib/enquiry-crm.ts";
+import { STAFF_CONTACT_KINDS, TAP_KINDS, enquiryFlags, firstReplyMessage, inboxRank, isOpenStage, normaliseStage, parseDbTime, phoneKey, suggestedNextStep } from "../lib/enquiry-crm.ts";
 
 const now = new Date("2026-12-14T08:00:00Z");
 
@@ -54,4 +54,9 @@ test("phone numbers match across formats", () => {
 
 test("first reply uses the first name", () => {
   assert.match(firstReplyMessage("Hermann Smit", "Solar panel cleaning"), /^Hi Hermann, thanks for your solar panel cleaning enquiry/);
+});
+
+test("sending a quote counts as contact; tapping Call or WhatsApp does not", () => {
+  assert.ok(STAFF_CONTACT_KINDS.includes("quote_sent"));
+  for (const kind of TAP_KINDS) assert.ok(!STAFF_CONTACT_KINDS.includes(kind));
 });

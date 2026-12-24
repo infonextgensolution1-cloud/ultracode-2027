@@ -20,8 +20,10 @@ export const LOST_REASONS = [
 ] as const;
 
 /** Timeline entries. The first group are things you did; the rest come from the customer or the system. */
-export const STAFF_CONTACT_KINDS = ["call", "whatsapp_out", "email", "stage_change"] as const;
-export const ACTIVITY_KINDS = [...STAFF_CONTACT_KINDS, "note", "next_step", "whatsapp_in", "auto_reply", "quote_sent", "quote_decision", "created"] as const;
+export const STAFF_CONTACT_KINDS = ["call", "whatsapp_out", "email", "stage_change", "quote_sent"] as const;
+/** Tapping Call, WhatsApp or Email is logged, but only a reply you record counts as contact. */
+export const TAP_KINDS = ["call_tap", "whatsapp_tap", "email_tap"] as const;
+export const ACTIVITY_KINDS = [...STAFF_CONTACT_KINDS, ...TAP_KINDS, "note", "next_step", "whatsapp_in", "auto_reply", "quote_decision", "created"] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 /** Kinds a person can add by hand from the enquiry page. */
 export const MANUAL_ACTIVITY_KINDS: ActivityKind[] = ["note", "call", "whatsapp_out", "email"];
@@ -112,6 +114,9 @@ export function firstReplyMessage(name: unknown, service: unknown): string {
 export function activityLabel(kind: unknown): string {
   switch (String(kind)) {
     case "call": return "Call";
+    case "call_tap": return "Call button tapped";
+    case "whatsapp_tap": return "WhatsApp opened";
+    case "email_tap": return "Email opened";
     case "whatsapp_out": return "WhatsApp to customer";
     case "whatsapp_in": return "WhatsApp from customer";
     case "auto_reply": return "Automatic WhatsApp reply";
