@@ -5,7 +5,7 @@ import { execute, executeOn, row, rows, transaction } from "@/lib/server/db";
 import { requestIpHash, type StaffUser } from "@/lib/server/auth";
 import { scoreLead } from "@/lib/insights";
 import {
-  ENQUIRY_STAGES, LOST_REASONS, MANUAL_ACTIVITY_KINDS, OPEN_STAGES, QUICK_ADD_SOURCES, STAFF_CONTACT_KINDS,
+  ENQUIRY_STAGES, LOST_REASONS, MANUAL_ACTIVITY_KINDS, OPEN_STAGES, QUICK_ADD_SOURCES, STAFF_CONTACT_KINDS, TAP_KINDS,
   enquiryFlags, inboxRank, normaliseStage, parseDbTime, suggestedNextStep, type ActivityKind, type EnquiryStage,
 } from "@/lib/enquiry-crm";
 
@@ -24,7 +24,9 @@ const openList = OPEN_STAGES.map(stage => `'${stage}'`).join(",");
 const LAST_CUSTOMER_SQL = `GREATEST(
   COALESCE(e.last_customer_message_at, e.created_at),
   COALESCE((SELECT MAX(m.received_at) FROM whatsapp_messages m WHERE m.enquiry_id=e.id), e.created_at))`;
-const LAST_STAFF_SQL = `(SELECT MAX(a.created_at) FROM enquiry_activity a WHERE a.enquiry_id=e.id AND a.kind IN (${staffKinds}))`;
+// An enquiry you added yourself (quick add) starts answered, so it does not show as waiting on you.
+const LAST_STAFF_SQL = `(SELECT MAX(a.created_at) FROM enquiry_activity a WHERE a.enquiry_id=e.id
+  AND (a.kind IN (${staffKinds}) OR (a.kind='created' AND a.created_by IS NOT NULL)))`;
 
 async function audit(user: StaffUser, request: Request, action: string, id: string, details: unknown = {}) {
   await execute(
@@ -122,7 +124,7 @@ function nextStepInput(input: Body): { text: string; at: string | null } | null 
   return { text: stepText, at };
 }
 
-async function changeStage(id: string, input: Body, user: StaffUser, request: Request) {
+export async function changeEnquiryStage(id: string, input: Body, user: StaffUser, request: Request) {
   const stage = normaliseStage(input.status);
   if (!stage) throw new Error("Choose one of the pipeline stages.");
   const lostReason = stage === "Lost" ? text(input.lost_reason, 80) : "";
@@ -158,14 +160,15 @@ async function setNextStep(id: string, input: Body, user: StaffUser, request: Re
 
 async function addActivity(id: string, input: Body, user: StaffUser) {
   const kind = text(input.kind, 30) as ActivityKind;
-  if (!MANUAL_ACTIVITY_KINDS.includes(kind)) throw new Error("Choose a note, call, WhatsApp or email entry.");
+  const tap = (TAP_KINDS as readonly string[]).includes(kind);
+  if (!tap && !MANUAL_ACTIVITY_KINDS.includes(kind)) throw new Error("Choose a note, call, WhatsApp or email entry.");
   const body = text(input.body, 4000);
   if (kind === "note" && body.length < 2) throw new Error("Write the note first.");
   const exists = await row("SELECT status FROM enquiries WHERE id=?", [id]);
   if (!exists) return null;
   await logEnquiryActivity(id, kind, body, user.id);
   // Your first contact moves a new enquiry on to Contacted.
-  if (kind !== "note" && normaliseStage(exists.status) === "New") {
+  if (!tap && kind !== "note" && normaliseStage(exists.status) === "New") {
     const suggestion = suggestedNextStep("Contacted", new Date());
     await execute("UPDATE enquiries SET status='Contacted',next_step=?,next_step_at=? WHERE id=? AND status='New'", [suggestion?.text ?? "", dbTime(suggestion?.dueAt ?? null), id]);
     await logEnquiryActivity(id, "stage_change", "New → Contacted", user.id);
@@ -206,7 +209,7 @@ export async function handleEnquiryCrm(request: Request, method: string, path: s
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   let result: unknown = undefined;
   if (action === "detail" && method === "GET") result = await detail(id);
-  else if (action === "stage" && method === "PATCH") result = await changeStage(id, input, user, request);
+  else if (action === "stage" && method === "PATCH") result = await changeEnquiryStage(id, input, user, request);
   else if (action === "next-step" && method === "PATCH") result = await setNextStep(id, input, user, request);
   else if (action === "activity" && method === "POST") result = await addActivity(id, input, user);
   else return null;

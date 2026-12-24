@@ -20,7 +20,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** Records a call or WhatsApp tap on the timeline without holding up the link. */
-export function logContact(id: string, kind: "call" | "whatsapp_out" | "email", body: string) {
+export function logContact(id: string, kind: "call_tap" | "whatsapp_tap" | "email_tap", body: string) {
   fetch("/api/admin/enquiries/" + encodeURIComponent(id) + "/activity", {
     method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, body }),
   }).catch(() => undefined);

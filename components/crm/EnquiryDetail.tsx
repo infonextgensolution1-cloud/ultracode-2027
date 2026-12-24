@@ -53,9 +53,9 @@ export default function EnquiryDetail({ id }: { id: string }) {
         {item.overdue && <span className="crm-flag crm-flag-overdue">Overdue</span>}
       </div>
       <div className="crm-contact">
-        {item.phone && <a className="crm-button" href={telUrl(item.phone)} onClick={() => { logContact(item.id, "call", "Tapped Call"); setTimeout(() => void load(), 1500); }}>Call {item.phone}</a>}
-        {item.phone && <a className="crm-button crm-button-wa" href={whatsappUrl(item.phone, reply)} target="_blank" rel="noopener noreferrer" onClick={() => { logContact(item.id, "whatsapp_out", "Opened WhatsApp"); setTimeout(() => void load(), 1500); }}>WhatsApp</a>}
-        {item.email && <a className="crm-button" href={mailtoUrl(item.email, "Your NextGen Solar enquiry " + item.reference, reply)} onClick={() => { logContact(item.id, "email", "Opened an email"); setTimeout(() => void load(), 1500); }}>Email</a>}
+        {item.phone && <a className="crm-button" href={telUrl(item.phone)} onClick={() => { logContact(item.id, "call_tap", "Tapped Call"); setNotice("Once you have spoken to them, add a Call, WhatsApp or Email entry to the timeline below."); setTimeout(() => void load(), 1500); }}>Call {item.phone}</a>}
+        {item.phone && <a className="crm-button crm-button-wa" href={whatsappUrl(item.phone, reply)} target="_blank" rel="noopener noreferrer" onClick={() => { logContact(item.id, "whatsapp_tap", "Opened WhatsApp"); setNotice("Once you have spoken to them, add a Call, WhatsApp or Email entry to the timeline below."); setTimeout(() => void load(), 1500); }}>WhatsApp</a>}
+        {item.email && <a className="crm-button" href={mailtoUrl(item.email, "Your NextGen Solar enquiry " + item.reference, reply)} onClick={() => { logContact(item.id, "email_tap", "Opened an email"); setNotice("Once you have spoken to them, add a Call, WhatsApp or Email entry to the timeline below."); setTimeout(() => void load(), 1500); }}>Email</a>}
       </div>
     </header>
 

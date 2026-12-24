@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { whatsappUrl } from "@/lib/messages";
 import { firstReplyMessage } from "@/lib/enquiry-crm";
 import QuickAddForm from "./QuickAddForm";
@@ -13,6 +13,7 @@ const OPEN = ["New", "Contacted", "Site visit", "Quoted", "On hold"];
 
 export default function EnquiryInbox() {
   const params = useSearchParams();
+  const router = useRouter();
   const [data, setData] = useState<InboxData | null>(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("open");
@@ -54,10 +55,10 @@ export default function EnquiryInbox() {
         <h1>ENQUIRIES</h1>
         <p className="crm-summary">{data ? `${data.waiting_on_you} waiting on you · ${data.overdue} overdue · ${openCount} open` : "Loading…"}</p>
       </div>
-      <button type="button" className="crm-button crm-button-primary" onClick={() => setAdding(value => !value)} aria-expanded={adding}>+ Add enquiry</button>
+      <button type="button" className="crm-button crm-button-primary" onClick={() => { if (adding && params.get("add")) router.replace("/admin/enquiries"); setAdding(value => !value); }} aria-expanded={adding}>+ Add enquiry</button>
     </header>
 
-    {adding && <QuickAddForm onClose={() => setAdding(false)} />}
+    {adding && <QuickAddForm onClose={() => { setAdding(false); if (params.get("add")) router.replace("/admin/enquiries"); }} />}
     {error && <p className="crm-error" role="alert">{error} <button type="button" className="crm-link" onClick={() => void load()}>Try again</button></p>}
 
     <div className="crm-filters">
@@ -88,8 +89,8 @@ function EnquiryCard({ item }: { item: Enquiry }) {
       {item.next_step && <p className="crm-next">Next: {item.next_step}{item.next_step_at ? " · " + relative(item.next_step_at) : ""}</p>}
     </Link>
     <div className="crm-card-actions">
-      {item.phone && <a className="crm-button" href={telUrl(item.phone)} onClick={() => logContact(item.id, "call", "Tapped Call from the inbox")}>Call</a>}
-      {item.phone && <a className="crm-button crm-button-wa" href={whatsappUrl(item.phone, firstReplyMessage(item.customer_name, item.service))} target="_blank" rel="noopener noreferrer" onClick={() => logContact(item.id, "whatsapp_out", "Opened WhatsApp from the inbox")}>WhatsApp</a>}
+      {item.phone && <a className="crm-button" href={telUrl(item.phone)} onClick={() => logContact(item.id, "call_tap", "Tapped Call from the inbox")}>Call</a>}
+      {item.phone && <a className="crm-button crm-button-wa" href={whatsappUrl(item.phone, firstReplyMessage(item.customer_name, item.service))} target="_blank" rel="noopener noreferrer" onClick={() => logContact(item.id, "whatsapp_tap", "Opened WhatsApp from the inbox")}>WhatsApp</a>}
       <Link className="crm-button crm-button-dark" href={href}>Open</Link>
     </div>
   </li>;

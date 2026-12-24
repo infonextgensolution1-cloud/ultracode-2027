@@ -70,6 +70,15 @@ try {
   // Seven pipeline stages: the old names Converted and Closed become Won and Lost.
   await connection.query("UPDATE enquiries SET status='Won' WHERE status='Converted'");
   await connection.query("UPDATE enquiries SET status='Lost' WHERE status='Closed'");
+  // Enquiries already past New were answered before the timeline existed. Give each one a starting
+  // entry so they do not all show as "Waiting on you" on day one. Runs once: it skips any enquiry
+  // that already has an entry of yours on its timeline.
+  await connection.query(`INSERT INTO enquiry_activity (id,enquiry_id,kind,body,created_at)
+    SELECT UUID(), e.id, 'stage_change', CONCAT('Already ', e.status, ' when the timeline started'), GREATEST(e.created_at, e.updated_at)
+    FROM enquiries e
+    WHERE e.status IN ('Contacted','Site visit','Quoted','On hold')
+      AND NOT EXISTS (SELECT 1 FROM enquiry_activity a WHERE a.enquiry_id=e.id
+        AND a.kind IN ('call','whatsapp_out','email','stage_change','quote_sent'))`);
   console.log("NextGen Solar HostAfrica database schema applied.");
 } finally {
   await connection.end();
