@@ -1,9 +1,17 @@
 import "server-only";
 import { execFile } from "node:child_process";
-import { mkdir, utimes, writeFile, readFile, open, rm, cp, stat, lstat, unlink } from "node:fs/promises";
+import { mkdir, utimes, writeFile, readFile, open, rm, cp, stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { DEFAULT_SYSTEM_NODE_BIN, NPM_CI_ARGS, deployPath } from "./deploy-env";
+import {
+  DEFAULT_SYSTEM_NODE_BIN,
+  NPM_CI_ARGS,
+  deployPath,
+  discardModulesBackup,
+  restoreModules,
+  setAsideModules,
+  type ModulesBackup,
+} from "./deploy-env";
 
 const execFileAsync = promisify(execFile);
 
@@ -118,6 +126,8 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
   };
 
   let releaseLock: (() => Promise<void>) | null = null;
+  // The node_modules that was in place before npm ci, kept until the deploy succeeds.
+  let modulesBackup = null as ModulesBackup | null;
   try {
     releaseLock = await acquireDeployLock();
   } catch (error) {
@@ -153,13 +163,15 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
 
     await step("Install locked npm dependencies", async () => {
       // A node_modules link points at the shared CloudLinux folder, where builds fail.
-      // Remove only the link; npm ci then installs into the app's own folder.
-      const modules = path.join(process.cwd(), "node_modules");
-      const info = await lstat(modules).catch(() => null);
-      if (info?.isSymbolicLink()) await unlink(modules);
+      // Set the old tree aside (so a failed npm ci can put it back), then install into the app's own folder.
+      modulesBackup = await setAsideModules(process.cwd());
       const nodeBin = await systemNodeBin();
-      const out = await runCmd("npm", NPM_CI_ARGS, 300_000);
-      return `${nodeBin ? `Using ${nodeBin}` : "System Node not found, using PATH"}\n${out}`;
+      steps.push({
+        step: "Node used for npm ci",
+        ok: true,
+        detail: nodeBin ?? "System Node not found, using PATH",
+      });
+      return runCmd("npm", NPM_CI_ARGS, 300_000);
     });
 
     if (process.env.DB_HOST && process.env.DB_NAME && process.env.DB_USER) {
@@ -209,6 +221,7 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
     });
 
     await rm(NEXT_BACKUP_DIR, { recursive: true, force: true }).catch(() => undefined);
+    await discardModulesBackup(modulesBackup);
     const newCommit = await runCmd("git", ["rev-parse", "--short", "HEAD"], 10_000).catch(() => "unknown");
     const summary = {
       ok: true,
@@ -228,6 +241,16 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
     // Put the last good code and build back, so the next Passenger restart boots a
     // working site instead of the half-written .next this failure left behind.
     try {
+      // Put back the node_modules that was in place before npm ci, so it matches the old code and build.
+      if (modulesBackup) {
+        await restoreModules(process.cwd(), modulesBackup).catch((restoreError) => {
+          steps.push({
+            step: "Restore previous node_modules",
+            ok: false,
+            detail: String(restoreError).slice(-400),
+          });
+        });
+      }
       if (previousCommit) await runCmd("git", ["reset", "--hard", previousCommit], 30_000);
       if (await exists(NEXT_BACKUP_DIR)) {
         await rm(NEXT_DIR, { recursive: true, force: true });
