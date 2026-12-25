@@ -256,16 +256,17 @@ function ShareQuotationAction({ row, enquiries }: { row: AdminRow; enquiries: Ad
   const [saving,setSaving] = useState(false);
   const [share,setShare] = useState<{url:string;expires_at:string;reference:string} | null>(null);
   const [message,setMessage] = useState("");
-  const [enquiryId,setEnquiryId] = useState("");
+  // A quote made from an enquiry starts with that enquiry chosen. "none" tells the server not to link it.
+  const [enquiryId,setEnquiryId] = useState(String(row.enquiry_id ?? ""));
   const canShare = row.status === "Draft" || row.status === "Sent";
   const matchingEnquiries = enquiries.filter((item) =>
-    item.customer_id === row.customer_id && ["Contacted", "Site visit", "Quoted", "On hold"].includes(String(item.status ?? ""))
+    item.customer_id === row.customer_id && (item.id === row.enquiry_id || ["New", "Contacted", "Site visit", "Quoted", "On hold"].includes(String(item.status ?? "")))
   );
   async function shareQuote() {
     if (!previewWritesEnabled() || !row.id || !canShare || share) return;
     setSaving(true); setMessage("");
     try {
-      setShare(await createCommercialShareLink(String(row.id), enquiryId));
+      setShare(await createCommercialShareLink(String(row.id), enquiryId || (row.enquiry_id ? "none" : "")));
       // No list reload here: it would remove the new link and its send buttons.
       setMessage("Link created and quotation marked Sent. Now send it with WhatsApp or Email.");
     } catch (error) { setMessage(adminApiErrorMessage(error)); }
@@ -893,12 +894,38 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
   const [mediaCategory, setMediaCategory] = useState("Uncategorised");
+  // "Create quote" on an enquiry opens /admin/quotes?enquiry=ID with the form filled in from that enquiry.
+  const [fromEnquiry, setFromEnquiry] = useState<{ id: string; reference: string; notes: string } | null>(null);
   const apiConfigured = Boolean(getAdminApiBase());
   const apiHealthUrl = getAdminApiHealthUrl();
   const writesEnabled = previewWritesEnabled();
   const hasReadEndpoint = Boolean(module.resource);
   const canCreate = ["enquiries", "jobs", "quotes", "invoices"].includes(moduleKey);
   const writeResource = moduleKey === "enquiries" || moduleKey === "jobs" ? moduleKey : "documents";
+
+  useEffect(() => {
+    if (moduleKey !== "quotes") return;
+    const enquiryId = new URLSearchParams(window.location.search).get("enquiry") ?? "";
+    if (!/^[0-9a-f-]{36}$/i.test(enquiryId)) return;
+    let cancelled = false;
+    fetch("/api/admin/enquiries/" + encodeURIComponent(enquiryId) + "/detail", { cache: "no-store" })
+      .then(async response => (response.ok ? response.json() : null))
+      .then(data => {
+        const item = data?.item;
+        if (cancelled || !item) return;
+        if (!item.customer_id) { setActionError("Link enquiry " + String(item.reference) + " to a customer on its page first, then create the quote."); return; }
+        setNewCustomerId(String(item.customer_id));
+        setQuoteLines([{ ...emptyQuoteLine(), description: String(item.service ?? "") }]);
+        setFromEnquiry({
+          id: enquiryId,
+          reference: String(item.reference ?? ""),
+          notes: [item.area ? "Site: " + String(item.area) : "", String(item.details ?? "").trim()].filter(Boolean).join("\n").slice(0, 4000),
+        });
+        setShowCreate(true);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [moduleKey]);
 
   const load = useCallback(async (signal: AbortSignal) => {
     if (!getAdminApiBase() || !module.resource) {
@@ -1004,7 +1031,9 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
           discount_amount: discount,
           vat_enabled: data.get("vat_enabled") === "on",
           notes: String(data.get("notes") ?? "").trim(),
+          ...(fromEnquiry && customerId === newCustomerId ? { enquiry_id: fromEnquiry.id } : {}),
         });
+        setFromEnquiry(null);
         setActionMessage("Formal quotation created in HostAfrica MySQL. Its NextGen Solar reference and item lines have been saved.");
         setQuoteLines([emptyQuoteLine()]);
         setBuyingList([]);
@@ -1169,11 +1198,12 @@ export default function AdminModuleClient({ moduleKey }: { moduleKey: AdminModul
               {customers.filter((customer)=>customer.status !== "Archived").map((customer)=><option key={String(customer.id)} value={String(customer.id)}>{String(customer.display_name ?? customer.company_name ?? customer.id)} · {String(customer.primary_phone ?? "No phone")}</option>)}
             </select>
           </label>
+          {fromEnquiry && <p className="admin-form-wide inline-feedback">This quote is for enquiry {fromEnquiry.reference}. Sending it moves the enquiry to Quoted. <button type="button" className="button button-small button-outline button-dark-outline" onClick={()=>setFromEnquiry(null)}>Not for this enquiry</button></p>}
           {!customers.length && <p className="admin-form-wide guardrail-message">There are no CRM customers in the HostAfrica database yet. Add a customer before creating a formal quotation.</p>}
           <QuoteLinesEditor lines={quoteLines} setLines={setQuoteLines} buying={buyingList} setBuying={setBuyingList}/>
           <QuoteSummary lines={quoteLines} setLines={setQuoteLines} buying={buyingList} discount={discount} setDiscount={setDiscount} costs={costs} setCosts={setCosts}/>
           <label className="flex items-center gap-2"><input name="vat_enabled" type="checkbox" className="w-4 h-4"/> Apply VAT using saved NextGen Solar settings</label>
-          <label className="admin-form-wide">Quotation notes<textarea name="notes" rows={3} maxLength={4000} placeholder="Scope, exclusions, access notes or payment terms"/></label>
+          <label className="admin-form-wide">Quotation notes<textarea key={fromEnquiry?.id ?? "blank"} name="notes" rows={3} maxLength={4000} defaultValue={fromEnquiry?.notes ?? ""} placeholder="Scope, exclusions, access notes or payment terms"/></label>
           <div className="admin-form-wide form-actions"><button className="button button-orange" type="submit" disabled={saving||!customers.length}>{saving?"Saving…":"Create formal quotation"}</button><span>Creates an NextGen Solar reference and stores the itemised lines in HostAfrica MySQL.</span></div>
         </>}
         {moduleKey === "invoices" && <>

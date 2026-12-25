@@ -1009,3 +1009,37 @@ CREATE TABLE IF NOT EXISTS enquiry_activity (
   CONSTRAINT fk_enquiry_activity_staff FOREIGN KEY (created_by) REFERENCES staff_users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT IGNORE INTO schema_migrations (version) VALUES ('012_enquiry_crm');
+
+-- Enquiries CRM, phase 2: properties (the site where work happens) and extra contact people per customer.
+CREATE TABLE IF NOT EXISTS properties (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  customer_id CHAR(36) NOT NULL,
+  label VARCHAR(160) NOT NULL DEFAULT '',
+  address VARCHAR(500) NOT NULL DEFAULT '',
+  suburb VARCHAR(160) NOT NULL DEFAULT '',
+  property_type VARCHAR(40) NOT NULL DEFAULT 'House',
+  panel_count INT UNSIGNED NULL,
+  roof_type VARCHAR(80) NOT NULL DEFAULT '',
+  storeys TINYINT UNSIGNED NULL,
+  units INT UNSIGNED NULL,
+  has_pool TINYINT(1) NOT NULL DEFAULT 0,
+  access_notes TEXT NULL,
+  archived TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_properties_customer (customer_id,archived),
+  CONSTRAINT fk_properties_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS customer_contacts (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  customer_id CHAR(36) NOT NULL,
+  name VARCHAR(160) NOT NULL,
+  role VARCHAR(60) NOT NULL DEFAULT '',
+  phone VARCHAR(40) NOT NULL DEFAULT '',
+  email VARCHAR(254) NOT NULL DEFAULT '',
+  is_primary TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_customer_contacts_customer (customer_id),
+  CONSTRAINT fk_customer_contacts_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT IGNORE INTO schema_migrations (version) VALUES ('013_customers_properties');
