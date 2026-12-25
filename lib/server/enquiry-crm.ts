@@ -97,11 +97,13 @@ async function detail(id: string) {
           FROM enquiry_activity a LEFT JOIN staff_users u ON u.id=a.created_by
           WHERE a.enquiry_id=? ORDER BY a.created_at DESC, a.id LIMIT 300`, [id]),
     rows("SELECT media_id,received_at FROM whatsapp_messages WHERE enquiry_id=? AND media_id IS NOT NULL ORDER BY received_at", [id]),
-    rows(`SELECT DISTINCT d.id,d.reference,d.status,d.amount_cents,d.issue_date
+    // This enquiry's own quotes first (made from it or shared against it), then the customer's other open quotes.
+    rows(`SELECT DISTINCT d.id,d.reference,d.status,d.amount_cents,d.issue_date,
+            (d.enquiry_id=? OR d.id IN (SELECT l.document_id FROM quote_public_links l WHERE l.enquiry_id=?)) AS this_enquiry
           FROM documents d
-          WHERE d.kind='Quotation' AND (d.id IN (SELECT l.document_id FROM quote_public_links l WHERE l.enquiry_id=?)
+          WHERE d.kind='Quotation' AND (d.enquiry_id=? OR d.id IN (SELECT l.document_id FROM quote_public_links l WHERE l.enquiry_id=?)
              OR (? <> '' AND d.customer_id=? AND d.status IN ('Draft','Sent','Accepted')))
-          ORDER BY d.created_at DESC LIMIT 20`, [id, s(enquiry.customer_id), s(enquiry.customer_id)]),
+          ORDER BY this_enquiry DESC, d.created_at DESC LIMIT 20`, [id, id, id, id, s(enquiry.customer_id), s(enquiry.customer_id)]),
     enquiry.customer_id ? row("SELECT id,display_name,customer_type,primary_phone,primary_email,service_address FROM customers WHERE id=?", [enquiry.customer_id]) : Promise.resolve(null),
   ]);
   return {
