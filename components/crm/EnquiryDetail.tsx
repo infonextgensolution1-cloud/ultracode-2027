@@ -4,6 +4,7 @@ import Link from "next/link";
 import { whatsappUrl, mailtoUrl } from "@/lib/messages";
 import { zar } from "@/lib/catalog";
 import { activityLabel, firstReplyMessage } from "@/lib/enquiry-crm";
+import { propertyLine } from "@/lib/customer-crm";
 import { api, fromLocalInput, logContact, relative, saDateTime, sourceLabel, stageClass, telUrl, toLocalInput, type Enquiry } from "./shared";
 import "./crm.css";
 
@@ -12,7 +13,7 @@ type Detail = {
   item: Enquiry & { details: string };
   activity: Activity[];
   photos: { media_id: string; url: string; received_at: string }[];
-  quotes: { id: string; reference: string; status: string; amount_cents: number; issue_date: string }[];
+  quotes: { id: string; reference: string; status: string; amount_cents: number; issue_date: string; this_enquiry?: number | string }[];
   customer: { id: string; display_name: string; customer_type: string; primary_phone: string; primary_email: string; service_address: string } | null;
   stages: string[];
   lost_reasons: string[];
@@ -149,26 +150,52 @@ function TimelinePanel({ activity, onAdd }: { activity: Activity[]; onAdd: (body
   </section>;
 }
 
+type Matches = {
+  matches: { id: string; display_name: string; primary_phone: string; primary_email: string; reason: string }[];
+  properties: { id: string; label: string; address: string; suburb: string; property_type: string }[];
+  customer_id: string | null; property_id: string | null;
+};
+
 function CustomerPanel({ data, enquiryId, onLinked }: { data: Detail; enquiryId: string; onLinked: () => Promise<void> }) {
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [found, setFound] = useState<Matches | null>(null);
   const customer = data.customer;
-  async function link() {
-    setBusy(true); setError("");
-    try { await api("enquiries/" + encodeURIComponent(enquiryId) + "/convert-to-customer", { method: "POST", body: "{}" }); await onLinked(); }
-    catch (e) { setError(e instanceof Error ? e.message : "The customer record could not be created."); }
-    finally { setBusy(false); }
+  const path = "enquiries/" + encodeURIComponent(enquiryId);
+  const loadMatches = useCallback(async () => {
+    try { setFound(await api<Matches>(path + "/matches")); } catch { setFound(null); }
+  }, [path]);
+  useEffect(() => { void loadMatches(); }, [loadMatches, customer?.id]);
+  async function run(key: string, action: string, method: string, body: unknown) {
+    setBusy(key); setError("");
+    try { setFound(await api<Matches>(path + "/" + action, { method, body: JSON.stringify(body) })); await onLinked(); }
+    catch (e) { setError(e instanceof Error ? e.message : "That change could not be saved."); }
+    finally { setBusy(""); }
   }
+  const own = data.quotes.filter(quote => Number(quote.this_enquiry) === 1);
+  const other = data.quotes.filter(quote => Number(quote.this_enquiry) !== 1);
   return <section className="crm-panel"><h2>Customer and quotes</h2>
     {customer ? <div className="crm-customer">
-      <strong>{customer.display_name}</strong> <span className="crm-meta">{customer.customer_type}</span>
-      <p className="crm-meta">{[customer.primary_phone, customer.primary_email, customer.service_address].filter(Boolean).join(" · ") || "No contact details on the customer record."}</p>
+      <Link href={"/admin/customers/" + encodeURIComponent(customer.id)}><strong>{customer.display_name}</strong></Link> <span className="crm-meta">{customer.customer_type}</span>
+      <p className="crm-meta">{[customer.primary_phone, customer.primary_email].filter(Boolean).join(" · ") || "No contact details on the customer record."}</p>
+      <label className="crm-field">Property
+        <select value={found?.property_id ?? ""} disabled={busy !== "" || !found} onChange={event => void run("property", "property", "PATCH", { property_id: event.target.value || null })}>
+          <option value="">Not chosen</option>
+          {(found?.properties ?? []).map(property => <option key={property.id} value={property.id}>{propertyLine(property)}</option>)}
+        </select>
+      </label>
+      {found && found.properties.length === 0 && <p className="crm-meta">No properties yet. Add one on the <Link href={"/admin/customers/" + encodeURIComponent(customer.id)}>customer page</Link>.</p>}
     </div> : <div>
-      <p className="crm-meta">Not linked to a customer record yet. Linking finds a match by phone or email, or creates one, so you can quote.</p>
-      <button type="button" className="crm-button" disabled={busy} onClick={() => void link()}>{busy ? "Linking…" : "Link to customer record"}</button>
-      {error && <p className="crm-error" role="alert">{error}</p>}
+      <p className="crm-meta">Not linked to a customer yet. Nothing is linked until you tap a button.</p>
+      {(found?.matches ?? []).length > 0 && <ul className="crm-matches">{found!.matches.map(match => <li key={match.id}>
+        <div><strong>{match.display_name}</strong><span className="crm-meta">Same {match.reason} · {[match.primary_phone, match.primary_email].filter(Boolean).join(" · ")}</span></div>
+        <button type="button" className="crm-button" disabled={busy !== ""} onClick={() => void run(match.id, "link-customer", "POST", { customer_id: match.id })}>{busy === match.id ? "Linking…" : "Link"}</button>
+      </li>)}</ul>}
+      <button type="button" className="crm-button" disabled={busy !== ""} onClick={() => void run("new", "link-customer", "POST", { create_new: true })}>{busy === "new" ? "Creating…" : found?.matches.length ? "None of these: new customer" : "Create customer record"}</button>
     </div>}
-    {data.quotes.length > 0 && <ul className="crm-quotes">{data.quotes.map(quote => <li key={quote.id}><Link href={"/admin/documents/" + encodeURIComponent(quote.id)}>{quote.reference}</Link> <span className="crm-meta">{quote.status} · {zar(quote.amount_cents)}</span></li>)}</ul>}
-    {customer && <p className="crm-actions"><Link className="crm-button crm-button-primary" href="/admin/quotes">Go to quotations</Link></p>}
+    {error && <p className="crm-error" role="alert">{error}</p>}
+    {own.length > 0 && <><h3 className="crm-subhead">Quotes for this enquiry</h3><ul className="crm-quotes">{own.map(quote => <li key={quote.id}><Link href={"/admin/documents/" + encodeURIComponent(quote.id)}>{quote.reference}</Link> <span className="crm-meta">{quote.status} · {zar(quote.amount_cents)}</span></li>)}</ul></>}
+    {other.length > 0 && <><h3 className="crm-subhead">Other open quotes for this customer</h3><ul className="crm-quotes">{other.map(quote => <li key={quote.id}><Link href={"/admin/documents/" + encodeURIComponent(quote.id)}>{quote.reference}</Link> <span className="crm-meta">{quote.status} · {zar(quote.amount_cents)}</span></li>)}</ul></>}
+    {customer && <p className="crm-actions"><Link className="crm-button crm-button-primary" href={"/admin/quotes?enquiry=" + encodeURIComponent(enquiryId)}>Create quote</Link></p>}
   </section>;
 }

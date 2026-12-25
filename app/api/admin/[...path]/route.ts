@@ -12,6 +12,7 @@ import { billFullAmount, createStageInvoice, ensureJob } from "@/lib/server/bill
 import { handleTemplates } from "@/lib/server/templates";
 import { handleCommandCentre } from "@/lib/server/insights";
 import { changeEnquiryStage, handleEnquiryCrm, logEnquiryActivity } from "@/lib/server/enquiry-crm";
+import { handleCustomerCrm } from "@/lib/server/customer-crm";
 import { ENQUIRY_STAGES, normaliseStage, suggestedNextStep } from "@/lib/enquiry-crm";
 import { actionList } from "@/lib/server/action-list";
 import { handleCatalog } from "@/lib/server/pricing";
@@ -160,11 +161,27 @@ async function createCommercialDocument(input: Body, user: StaffUser, request: R
       const vatRate = 1500;
       const vat = vatEnabled ? Math.round(net * vatRate / 10000) : 0;
       const total = net + vat;
+      // A quote made from an enquiry remembers it, and the property, when both belong to this customer.
+      let enquiryId: string | null = null, propertyId: string | null = null;
+      const askedEnquiry = text(input.enquiry_id,36), askedProperty = text(input.property_id,36);
+      if (askedEnquiry) {
+        const [found] = await executeOn(connection,"SELECT id,property_id FROM enquiries WHERE id=? AND customer_id=?",[askedEnquiry,customer.id]);
+        const enquiry = (found as Array<Record<string,unknown>>)[0];
+        if (!enquiry) throw new Error("That enquiry belongs to another customer. Link it to this customer first.");
+        enquiryId = askedEnquiry;
+        propertyId = enquiry.property_id ? String(enquiry.property_id) : null;
+      }
+      if (askedProperty) {
+        const [found] = await executeOn(connection,"SELECT id FROM properties WHERE id=? AND customer_id=?",[askedProperty,customer.id]);
+        if (!(found as unknown[]).length) throw new Error("That property belongs to another customer.");
+        propertyId = askedProperty;
+      }
       const ref = await nextQuoteReference(connection);
       await executeOn(connection,
-        "INSERT INTO documents (id,reference,customer_id,customer_name,kind,amount_cents,subtotal_cents,discount_cents,vat_enabled,vat_rate_basis_points,vat_cents,status,issue_date,notes) VALUES (?,?,?,?, 'Quotation',?,?,?,?,?,?,'Draft',UTC_DATE(),?)",
-        [id,ref,customer.id,customer.display_name,total,subtotal,discount,vatEnabled?1:0,vatRate,vat,text(input.notes,4000)],
+        "INSERT INTO documents (id,reference,customer_id,customer_name,kind,amount_cents,subtotal_cents,discount_cents,vat_enabled,vat_rate_basis_points,vat_cents,status,issue_date,notes,enquiry_id,property_id) VALUES (?,?,?,?, 'Quotation',?,?,?,?,?,?,'Draft',UTC_DATE(),?,?,?)",
+        [id,ref,customer.id,customer.display_name,total,subtotal,discount,vatEnabled?1:0,vatRate,vat,text(input.notes,4000),enquiryId,propertyId],
       );
+      if (enquiryId) await logEnquiryActivity(enquiryId,"note",`Quote ${ref} drafted`,user.id,null,connection);
       const materials = Array.isArray(input.materials) ? input.materials as Body[] : [];
       if (materials.length > 200) throw new Error("The buying list can hold up to 200 materials.");
       for (const [index,material] of materials.entries()) {
@@ -309,8 +326,10 @@ async function convertEnquiry(id: string, user: StaffUser, request: Request) {
 }
 
 async function shareQuotation(id: string, input: Body, user: StaffUser, request: Request) {
-  const enquiryId = text(input.enquiry_id,80);
   const quotation = await row("SELECT * FROM documents WHERE id=? AND kind='Quotation'",[id]);
+  // A quote made from an enquiry shares against that enquiry unless you pick another.
+  const asked = text(input.enquiry_id,80);
+  const enquiryId = asked === "none" ? "" : asked || (quotation?.enquiry_id ? String(quotation.enquiry_id) : "");
   if (!quotation || !quotation.customer_id) throw new Error("Quotation or CRM customer not found.");
   if (!["Draft","Sent"].includes(String(quotation.status))) throw new Error("Only a draft or previously sent quotation can be shared.");
   if (enquiryId) {
@@ -323,7 +342,8 @@ async function shareQuotation(id: string, input: Body, user: StaffUser, request:
   await transaction(async connection => {
     await executeOn(connection,"INSERT INTO quote_public_links (token_hash,document_id,enquiry_id,customer_id,expires_at) VALUES (?,?,?,?,?)",
       [createHash("sha256").update(token).digest("hex"),id,enquiryId || null,quotation.customer_id,expires]);
-    await executeOn(connection,"UPDATE documents SET status='Sent' WHERE id=?",[id]);
+    // The quote remembers the enquiry it was sent for ("none" clears it).
+    await executeOn(connection,"UPDATE documents SET status='Sent',enquiry_id=? WHERE id=?",[enquiryId || null,id]);
     if (enquiryId) {
       const followUp = suggestedNextStep("Quoted", new Date());
       await executeOn(connection,"UPDATE enquiries SET status='Quoted',next_step=?,next_step_at=? WHERE id=?",
@@ -341,7 +361,10 @@ async function convertAcceptedQuote(id: string, user: StaffUser) {
     const [documents] = await executeOn(connection,"SELECT * FROM documents WHERE id=? AND kind='Quotation' FOR UPDATE",[id]);
     const doc = (documents as Array<Record<string,unknown>>)[0];
     if (!doc || doc.status !== "Accepted") throw new Error("Only an accepted quotation can be converted into a job.");
-    const [enquiries] = await executeOn(connection,"SELECT e.service,e.area,e.details FROM quote_public_links l JOIN enquiries e ON e.id=l.enquiry_id WHERE l.document_id=? ORDER BY l.created_at DESC LIMIT 1",[id]);
+    const [enquiries] = await executeOn(connection,
+      `SELECT e.service,e.area,e.details FROM enquiries e
+       WHERE e.id=COALESCE((SELECT l.enquiry_id FROM quote_public_links l WHERE l.document_id=? AND l.enquiry_id IS NOT NULL ORDER BY l.created_at DESC LIMIT 1),
+                           (SELECT d.enquiry_id FROM documents d WHERE d.id=?)) LIMIT 1`,[id,id]);
     const job = await ensureJob(connection,id,(enquiries as Array<Record<string,unknown>>)[0] ?? {});
     const invoice = await createStageInvoice(connection,id,"deposit");
     await executeOn(connection,"INSERT INTO audit_logs (id,actor_id,action,entity_type,entity_id,details_json) VALUES (UUID(),?,'convert_quote_to_job','quotation',?,?)",
@@ -476,6 +499,8 @@ async function handleAdmin(request: Request, path: string[], user: StaffUser): P
   if (centre) return centre as NextResponse;
   const enquiryCrm = await handleEnquiryCrm(request, method, path, input, user);
   if (enquiryCrm) return enquiryCrm as NextResponse;
+  const customerCrm = await handleCustomerCrm(request, method, path, input, user);
+  if (customerCrm) return customerCrm as NextResponse;
 
   if (resource === "action-list" && !id && method === "GET") return send(await actionList());
   if (resource === "quote-templates") {

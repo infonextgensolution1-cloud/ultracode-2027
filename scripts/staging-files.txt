@@ -17,3 +17,9 @@ lib/server/enquiry-crm.ts
 lib/server/insights.ts
 lib/server/whatsapp-intake.ts
 scripts/migrate.mjs
+app/(office)/admin/customers/[id]/page.tsx
+app/(office)/admin/customers/page.tsx
+components/crm/CustomerProfile.tsx
+lib/customer-crm.ts
+lib/server/billing.ts
+lib/server/customer-crm.ts

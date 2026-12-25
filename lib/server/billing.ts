@@ -77,8 +77,8 @@ export async function ensureJob(connection: PoolConnection, quoteId: string, sou
   const shared = jobNumber(String(quote.reference));
   const reference = shared ? "NGMS-" + shared : "JOB-" + stamp() + "-" + id.slice(0, 6).toUpperCase();
   await executeOn(connection,
-    "INSERT INTO jobs (id,reference,customer_id,source_document_id,customer_name,service,area,details,status,labour_cost_cents,material_cost_cents) VALUES (?,?,?,?,?,?,?,?,'New',?,?)",
+    "INSERT INTO jobs (id,reference,customer_id,source_document_id,customer_name,service,area,details,status,labour_cost_cents,material_cost_cents,enquiry_id,property_id) VALUES (?,?,?,?,?,?,?,?,'New',?,?,?,?)",
     [id, reference, quote.customer_id, quoteId, quote.customer_name, source.service || "Property maintenance", source.area || "", source.details || quote.notes || "",
-      Number(costs?.labour_cents ?? 0), Number(materials?.total ?? 0)]);
+      Number(costs?.labour_cents ?? 0), Number(materials?.total ?? 0), quote.enquiry_id ?? null, quote.property_id ?? null]);
   return { id, reference };
 }

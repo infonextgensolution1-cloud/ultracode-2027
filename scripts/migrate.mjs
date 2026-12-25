@@ -67,6 +67,29 @@ try {
   if (!await index("enquiries", "idx_enquiries_next_step")) {
     await connection.query("ALTER TABLE enquiries ADD KEY idx_enquiries_next_step (status,next_step_at)");
   }
+  // Enquiries CRM, phase 2: an enquiry can point at the property it is about; customers keep how they
+  // like to be contacted and where they first came from.
+  if (!await column("enquiries", "property_id")) await connection.query("ALTER TABLE enquiries ADD COLUMN property_id CHAR(36) NULL");
+  if (!await index("enquiries", "idx_enquiries_property")) await connection.query("ALTER TABLE enquiries ADD KEY idx_enquiries_property (property_id)");
+  if (!await column("customers", "preferred_channel")) await connection.query("ALTER TABLE customers ADD COLUMN preferred_channel VARCHAR(20) NOT NULL DEFAULT ''");
+  if (!await column("customers", "first_source")) await connection.query("ALTER TABLE customers ADD COLUMN first_source VARCHAR(80) NOT NULL DEFAULT ''");
+  // Enquiries CRM, phase 3: quotes and jobs remember the enquiry and property they came from.
+  for (const table of ["documents", "jobs"]) {
+    if (!await column(table, "enquiry_id")) await connection.query(`ALTER TABLE ${table} ADD COLUMN enquiry_id CHAR(36) NULL`);
+    if (!await column(table, "property_id")) await connection.query(`ALTER TABLE ${table} ADD COLUMN property_id CHAR(36) NULL`);
+    if (!await index(table, `idx_${table}_enquiry`)) await connection.query(`ALTER TABLE ${table} ADD KEY idx_${table}_enquiry (enquiry_id)`);
+  }
+  // Quotes already shared from an enquiry keep that link: fill enquiry_id from the newest share link.
+  await connection.query(`UPDATE documents d SET d.enquiry_id=(SELECT l.enquiry_id FROM quote_public_links l
+      WHERE l.document_id=d.id AND l.enquiry_id IS NOT NULL ORDER BY l.created_at DESC LIMIT 1)
+    WHERE d.kind='Quotation' AND d.enquiry_id IS NULL`);
+  await connection.query(`UPDATE jobs j JOIN documents d ON d.id=j.source_document_id
+    SET j.enquiry_id=d.enquiry_id WHERE j.enquiry_id IS NULL AND d.enquiry_id IS NOT NULL`);
+  // Each customer's existing service address becomes their first property. Runs once per customer:
+  // it skips customers that already have a property. Nothing is removed from the customer record.
+  await connection.query(`INSERT INTO properties (id,customer_id,label,address)
+    SELECT UUID(), c.id, LEFT(c.service_address,160), c.service_address FROM customers c
+    WHERE TRIM(c.service_address)<>'' AND NOT EXISTS (SELECT 1 FROM properties p WHERE p.customer_id=c.id)`);
   // Seven pipeline stages: the old names Converted and Closed become Won and Lost.
   await connection.query("UPDATE enquiries SET status='Won' WHERE status='Converted'");
   await connection.query("UPDATE enquiries SET status='Lost' WHERE status='Closed'");
