@@ -31,7 +31,7 @@ export const WHATSAPP_URL = `https://wa.me/${site.whatsapp}`;
 
 // Keep the optional argument for backwards compatibility with existing pages.
 // All links intentionally open the same direct chat without page-specific text.
-export function whatsappLink(message = "Hi NextGen, I'd like a quote please."): string {
+export function whatsappLink(message = "Hi NextGen Solar, I would like to request a quote."): string {
   return `/whatsapp-chat?text=${encodeURIComponent(message)}`;
 }
 
