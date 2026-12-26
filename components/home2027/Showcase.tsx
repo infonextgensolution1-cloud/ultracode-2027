@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { SOLAR_TIERS } from '@/lib/solar-pricing'
 import CompareSlider from '@/components/home2026/CompareSlider'
+import { TESTIMONIALS } from '@/lib/testimonials'
 import { Arrow, PhotoFill, SectionHead, d, needsUnoptimized, pad, type Photo } from './shared'
 
 // Services bento, flagship solar cleaning (with live site price tiers),
@@ -43,7 +44,7 @@ export function Services({
                   {image ? (
                     <Image
                       src={image}
-                      alt={`${s.name} service imagery`}
+                      alt=""
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       unoptimized={needsUnoptimized(image)}
@@ -60,7 +61,7 @@ export function Services({
                     <h3>{s.name}</h3>
                     <p>{s.tagline}</p>
                     <span className="ngx-svc__link">
-                      Explore service <Arrow />
+                      Explore service<span className="sr-only">: {s.name}</span> <Arrow />
                     </span>
                   </span>
                 </Link>
@@ -207,10 +208,10 @@ export async function GoogleReviews() {
           aside={
             <div className="ngx-rev__btns">
               <a href={data.writeAReviewUri} target="_blank" rel="noopener noreferrer" className="ngx-btn ngx-btn--orange">
-                ★ Leave a Google review
+                <span aria-hidden="true">★ </span>Leave a Google review
               </a>
               <a href={data.reviewsUri} target="_blank" rel="noopener noreferrer" className="ngx-btn ngx-btn--light-line">
-                Read all reviews
+                Read all Google reviews
               </a>
             </div>
           }
@@ -231,7 +232,7 @@ export async function GoogleReviews() {
               <>
                 <p className="ngx-rev__t">See what customers say on Google</p>
                 <a href={data.reviewsUri} target="_blank" rel="noopener noreferrer" className="ngx-rev__a">
-                  Open our Google reviews <Arrow />
+                  Read all Google reviews <Arrow />
                 </a>
               </>
             )}
@@ -258,13 +259,20 @@ export async function GoogleReviews() {
                 </article>
               ))
             ) : (
-              <div className="ngx-rev__card ngx-rev__card--wide" data-reveal>
-                <p className="ngx-rev__who">See our latest Google reviews</p>
-                <p className="ngx-rev__text">Open our Google Business Profile to read the newest customer feedback from across the Helderberg.</p>
-                <a href={data.reviewsUri} target="_blank" rel="noopener noreferrer" className="ngx-rev__a">
-                  Open Google reviews <Arrow />
-                </a>
-              </div>
+              <>
+                {TESTIMONIALS.map((r, i) => (
+                  <article key={r.name} className="ngx-rev__card" data-reveal style={d(i)}>
+                    <div className="ngx-rev__row">
+                      <p className="ngx-rev__who">{r.name}</p>
+                      <span className="ngx-rev__stars" aria-label="5 out of 5 stars">
+                        ★★★★★
+                      </span>
+                    </div>
+                    <p className="ngx-rev__when">{r.source}</p>
+                    <p className="ngx-rev__text">{r.quote}</p>
+                  </article>
+                ))}
+              </>
             )}
           </div>
         </div>
