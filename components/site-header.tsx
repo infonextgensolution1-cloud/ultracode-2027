@@ -9,21 +9,21 @@ import { SITE, whatsappLink } from '@/lib/site'
 
 const WHATSAPP_URL = whatsappLink()
 
-// Primary navigation: six items so it fits on one line at xl. Secondary pages
-// (plans, estimator, gallery, FAQ, about) live in the footer and the mobile menu.
+// Primary navigation — kept short so it fits on one line at xl. Secondary pages
+// (gallery, FAQ, ROI calculator, about) live in the footer and the mobile menu.
 const LINKS = [
   { href: '/services', label: 'Services' },
   { href: '/services/solar-panel-cleaning', label: 'Solar cleaning' },
+  { href: '/maintenance-packages', label: 'Plans' },
   { href: '/body-corporate-maintenance', label: 'Body corporates' },
   { href: '/portfolio', label: 'Projects' },
   { href: '/price-list', label: 'Prices' },
+  { href: '/roi-calculator', label: 'Estimator' },
   { href: '/contact', label: 'Contact' },
 ]
 
 const MORE_LINKS = [
   { href: WHATSAPP_URL, label: 'WhatsApp chat', external: true },
-  { href: '/maintenance-packages', label: 'Maintenance plans' },
-  { href: '/roi-calculator', label: 'Instant estimator' },
   { href: '/gallery', label: 'Gallery' },
   { href: '/faq', label: 'FAQ' },
   { href: '/about', label: 'About' },
