@@ -149,7 +149,7 @@ export default async function ServicesPage() {
                     {images[s.slug] && (
                       <Image
                         src={images[s.slug]}
-                        alt=""
+                        alt={`${s.name} service imagery`}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         unoptimized
@@ -163,7 +163,7 @@ export default async function ServicesPage() {
                     <div className="ngx-dir-card__foot">
                       <strong>{PRICING[s.slug]}</strong>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                        Explore<span className="sr-only">: {s.name}</span> <Arrow />
+                        Explore <Arrow />
                       </span>
                     </div>
                   </div>
