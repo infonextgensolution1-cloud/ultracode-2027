@@ -77,7 +77,7 @@ export function PhotoFill({ photo, sizes, priority = false }: { photo?: Photo; s
       </div>
     )
   }
-  return <Image src={photo.src} alt={photo.caption} fill sizes={sizes} priority={priority} unoptimized />
+  return <Image src={photo.src} alt={photo.caption} fill sizes={sizes} priority={priority} unoptimized={needsUnoptimized(photo.src)} />
 }
 
 export function WhatsAppGlyph({ className = '' }: { className?: string }) {
