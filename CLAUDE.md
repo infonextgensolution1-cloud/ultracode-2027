@@ -1,6 +1,6 @@
 # NextGen Solar website and admin
 
-Next.js 16, React 19, TypeScript, MariaDB (`mysql2`), Node 22. Hosted on HostAfrica DirectAdmin. See `README.md` for deployment.
+Next.js 15 (pinned to 15.5.29: HostAfrica's server is too old to run Next.js 16's compiler, so keep it on 15), React 19, TypeScript, MariaDB (`mysql2`), Node 22. Hosted on HostAfrica DirectAdmin. See `README.md` for deployment.
 
 ## Rules
 - Never merge to `main`, deploy, or change the live site without the owner's explicit approval.
