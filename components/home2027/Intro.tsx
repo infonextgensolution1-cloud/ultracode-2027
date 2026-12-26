@@ -168,7 +168,7 @@ export function LocalContact({ tradeCount }: { tradeCount: number }) {
                 <h3>{p.t}</h3>
                 <p>{p.s}</p>
                 <span className="ngx-pillar__more">
-                  Explore <Arrow />
+                  Explore<span className="sr-only">: {p.t}</span> <Arrow />
                 </span>
               </Link>
             </li>
