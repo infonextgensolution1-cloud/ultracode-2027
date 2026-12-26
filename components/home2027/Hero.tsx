@@ -10,7 +10,7 @@ import { Arrow, PhoneGlyph, WhatsAppGlyph, needsUnoptimized, pad } from './share
 // Homepage hero (2027): the approved two-line headline beside a large photo
 // slider. The slides come from Admin → Media hero slides, same as before.
 
-const MAX_SLIDES = 12
+const MAX_SLIDES = 8
 const INTERVAL = 6500
 
 const PROOF: [string, string][] = [
@@ -69,7 +69,7 @@ export default function Hero({
             Helderberg Basin · Strand · Gordon’s Bay · Somerset West
           </p>
           <h1 id="ngx-hero-title" className="ngx-hero__title">
-            <span>One call.</span>
+            <span>One call.</span>{' '}
             <span className="ngx-o">All solutions.</span>
           </h1>
           <p className="ngx-hero__lead">
@@ -135,22 +135,28 @@ export default function Hero({
                   <span className="ngx-ph__t">Real work. Clear results.</span>
                 </div>
               ) : (
-                list.map((s, i) => (
-                  <div
-                    key={`${s.image_url}-${i}`}
-                    className={`ngx-slide${i === index ? ' is-active' : ''}`}
-                    aria-hidden={i === index ? undefined : true}
-                  >
-                    <Image
-                      src={s.image_url}
-                      alt={s.alt_text}
-                      fill
-                      priority={i === 0}
-                      sizes="(max-width: 1120px) 100vw, 68vw"
-                      unoptimized={needsUnoptimized(s.image_url)}
-                    />
-                  </div>
-                ))
+                list.map((s, i) => {
+                  // Only the current, next and previous slides load; the rest wait their turn.
+                  const near = i === index || i === (index + 1) % count || i === (index - 1 + count) % count
+                  return (
+                    <div
+                      key={`${s.image_url}-${i}`}
+                      className={`ngx-slide${i === index ? ' is-active' : ''}`}
+                      aria-hidden={i === index ? undefined : true}
+                    >
+                      {(near || i === 0) && (
+                        <Image
+                          src={s.image_url}
+                          alt={s.alt_text}
+                          fill
+                          priority={i === 0}
+                          sizes="(max-width: 1120px) 100vw, 68vw"
+                          unoptimized={needsUnoptimized(s.image_url)}
+                        />
+                      )}
+                    </div>
+                  )
+                })
               )}
               <div className="ngx-hero__shade" aria-hidden="true" />
               <div className="ngx-hero__tag" aria-hidden="true">
