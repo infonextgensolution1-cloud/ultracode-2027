@@ -168,19 +168,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             </div>
             <nav aria-label="Services">
-              <p className="font-heading font-semibold text-paper mb-4 uppercase tracking-wide text-xs">Services</p>
+              <h2 className="font-heading font-semibold text-paper mb-4 uppercase tracking-wide text-xs">Services</h2>
               <ul className="grid grid-cols-1 gap-x-3">
                 {services.map((s) => <li key={s.slug}><Link href={s.slug === 'solar-panel-cleaning' ? '/services/solar-panel-cleaning' : `/services/${s.slug}`} className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">{s.name}</Link></li>)}
               </ul>
             </nav>
             <nav aria-label="Quick links">
-              <p className="font-heading font-semibold text-paper mb-4 uppercase tracking-wide text-xs">Company</p>
+              <h2 className="font-heading font-semibold text-paper mb-4 uppercase tracking-wide text-xs">Company</h2>
               <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-3">
                 { [['/portfolio', 'Projects'], [WHATSAPP_URL, 'WhatsApp chat'], ['/gallery', 'Gallery'], ['/price-list', 'Price list'], ['/maintenance-packages', 'Maintenance plans'], ['/areas', 'Areas we serve'], ['/body-corporate-maintenance', 'Body corporates'], ['/roi-calculator', 'Instant estimator & ROI'], ['/about', 'About'], ['/faq', 'FAQ'], ['/contact', 'Contact']].map(([href, label]) => <li key={href}>{href.startsWith('https://') ? <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">{label}</a> : <Link href={href} className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">{label}</Link>}</li>)}
               </ul>
             </nav>
             <div>
-              <p className="font-heading font-semibold text-paper mb-4 uppercase tracking-wide text-xs">Contact</p>
+              <h2 className="font-heading font-semibold text-paper mb-4 uppercase tracking-wide text-xs">Contact</h2>
               <ul className="space-y-1">
                 <li><a href={`tel:${SITE.phone}`} className="text-paper font-semibold hover:text-blue inline-block py-2 sm:py-1">{SITE.phoneDisplay}</a></li>
                 <li className="break-all"><a href={`mailto:${SITE.email}`} className="hover:text-blue inline-block py-2 sm:py-1">{SITE.email}</a></li>
@@ -192,7 +192,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </div>
           <div className="max-w-6xl mx-auto px-4 pb-24 sm:pb-8 sm:pr-32 pt-6 border-t border-darkgrey text-xs flex flex-wrap items-center justify-between gap-3">
-            <span className="opacity-80">&copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.</span>
+            <span className="opacity-80">&copy; {new Date().getFullYear()} {SITE.name}. All rights reserved. Helderberg Basin, Western Cape &middot; Sole proprietor, not VAT registered.</span>
             <span className="flex flex-wrap gap-x-5">
               <Link href="/terms" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">Terms &amp; Conditions</Link>
               <Link href="/privacy" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">Privacy Policy (POPIA)</Link>
