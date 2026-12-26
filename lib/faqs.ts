@@ -36,7 +36,7 @@ export const FAQS = [
   },
   {
     q: 'How do I pay?',
-    a: 'EFT or cash. We take a 70% deposit to confirm your booking and cover materials, and the remaining 30% on completion. Cancellation and payment conditions are agreed before work is scheduled; see our Terms & Conditions.',
+    a: 'EFT or cash. We take a 70% deposit to confirm your booking and cover materials, and the remaining 30% on completion.',
   },
   {
     q: 'What materials do you use?',
