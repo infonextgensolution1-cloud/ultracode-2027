@@ -79,3 +79,23 @@
 .crm-quotes{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
 .crm-quotes a{font-weight:800;color:#0e1014}
 .crm-customer p{margin:4px 0 0}
+/* Phase 2 and 3: customer profile, matches and quote lists */
+.crm-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0}
+.crm-list>li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--crm-line)}
+.crm-list>li:first-child{border-top:0}
+.crm-list>li>div{display:grid;gap:2px;min-width:0}
+.crm-list>li>form{flex:1}
+.crm-list>li.is-archived{opacity:.6}
+.crm-row-actions{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end}
+.crm-row-actions .crm-link{min-height:44px;display:inline-flex;align-items:center}
+.crm-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0 0;font-size:.88rem}
+.crm-facts dt{font-weight:700;color:#30343c}
+.crm-facts dd{margin:0;overflow-wrap:anywhere}
+.crm-form-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.crm-check{display:flex!important;align-items:center;gap:8px;min-height:44px}
+.crm-check input{width:20px;height:20px;accent-color:var(--crm-orange)}
+.crm-matches{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.crm-matches>li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid var(--crm-line);border-left:4px solid var(--crm-lime);border-radius:4px}
+.crm-matches>li>div{display:grid;gap:2px;min-width:0}
+.crm-subhead{margin:14px 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#30343c}
+.crm-customer .crm-field{margin-top:10px}
