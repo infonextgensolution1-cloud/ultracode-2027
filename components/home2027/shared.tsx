@@ -9,8 +9,9 @@ export type Photo = { src: string; caption: string }
 /** Staggered reveal delay: <li data-reveal style={d(i)}> */
 export const d = (i: number): CSSProperties => ({ ['--d' as string]: `${Math.min(i, 8) * 60}ms` }) as CSSProperties
 
-/** Remote hosts that are not in next.config images.remotePatterns are served as-is. */
-export const needsUnoptimized = (src: string) => src.includes('images.unsplash.com')
+/** Keep local HostAfrica media API images out of the Next.js optimiser. */
+export const needsUnoptimized = (src: string) =>
+  src.startsWith('/api/media/') || src.includes('images.unsplash.com')
 
 export const pad = (n: number) => String(n).padStart(2, '0')
 
