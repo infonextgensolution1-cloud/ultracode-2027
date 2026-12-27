@@ -113,7 +113,7 @@ export default function MultiTradeEstimator() {
       itemLines || "• Custom quote requested",
       estimate.promoDiscount > 0 ? `• Promo NGX10 (10% off 1st non-solar booking): -${rand(estimate.promoDiscount)}` : null,
       `• Callout: ${estimate.calloutFee === 0 ? "R0 (Helderberg Basin)" : rand(estimate.calloutFee)}`,
-      `Estimated Total: ${rand(estimate.totalExclVat)} excl. VAT`,
+      `Estimated Total: ${rand(estimate.totalExclVat)}`,
       `Booking Split: 70% deposit (${rand(estimate.deposit70)}) · 30% on completion (${rand(estimate.balance30)})`,
     ]
       .filter(Boolean)
@@ -538,7 +538,7 @@ export default function MultiTradeEstimator() {
           <div className="flex items-center justify-between gap-3 border-b border-darkgrey pb-4">
             <div>
               <p className="kicker">Instant Rand Estimate</p>
-              <p className="text-xs text-mist">Starting rates excl. VAT · {zone}</p>
+              <p className="text-xs text-mist">Starting rates · {zone}</p>
             </div>
             <span className="rounded-full border border-orange/40 bg-orange/15 px-3 py-1 text-[11px] font-bold text-orange">
               {helderbergZone ? "R0 CALLOUT" : "+R350 TRAVEL"}
@@ -579,7 +579,7 @@ export default function MultiTradeEstimator() {
 
           <div className="mt-4 rounded-card border border-orange/35 bg-jet p-4">
             <div className="flex items-baseline justify-between gap-4">
-              <span className="text-xs font-bold uppercase tracking-[0.14em] text-mist">Estimated Total (excl. VAT)</span>
+              <span className="text-xs font-bold uppercase tracking-[0.14em] text-mist">Estimated Total</span>
               <span className="font-heading text-2xl font-bold text-paper sm:text-3xl">
                 {rand(estimate.totalExclVat)}
               </span>

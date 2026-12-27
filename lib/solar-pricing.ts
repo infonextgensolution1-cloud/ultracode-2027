@@ -1,4 +1,4 @@
-// Single source of truth for solar panel cleaning price tiers (excl. VAT).
+// Single source of truth for solar panel cleaning price tiers (not VAT registered: no VAT is added).
 // Used on the flagship service page and every per-town solar page.
 export const SOLAR_TIERS = [
   { size: 'Up to 10 panels', price: 'from R550' },
@@ -19,7 +19,7 @@ export const SOLAR_SUBURB_TO_LOCATION: Record<string, string> = {
   'bot-river': 'bot-river',
 }
 
-// Starting price (ZAR, excl. VAT) for one solar clean, matching SOLAR_TIERS above.
+// Starting price (ZAR) for one solar clean, matching SOLAR_TIERS above.
 // Used by the ROI calculator so the calculator can never drift from the price list.
 export function solarCleanFromPrice(panels: number): number {
   if (panels <= 10) return 550

@@ -161,7 +161,7 @@ export default function RoiCalculatorPage() {
               />
               <Row label="Same loss over a year" value={`${rand(result.annualLoss)}/year`} />
               <div className="h-px bg-darkgrey" />
-              <Row label={`One clean, ${panels} panels (from, excl. VAT)`} value={rand(result.cost)} />
+              <Row label={`One clean, ${panels} panels (from)`} value={rand(result.cost)} />
               <Row
                 label="Break-even on one clean"
                 value={result.monthsToBreakEven === null ? '—' : `≈ ${result.monthsToBreakEven.toFixed(1)} months`}

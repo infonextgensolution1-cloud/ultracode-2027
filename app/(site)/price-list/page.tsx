@@ -132,7 +132,7 @@ export default function PriceListPage() {
           <div>
             <p className="ngx-kicker">
               <span className="ngx-rule" aria-hidden="true" />
-              Transparent rates · ZAR (excl. VAT)
+              Transparent rates · ZAR
             </p>
             <h1 id="ngx-price-title" className="ngx-subhero__title">
               Maintenance <span className="ngx-o">price list.</span>

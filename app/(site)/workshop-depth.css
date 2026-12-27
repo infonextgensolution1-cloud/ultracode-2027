@@ -251,3 +251,11 @@ html body main.ngms-gallery-page article [class*="aspect-"] {
     transition: none;
   }
 }
+
+/* Phones: keep the work photo near the first screen. The bottom bar already
+   offers WhatsApp, and the ticker below the hero repeats the proof points. */
+@media (max-width: 639px) {
+  html body main.ngx :is(.ngx-hero__lead-more, .ngx-hero__wa, .ngx-hero__proof) {
+    display: none;
+  }
+}
