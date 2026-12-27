@@ -16,7 +16,7 @@ const groups:{title:string;items:Item[]}[]=[
   {title:"System",items:[i("/admin/reports","Reports","▥"),i("/admin/settings","Settings & access","⚙"),i("/admin/tools","Data tools & export","⇪"),i("/admin/activity","Activity log","↻"),i("/admin/health","System health","◈"),i("/admin/account","My account","♙")]},
 ];
 export function AdminShell({children}:{children:ReactNode}) {
- const pathname=usePathname();
+ const pathname=usePathname() ?? "";
  const router=useRouter();
  const [signingOut,setSigningOut]=useState(false);
  const [closed,setClosed]=useState<string[]>([]);
