@@ -177,10 +177,8 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
     });
 
     if (process.env.DB_HOST && process.env.DB_NAME && process.env.DB_USER) {
-      // Back up before touching the schema. README tells a human to do this; the webhook
-      // and the admin button are the paths that actually get used. scripts/backup.sh needs
-      // BACKUP_DIR and MEDIA_ROOT as well as DB_*; if those are not set we record a loud
-      // warning and carry on rather than blocking every deploy on a missing variable.
+      // Back up database and media before changing the schema or replacing the live build.
+      // MEDIA_ROOT must already exist. BACKUP_DIR defaults to a private folder under HOME.
       await step("Back up database and media", async () => {
         const mediaRoot = process.env.MEDIA_ROOT?.trim();
         if (!mediaRoot) {
@@ -207,7 +205,7 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
           300_000,
           { BACKUP_DIR: backupDir },
         );
-        return output + "\\nBackup directory: " + backupDir;
+        return output + "\nBackup directory: " + backupDir;
       });
       await step("Apply additive database migrations", () =>
         runCmd("npm", ["run", "db:migrate"], 60_000),
