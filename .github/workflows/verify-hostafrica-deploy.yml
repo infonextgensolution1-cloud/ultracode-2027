@@ -1,0 +1,66 @@
+name: Verify HostAfrica Deployment
+
+# Temporary one-time read-only verification for this release.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/verify-hostafrica-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Confirm both HostAfrica deployments
+    runs-on: ubuntu-latest
+    env:
+      WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
+      DEPLOY_TRIGGERED_AFTER: "2026-12-27T17:34:00Z"
+    steps:
+      - name: Poll the protected deployment status on both domains
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$WEBHOOK_SECRET" ]]; then
+            echo "::error::DEPLOY_WEBHOOK_SECRET is not configured."
+            exit 1
+          fi
+
+          check_domain() {
+            local domain="$1"
+            local response started completed ok
+            for attempt in $(seq 1 48); do
+              response="$(curl -fsS --connect-timeout 10 --max-time 20 \
+                -H "Authorization: Bearer $WEBHOOK_SECRET" \
+                "$domain/api/webhooks/deploy")"
+              started="$(jq -r '.last_deploy.started_at // empty' <<< "$response")"
+              completed="$(jq -r '.last_deploy.completed_at // empty' <<< "$response")"
+              ok="$(jq -r '.last_deploy.ok // false' <<< "$response")"
+
+              if [[ -n "$started" && "$started" > "$DEPLOY_TRIGGERED_AFTER" && -n "$completed" && "$completed" > "$DEPLOY_TRIGGERED_AFTER" ]]; then
+                if [[ "$ok" != "true" ]]; then
+                  echo "::error::HostAfrica deployment failed on $domain."
+                  jq '.last_deploy | {started_at,completed_at,commit,error,steps}' <<< "$response"
+                  return 1
+                fi
+                echo "HostAfrica deployment succeeded on $domain."
+                jq '.last_deploy | {started_at,completed_at,commit,steps}' <<< "$response"
+                return 0
+              fi
+
+              echo "$domain deployment is still running or has not started (check $attempt/48)."
+              sleep 10
+            done
+            echo "::error::Timed out waiting for a fresh deployment record on $domain."
+            return 1
+          }
+
+          failures=0
+          check_domain "https://www.nextgensolarmaintenance.co.za" || failures=$((failures + 1))
+          check_domain "https://nextgen.getmaintenance.co.za" || failures=$((failures + 1))
+          if (( failures > 0 )); then
+            echo "::error::$failures HostAfrica deployment(s) did not complete successfully."
+            exit 1
+          fi
