@@ -13,6 +13,9 @@ const SOLAR_AREA_REDIRECTS = {
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // HostAfrica has another package-lock.json in the account home directory.
+  // Keep Next.js output tracing rooted at this app, not /home/ACCOUNT.
+  outputFileTracingRoot: process.cwd(),
   // Shared hosting kills builds that fork many workers.
   experimental: { cpus: 1 },
   images: {
