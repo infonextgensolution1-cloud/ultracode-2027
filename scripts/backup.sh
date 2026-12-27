@@ -7,6 +7,10 @@ umask 077
 mkdir -p "$BACKUP_DIR"
 stamp=$(date +%Y%m%d-%H%M%S)
 MYSQL_PWD="$DB_PASSWORD" mysqldump --single-transaction --no-tablespaces -h "$DB_HOST" -P "${DB_PORT:-3306}" -u "$DB_USER" "$DB_NAME" | gzip > "$BACKUP_DIR/db-$stamp.sql.gz"
-if [ -d "$MEDIA_ROOT" ]; then tar -czf "$BACKUP_DIR/media-$stamp.tar.gz" -C "$MEDIA_ROOT" .; fi
+if [ ! -d "$MEDIA_ROOT" ]; then
+  echo "MEDIA_ROOT does not exist or is not a directory: $MEDIA_ROOT" >&2
+  exit 1
+fi
+tar -czf "$BACKUP_DIR/media-$stamp.tar.gz" -C "$MEDIA_ROOT" .
 find "$BACKUP_DIR" -type f \( -name 'db-*.sql.gz' -o -name 'media-*.tar.gz' \) -mtime +14 -delete
 echo "Backup complete: $stamp"
