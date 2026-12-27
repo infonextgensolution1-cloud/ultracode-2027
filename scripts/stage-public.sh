@@ -97,8 +97,10 @@ curl -fsSL "https://codeload.github.com/infonextgensolution1-cloud/ultracode-202
 tar -xzf "$WORK/src.tar.gz" -C "$WORK" --strip-components=1
 rm -f "$WORK/src.tar.gz"
 
+PACKAGES_CHANGED=0
 if ! cmp -s "$WORK/package-lock.json" "$APP/package-lock.json"; then
-  echo "STOPPED: this branch changes the installed packages, which needs a different update. Nothing was changed."; exit 1
+  PACKAGES_CHANGED=1
+  echo "    staging's installed packages differ from the branch: they will be reinstalled to match"
 fi
 
 echo "==> Copying the branch over staging (server settings, uploads and packages are kept)"
@@ -107,6 +109,15 @@ tar -C "$WORK" --exclude=./node_modules --exclude=./.next --exclude='./.env*' --
 # shellcheck disable=SC1090
 source "$VENV"
 cd "$APP"
+if [[ "$PACKAGES_CHANGED" == 1 ]]; then
+  echo "==> Installing the branch's packages (takes a few minutes)"
+  if ! npm ci --no-audit --no-fund; then
+    echo "==> Install failed: restoring staging's previous code and packages"
+    tar -xzf "$HOME/backups/staging-code-$STAMP.tar.gz" -C "$APP"
+    npm ci --no-audit --no-fund || true
+    echo "STAGING_FAILED $BRANCH: package install failed, staging restored"; exit 1
+  fi
+fi
 echo "==> Updating the staging database"
 npm run db:migrate
 
@@ -115,6 +126,7 @@ echo "==> Building (takes a few minutes)"
 if ! build; then
   echo "==> Build failed: restoring staging's previous code"
   tar -xzf "$HOME/backups/staging-code-$STAMP.tar.gz" -C "$APP"
+  [[ "$PACKAGES_CHANGED" == 1 ]] && { npm ci --no-audit --no-fund || true; }
   build || true
   mkdir -p tmp && touch tmp/restart.txt
   echo "STAGING_FAILED $BRANCH: staging restored to its previous code"; exit 1
