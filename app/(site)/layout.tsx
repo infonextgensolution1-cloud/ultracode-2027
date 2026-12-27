@@ -196,7 +196,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <span className="flex flex-wrap gap-x-5">
               <Link href="/terms" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">Terms &amp; Conditions</Link>
               <Link href="/privacy" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">Privacy Policy (POPIA)</Link>
-              <a href="/admin" rel="nofollow" className="hover:text-blue inline-flex items-center min-h-10 sm:min-h-0 sm:py-1">Admin login</a>
+              <a href="/login" aria-label="NGMS owner sign in" title="NGMS" rel="nofollow" className="inline-flex items-center rounded-full border border-darkgrey px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] text-mist/70 transition-colors hover:border-orange hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange">NGMS</a>
             </span>
           </div>
         </footer>

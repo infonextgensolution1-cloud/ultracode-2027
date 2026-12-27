@@ -9,7 +9,7 @@ Next.js app for NextGen Solar. Runs as a Node.js 22 application on HostAfrica Di
 3. Add the variables in `.env.example` to the app (never commit real values). Include `NGMS_BANK_ACCOUNT` for printed quotes and invoices and `NGMS_BUSINESS_ADDRESS` for payslips.
 4. Upload this repository to the application root, then run `npm ci`, `npm run db:migrate`, `npm run build` and restart. `db:migrate` must have the `DB_*` variables set in the shell.
 5. Install the SSL certificate for the subdomain.
-6. Open `/setup`, enter `NGMS_SETUP_TOKEN`, create the owner account, sign in at `/login`.
+6. Open `/setup`, enter `NGMS_SETUP_TOKEN`, create the single owner account, then sign in at `/login`. The public website footer links to Owner login; only the owner account can open Business Control or its admin APIs.
 7. For enquiry email alerts, create a mailbox in DirectAdmin and set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` and `NOTIFY_EMAIL`. Send a test enquiry.
 8. Add a nightly cron job for `scripts/backup.sh` (needs `DB_*`, `MEDIA_ROOT`, `BACKUP_DIR`) and test one restore.
 
