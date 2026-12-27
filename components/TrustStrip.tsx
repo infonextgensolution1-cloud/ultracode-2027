@@ -4,26 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { BeforeAfter } from "@/lib/queries";
+import { TESTIMONIALS as REVIEWS } from "@/lib/testimonials";
 
-// Real reviews only. Add new Google reviews to the TOP of this list,
-// e.g. { quote: "...", name: "Trustee, Cosmos Mews", source: "Google Review — 5 stars" },
-const REVIEWS = [
-  {
-    quote: "Reasonable price. Professional cleaning on 3 of my commercial buildings.",
-    name: "Alewyn Bronn",
-    source: "Google Review — 5 stars",
-  },
-  {
-    quote: "Impressive guys, a job well done!",
-    name: "Marlene Bronn",
-    source: "Facebook",
-  },
-  {
-    quote: "Fantastic service, great communication! No hidden costs — did really great work at heights I avoid.",
-    name: "Cornellskop Animal Encounters",
-    source: "Facebook",
-  },
-];
 
 // Before/after photos + real reviews, surfaced right under the hero —
 // the biggest trust lever for property maintenance, where people are
