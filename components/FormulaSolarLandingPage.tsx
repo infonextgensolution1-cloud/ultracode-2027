@@ -110,7 +110,7 @@ export default async function FormulaSolarLandingPage() {
         <div><Eyebrow>03 / PRICE GUIDE</Eyebrow><h2 className="text-[#202020] text-4xl font-black leading-[0.94] tracking-[-0.06em] sm:text-6xl">CLEAR<br/>PRICING.</h2><p className="mt-4 max-w-xs text-sm leading-relaxed text-black/75">Starting prices for residential arrays. We confirm your exact scope and price before booking.</p><Link href="/price-list" className="mt-6 inline-flex items-center gap-3 border-b border-black pb-2 text-xs font-bold uppercase">Full price list <span>↗</span></Link></div>
         <div className="border-t border-black/25">
           {tiers.map((tier) => <div key={tier.size} className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-black/25 py-4 sm:py-5"><div><p className="font-mono text-[10px] font-bold tracking-widest">{tier.size}</p><p className="mt-1 text-xs text-black/75">{tier.note}</p></div><p className="text-lg font-black tracking-tight sm:text-2xl">{tier.price}</p></div>)}
-          <p className="mt-3 text-[10px] leading-relaxed text-black/65">Prices exclude VAT where applicable. Access, site layout and final panel count can affect the price.</p>
+          <p className="mt-3 text-[10px] leading-relaxed text-black/65">Not VAT registered, so no VAT is added. Access, site layout and final panel count can affect the price.</p>
         </div>
       </section>
 

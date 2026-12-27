@@ -5,6 +5,7 @@ import { SERVICES, getService } from "@/lib/services";
 import { SUBURBS, getSuburb } from "@/lib/suburbs";
 import { SITE } from "@/lib/site";
 import { isIndexableServiceArea } from "@/lib/area-seo";
+import { getSuburbContent } from "@/lib/suburb-content";
 import NgmsIcon from "@/components/NgmsIcon";
 
 // One thin, genuinely local page per service x suburb combination —
@@ -23,9 +24,16 @@ export async function generateMetadata({
   const s = getService(slug);
   const sub = getSuburb(suburb);
   if (!s || !sub) return {};
+  const local = getSuburbContent(s.slug, sub.slug, sub.name);
+  const title = local?.title ?? `${s.name} in ${sub.name}`;
+  const description = local
+    ? `${local.heading}. ${sub.calloutNote} Call or WhatsApp NextGen Solar for a written quote.`
+    : `${s.name} in ${sub.name}, ${sub.region}. ${sub.calloutNote} Prompt service information from NextGen Solar Clean & Maintenance Solutions.`;
   return {
-    title: `${s.name} in ${sub.name}`,
-    description: `${s.name} in ${sub.name}, ${sub.region}. ${sub.calloutNote} Prompt service information from NextGen Solar Clean & Maintenance Solutions.`,
+    title,
+    description,
+    openGraph: { title, description, url: `/services/${s.slug}/${sub.slug}`, locale: "en_ZA", type: "website", images: ["/opengraph-image"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
     alternates: { canonical: `/services/${s.slug}/${sub.slug}` },
     // Short templated page: kept for visitors, but only the worthwhile ones are indexed (lib/area-seo.ts).
     ...(isIndexableServiceArea(s.slug, sub.slug) ? {} : { robots: { index: false, follow: true } }),
@@ -88,6 +96,7 @@ export default async function ServiceSuburbPage({
     ],
   };
 
+  const local = getSuburbContent(s.slug, sub.slug, sub.name);
   const otherSuburbs = SUBURBS.filter((x) => x.slug !== sub.slug);
 
   return (
@@ -109,6 +118,14 @@ export default async function ServiceSuburbPage({
         <p className="text-mist leading-relaxed">{s.description}</p>
         <p className="text-mist leading-relaxed mt-4">{sub.blurb}</p>
 
+        {local && (
+          <>
+            <h2 className="text-xl mt-8 mb-3">{local.heading}</h2>
+            <p className="text-mist leading-relaxed">{local.body}</p>
+            <p className="text-mist leading-relaxed mt-3">{local.send}</p>
+          </>
+        )}
+
         <h2 className="text-xl mt-8 mb-3">What&rsquo;s included</h2>
         <ul className="space-y-2">
           {s.whatsIncluded.map((p) => (
@@ -116,7 +133,7 @@ export default async function ServiceSuburbPage({
           ))}
         </ul>
         <p className="text-mist text-xs mt-3">
-          Prices exclude VAT. Most jobs are priced from WhatsApp photos, usually the same day; bigger jobs get a free
+          Not VAT registered, so no VAT is added. Most jobs are priced from WhatsApp photos, usually the same day; bigger jobs get a free
           site visit and agreed pricing.
         </p>
         <p className="text-orange text-sm font-semibold mt-2">{sub.calloutNote}</p>

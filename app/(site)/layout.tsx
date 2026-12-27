@@ -35,9 +35,9 @@ const displayFont = Barlow_Condensed({ subsets: ['latin'], weight: ['600', '700'
 const FACEBOOK_URL = 'https://www.facebook.com/p/Nextgen-Solar-Maintenance-Solutions-61590183304623/'
 const WHATSAPP_URL = whatsappLink()
 
-const SITE_TITLE = 'NextGen Solar Clean & Maintenance Solutions | Helderberg'
+const SITE_TITLE = 'Painting, Paving, Handyman & Solar Cleaning | NextGen Solar'
 const SITE_DESCRIPTION =
-  'Solar panel cleaning, painting, waterproofing, paving, plumbing, electrical and property maintenance across Strand, Gordon’s Bay and Somerset West. One call. All solutions.'
+  'Painting, paving, waterproofing, handyman work, property maintenance and solar panel cleaning in Strand, Gordon’s Bay and Somerset West. Get a free quote.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),

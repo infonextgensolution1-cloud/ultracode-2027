@@ -233,7 +233,7 @@ export default async function SolarLandingPage({
             {callout
               ? `${callout} `
               : 'No callout fee in Strand, Gordon’s Bay or Somerset West — flat R350 outside that zone. '}
-            All prices exclude VAT.
+            Not VAT registered, so no VAT is added.
           </p>
           <div className="overflow-x-auto rounded-card border border-darkgrey">
             <table className="w-full text-sm">

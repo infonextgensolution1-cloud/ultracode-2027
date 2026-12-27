@@ -100,7 +100,7 @@ export function SolarFlagship({ photo }: { photo?: Photo }) {
 
           <div className="ngx-tiers" aria-label="Solar panel cleaning starting prices">
             <div className="ngx-tiers__head">
-              <span>Starting prices (excl. VAT)</span>
+              <span>Starting prices</span>
               <Link href="/price-list" className="ngx-textlink ngx-textlink--light">
                 Full price list <Arrow />
               </Link>

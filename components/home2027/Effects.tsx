@@ -53,7 +53,7 @@ export default function Effects() {
           const target = Number(el.dataset.count) || 0
           const t0 = performance.now()
           const tick = (now: number) => {
-            const p = Math.min(1, (now - t0) / 1200)
+            const p = Math.max(0, Math.min(1, (now - t0) / 1200))
             fmt(el, target * (1 - Math.pow(1 - p, 3)))
             if (p < 1) raf.add(requestAnimationFrame(tick))
           }

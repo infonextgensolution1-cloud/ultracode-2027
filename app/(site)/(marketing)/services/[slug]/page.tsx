@@ -240,7 +240,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               sub={
                 isSolar
                   ? "Send a roof photo and your panel count on WhatsApp. We’ll confirm a written price for your property, usually the same day."
-                  : "Prices exclude VAT. Many jobs can be assessed from WhatsApp photos. Larger or more complex work receives a free site assessment and written quote before work begins."
+                  : "Not VAT registered, so no VAT is added. Many jobs can be assessed from WhatsApp photos. Larger or more complex work receives a free site assessment and written quote before work begins."
               }
             />
             {isSolar ? (
@@ -278,7 +278,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
                 </ul>
               </div>
               <p style={{ margin: 0, fontSize: 13.5, color: "var(--mut-l)", lineHeight: 1.55 }}>
-                Prices exclude VAT. No callout fee in Strand, Gordon’s Bay or Somerset West. R350 callout outside the
+                Not VAT registered, so no VAT is added. No callout fee in Strand, Gordon’s Bay or Somerset West. R350 callout outside the
                 Helderberg Basin. Maintenance plans every 4–6 months qualify for 15% off and priority booking.
               </p>
             </div>

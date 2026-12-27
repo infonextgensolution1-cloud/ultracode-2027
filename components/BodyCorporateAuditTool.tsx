@@ -225,7 +225,7 @@ export default function BodyCorporateAuditTool() {
       plan.safePanels > 0 && selected.solar_cleaning ? `Communal Solar: ${plan.safePanels} panels` : null,
       `Selected Schedule:`,
       scheduleLines || "• Custom site walk-through requested",
-      `Indicative Annual Reserve: ${rand(plan.annualTotal)} excl. VAT (~${rand(plan.perUnitPerMonth)}/unit/month)`,
+      `Indicative Annual Reserve: ${rand(plan.annualTotal)} (~${rand(plan.perUnitPerMonth)}/unit/month)`,
       plan.isHelderberg ? `Callout: R0 Helderberg free site assessment` : `Travel allowance included: ${rand(plan.travelAllowance)}`,
     ]
       .filter(Boolean)
@@ -444,7 +444,7 @@ export default function BodyCorporateAuditTool() {
                 <p className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl print:text-black">
                   {rand(plan.annualTotal)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-white/55 print:text-black/60">excl. VAT · itemised below</p>
+                <p className="mt-0.5 text-[11px] text-white/55 print:text-black/60">no VAT added · itemised below</p>
               </div>
               <div className="bg-white/5 p-3.5 print:border print:border-black/20">
                 <p className="text-[10px] font-bold uppercase tracking-[.12em] text-white/60 print:text-black/60">
