@@ -1,6 +1,6 @@
 name: Deploy to HostAfrica Live Sites
 
-# Manual runs only: Actions > Deploy to HostAfrica Live Sites > Run workflow.
+# Temporary one-time HostAfrica rollout trigger for the verified admin pathname fix. Remove after rollout.
 on:
   push:
     branches: [main]
