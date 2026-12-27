@@ -2,6 +2,7 @@ import "server-only";
 import { execFile } from "node:child_process";
 import { mkdir, utimes, writeFile, readFile, open, rm, cp, stat } from "node:fs/promises";
 import path from "node:path";
+import os from "node:os";
 import { promisify } from "node:util";
 import {
   DEFAULT_SYSTEM_NODE_BIN,
@@ -71,13 +72,14 @@ async function systemNodeBin(): Promise<string | null> {
   return (await exists(path.join(bin, "npm"))) ? bin : null;
 }
 
-async function runCmd(cmd: string, args: string[], timeoutMs = 240_000): Promise<string> {
+async function runCmd(cmd: string, args: string[], timeoutMs = 240_000, extraEnv: NodeJS.ProcessEnv = {}): Promise<string> {
   const { stdout, stderr } = await execFileAsync(cmd, args, {
     cwd: process.cwd(),
     timeout: timeoutMs,
     maxBuffer: 8 * 1024 * 1024,
     env: {
       ...process.env,
+      ...extraEnv,
       PATH: deployPath(process.env.PATH, await systemNodeBin()),
       CI: "1",
       NEXT_TELEMETRY_DISABLED: "1",
@@ -122,7 +124,7 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
 
   const step = async (label: string, fn: () => Promise<string>) => {
     const out = await fn();
-    steps.push({ step: label, ok: true, detail: out.slice(-500) });
+    steps.push({ step: label, ok: true, detail: out.slice(-1500) });
   };
 
   let releaseLock: (() => Promise<void>) | null = null;
@@ -180,10 +182,32 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
       // BACKUP_DIR and MEDIA_ROOT as well as DB_*; if those are not set we record a loud
       // warning and carry on rather than blocking every deploy on a missing variable.
       await step("Back up database and media", async () => {
-        if (!process.env.BACKUP_DIR?.trim() || !process.env.MEDIA_ROOT?.trim()) {
-          return "SKIPPED - no backup taken. Set BACKUP_DIR and MEDIA_ROOT so migrations run against a backed-up database.";
+        const mediaRoot = process.env.MEDIA_ROOT?.trim();
+        if (!mediaRoot) {
+          throw new Error("MEDIA_ROOT is not configured. Deployment stopped before migrations because media cannot be backed up safely.");
         }
-        return runCmd("bash", [path.join(process.cwd(), "scripts", "backup.sh")], 300_000);
+        const mediaInfo = await stat(mediaRoot).catch(() => null);
+        if (!mediaInfo?.isDirectory()) {
+          throw new Error("MEDIA_ROOT is missing or is not a directory. Deployment stopped before migrations.");
+        }
+
+        // A missing BACKUP_DIR must not silently skip a production backup.
+        // Default to a private folder under the hosting account home directory.
+        const backupDir = path.resolve(
+          process.env.BACKUP_DIR?.trim() || path.join(os.homedir(), "backups", "ngms"),
+        );
+        const publicRoot = path.resolve(process.cwd(), "public");
+        if (backupDir === publicRoot || backupDir.startsWith(publicRoot + path.sep)) {
+          throw new Error("BACKUP_DIR must be outside the public web directory.");
+        }
+        await mkdir(backupDir, { recursive: true, mode: 0o700 });
+        const output = await runCmd(
+          "bash",
+          [path.join(process.cwd(), "scripts", "backup.sh")],
+          300_000,
+          { BACKUP_DIR: backupDir },
+        );
+        return output + "\\nBackup directory: " + backupDir;
       });
       await step("Apply additive database migrations", () =>
         runCmd("npm", ["run", "db:migrate"], 60_000),
@@ -278,7 +302,7 @@ export async function runSelfDeploy(opts?: { switchToUltracode?: boolean; trigge
       trigger: opts?.trigger || "manual",
       started_at: startedAt,
       completed_at: new Date().toISOString(),
-      error: msg.slice(0, 400),
+      error: msg.slice(0, 1200),
       steps,
     };
     await mkdir(path.dirname(STATUS_FILE), { recursive: true }).catch(() => undefined);
