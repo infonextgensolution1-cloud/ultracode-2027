@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { randomBytes, createHmac, timingSafeEqual, scrypt as scryptCallback } from "node:crypto";
 import { promisify } from "node:util";
 import { row, execute } from "@/lib/server/db";
+import { canAccessAdmin } from "@/lib/admin-access";
 
 const scrypt = promisify(scryptCallback);
 export const SESSION_COOKIE = "ngms_session";
@@ -129,7 +130,9 @@ export async function requireStaff(): Promise<StaffUser> {
 
 export async function requireAdmin(): Promise<StaffUser> {
   const user = await requireStaff();
-  if (!["owner", "admin", "manager"].includes(user.role)) throw new AuthError("Your account does not have permission for this action.", 403);
+  if (!canAccessAdmin(user)) {
+    throw new AuthError("Only the business owner can access the administration workspace.", 403);
+  }
   return user;
 }
 
