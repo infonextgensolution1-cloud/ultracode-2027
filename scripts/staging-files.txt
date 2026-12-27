@@ -13,6 +13,7 @@ components/crm/crm.css
 components/crm/shared.ts
 database/schema.sql
 lib/enquiry-crm.ts
+lib/admin-access.ts
 lib/server/enquiry-crm.ts
 lib/server/insights.ts
 lib/server/whatsapp-intake.ts
