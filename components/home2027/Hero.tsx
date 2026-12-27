@@ -73,8 +73,8 @@ export default function Hero({
             <span className="ngx-o">All solutions.</span>
           </h1>
           <p className="ngx-hero__lead">
-            One accountable team for solar panel cleaning, painting, waterproofing, paving, plumbing, electrical and more — serving
-            homes, body corporates and businesses across the Helderberg Basin.
+            One accountable team for solar panel cleaning, painting, waterproofing, paving, plumbing, electrical and more
+            <span className="ngx-hero__lead-more"> — serving homes, body corporates and businesses across the Helderberg Basin</span>.
           </p>
           <div className="ngx-hero__cta">
             <Link href="/quote" className="ngx-btn ngx-btn--orange">

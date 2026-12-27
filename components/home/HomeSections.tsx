@@ -162,7 +162,7 @@ export function SolarFeature({ photo }: { photo?: Photo }) {
           <div className="mt-10 rounded-panel border border-concrete bg-paper overflow-hidden">
             <table className="w-full text-sm">
               <caption className="text-left px-4 pt-4 pb-2 text-xs uppercase tracking-[0.16em] font-semibold text-slate">
-                Starting prices · excl. VAT
+                Starting prices
               </caption>
               <tbody>
                 {SOLAR_TIERS.map((t) => (

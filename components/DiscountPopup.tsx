@@ -1,17 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 const STORAGE_KEY = "ngsms-discount-popup-dismissed";
-const SHOW_AFTER_MS = 12000;
 
-// 10% first-booking offer. A small, non-blocking card in the bottom-left corner
-// (the WhatsApp button owns the bottom-right), shown once per visit after the
-// visitor has had time to read the page. It never locks scrolling or covers content.
+// 10% first-booking offer: a slim strip in the bottom-left corner (above the
+// mobile call bar, clear of the WhatsApp button). It appears once the visitor
+// scrolls past the first screen, so it never covers the headline or buttons there.
 export default function DiscountPopup() {
   const [open, setOpen] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let dismissed = false;
@@ -21,8 +19,14 @@ export default function DiscountPopup() {
       // storage blocked: just show it
     }
     if (dismissed) return;
-    const t = setTimeout(() => setOpen(true), SHOW_AFTER_MS);
-    return () => clearTimeout(t);
+    const onScroll = () => {
+      if (window.scrollY < window.innerHeight) return;
+      setOpen(true);
+      window.removeEventListener("scroll", onScroll);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const close = useCallback(() => {
@@ -48,30 +52,24 @@ export default function DiscountPopup() {
   return (
     <aside
       role="complementary"
-      aria-labelledby="discount-popup-title"
-      className="fixed z-[60] left-3 right-20 sm:right-auto sm:left-5 sm:w-[340px] panel p-4 pr-12 animate-fade-up"
-      style={{ bottom: "calc(1rem + env(safe-area-inset-bottom))" }}
+      aria-label="First booking offer"
+      className="fixed z-[60] left-3 right-3 sm:right-auto sm:left-5 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1rem+env(safe-area-inset-bottom))] panel flex items-center gap-2 py-1 pl-4 pr-1 animate-fade-up"
     >
+      <p className="text-sm text-mist leading-snug">
+        <strong className="text-paper">10% off your first booking</strong>, code{" "}
+        <strong className="text-paper">NGX10</strong>. Not on solar cleaning.
+      </p>
+      <Link href="/contact" onClick={close} className="shrink-0 ml-auto inline-flex min-h-11 items-center px-2 text-sm font-semibold text-blue underline">
+        Ask us
+      </Link>
       <button
-        ref={closeRef}
         type="button"
         onClick={close}
         aria-label="Close offer"
-        className="absolute right-1 top-1 grid h-11 w-11 place-items-center rounded-btn text-mist hover:text-paper hover:bg-white/5"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-btn text-mist hover:text-paper hover:bg-white/5"
       >
         ✕
       </button>
-      <p className="text-[11px] uppercase tracking-[0.18em] text-blue font-semibold">First booking</p>
-      <p id="discount-popup-title" className="font-heading font-semibold text-paper text-lg leading-snug mt-1">
-        10% off your first booking
-      </p>
-      <p className="text-mist text-sm mt-1">
-        Painting, waterproofing, paving, plumbing, electrical and more. Code <strong className="text-paper">NGX10</strong>.
-        Excludes solar panel cleaning.
-      </p>
-      <Link href="/contact" onClick={close} className="btn-quote mt-3 !py-2.5 !text-xs">
-        Ask NextGen Solar about this offer
-      </Link>
     </aside>
   );
 }

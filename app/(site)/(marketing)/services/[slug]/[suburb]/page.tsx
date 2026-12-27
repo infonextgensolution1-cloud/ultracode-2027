@@ -116,7 +116,7 @@ export default async function ServiceSuburbPage({
           ))}
         </ul>
         <p className="text-mist text-xs mt-3">
-          Prices exclude VAT. Most jobs are priced from WhatsApp photos, usually the same day; bigger jobs get a free
+          Most jobs are priced from WhatsApp photos, usually the same day; bigger jobs get a free
           site visit and agreed pricing.
         </p>
         <p className="text-orange text-sm font-semibold mt-2">{sub.calloutNote}</p>

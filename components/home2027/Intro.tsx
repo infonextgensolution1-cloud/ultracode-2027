@@ -117,7 +117,7 @@ export function LocalContact({ tradeCount }: { tradeCount: number }) {
   const stats = [
     { n: tradeCount, label: 'Trades, one team', sub: 'Coordinated in-house' },
     { n: 3, label: 'Towns, no callout fee', sub: 'Strand · Gordon’s Bay · Somerset West' },
-    { n: 550, prefix: 'R', label: 'Solar clean from', sub: 'Up to 10 panels, excl. VAT' },
+    { n: 550, prefix: 'R', label: 'Solar clean from', sub: 'Up to 10 panels' },
     { n: 4, label: 'Steps to a finished job', sub: 'Photo to final walkthrough' },
   ]
   return (

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/maintenance-packages' },
   title: 'Maintenance Packages in Strand & Somerset West',
   description:
-    "Recurring, seasonal and complex maintenance packages in Strand, Gordon's Bay and Somerset West. Plans from R850 per visit, VAT excl.",
+    "Recurring, seasonal and complex maintenance packages in Strand, Gordon's Bay and Somerset West. Plans from R850 per visit.",
 }
 
 function PackageGrid({ packages, joinable = false }: { packages: Package[]; joinable?: boolean }) {
@@ -24,7 +24,7 @@ function PackageGrid({ packages, joinable = false }: { packages: Package[]; join
             {pkg.featured && <em>{pkg.badge || 'Featured'}</em>}
           </div>
           <h3>{pkg.name}</h3>
-          <p className="ngx-pkg__price">{pkg.price}<small>{pkg.unit} · VAT excl.</small></p>
+          <p className="ngx-pkg__price">{pkg.price}<small>{pkg.unit}</small></p>
           <ul>{pkg.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           <Link href={joinable ? '#join' : '/contact'} className={`ngx-btn ngx-btn--block ${pkg.featured ? 'ngx-btn--orange' : 'ngx-btn--line'}`}>
             {joinable ? 'Choose this plan' : 'Ask about this plan'} <Arrow />
