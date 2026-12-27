@@ -64,5 +64,10 @@ jobs:
             return 1
           }
 
-          check_domain "https://www.nextgensolarmaintenance.co.za"
-          check_domain "https://nextgen.getmaintenance.co.za"
+          failures=0
+          check_domain "https://www.nextgensolarmaintenance.co.za" || failures=$((failures + 1))
+          check_domain "https://nextgen.getmaintenance.co.za" || failures=$((failures + 1))
+          if (( failures > 0 )); then
+            echo "::error::$failures HostAfrica deployment(s) did not complete successfully."
+            exit 1
+          fi
