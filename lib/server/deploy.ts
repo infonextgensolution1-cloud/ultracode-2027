@@ -72,7 +72,7 @@ async function systemNodeBin(): Promise<string | null> {
   return (await exists(path.join(bin, "npm"))) ? bin : null;
 }
 
-async function runCmd(cmd: string, args: string[], timeoutMs = 240_000, extraEnv: NodeJS.ProcessEnv = {}): Promise<string> {
+async function runCmd(cmd: string, args: string[], timeoutMs = 240_000, extraEnv: Record<string, string | undefined> = {}): Promise<string> {
   const { stdout, stderr } = await execFileAsync(cmd, args, {
     cwd: process.cwd(),
     timeout: timeoutMs,
