@@ -264,6 +264,8 @@ async function addCommunication(input: Body, user: StaffUser, request: Request) 
 /** Enquiry inbox and enquiry page endpoints. Returns null for anything it does not handle. */
 export async function handleEnquiryCrm(request: Request, method: string, path: string[], input: Body, user: StaffUser): Promise<Response | null> {
   const [resource, id, action] = path;
+  if (resource === "communications" && !id && method === "GET") return json(await communicationInbox());
+  if (resource === "communications" && !id && method === "POST") { const saved = await addCommunication(input, user, request); return saved ? json(saved, 201) : json({ error: "Enquiry not found." }, 404); }
   if (resource !== "enquiries") return null;
   if (id === "inbox" && !action && method === "GET") return json(await inbox());
   if (id === "quick-add" && !action && method === "POST") return json(await quickAdd(input, user, request), 201);
