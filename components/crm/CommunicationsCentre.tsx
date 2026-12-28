@@ -10,7 +10,7 @@ type Communication = {
   service: string; status: string; channel: string; body: string; occurred_at: string; staff_name: string;
   next_step: string; next_step_at: string | null; origin: string;
 };
-type Data = { items: Communication[]; summary: { logged: number; inbound_whatsapp: number; open_enquiries: number; overdue_followups: number } };
+type Data = { items: Communication[]; enquiries: {id:string;reference:string;customer_name:string;phone:string;email:string;service:string;status:string}[]; summary: { logged: number; inbound_whatsapp: number; open_enquiries: number; overdue_followups: number } };
 const templates = [
   { key: "ack", label: "Enquiry acknowledgement", text: (x: Communication) => `Hi ${x.customer_name}, thank you for contacting NextGen Maintenance Solutions about ${x.service}. We have received your enquiry and will be in touch to discuss the requirements.\n\nNextGen Maintenance Solutions` },
   { key: "visit", label: "Site visit arrangement", text: (x: Communication) => `Hi ${x.customer_name}, we'd like to arrange a site visit for your ${x.service} enquiry. Please let us know which day and time would suit you.\n\nNextGen Maintenance Solutions` },
@@ -73,7 +73,7 @@ export default function CommunicationsCentre() {
     </section>
     <section className="comms-panel comms-log"><div className="comms-panel-head"><div><h2>Log a customer interaction</h2><p>Record what happened after a call, WhatsApp or email. This does not send a message.</p></div></div>
       <form onSubmit={saveEntry} className="comms-form">
-        <label>Enquiry<select required value={entry.enquiry_id} onChange={e=>setEntry(v=>({...v,enquiry_id:e.target.value}))}><option value="">Select an enquiry</option>{(data?.items??[]).filter((x,i,a)=>a.findIndex(y=>y.enquiry_id===x.enquiry_id)===i).map(x=><option key={x.enquiry_id} value={x.enquiry_id}>{x.customer_name} · {x.reference}</option>)}</select></label>
+        <label>Enquiry<select required value={entry.enquiry_id} onChange={e=>setEntry(v=>({...v,enquiry_id:e.target.value}))}><option value="">Select an enquiry</option>{(data?.enquiries??[]).map(x=><option key={x.id} value={x.id}>{x.customer_name} · {x.reference} · {x.service}</option>)}</select></label>
         <label>Channel<select value={entry.channel} onChange={e=>setEntry(v=>({...v,channel:e.target.value}))}><option value="whatsapp">WhatsApp sent</option><option value="email">Email sent</option><option value="call">Phone call</option><option value="note">Internal note</option></select></label>
         <label className="comms-wide">Summary<textarea required minLength={2} maxLength={4000} rows={3} value={entry.body} onChange={e=>setEntry(v=>({...v,body:e.target.value}))} placeholder="Summarise the conversation or action taken…"/></label>
         <button className="comms-button comms-primary" disabled={saving||!entry.enquiry_id||entry.body.trim().length<2}>{saving?"Saving…":"Save to customer timeline"}</button>
