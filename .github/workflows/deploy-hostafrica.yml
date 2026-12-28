@@ -1,6 +1,6 @@
 name: Deploy to HostAfrica Live Sites
 
-# Temporary one-time HostAfrica rollout trigger for the verified NGMS customer communications release. Remove after rollout.
+# Temporary one-time HostAfrica rollout trigger for the merged NGMS Enquiry Inbox build fix. Remove after rollout.
 on:
   push:
     branches: [main]
