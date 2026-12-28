@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
-import { Barlow_Condensed, Inter, Poppins } from 'next/font/google'
+import localFont from 'next/font/local'
 import { FacebookIcon, WhatsAppIcon } from '@/lib/icons'
 import { LOGO_DATA_URI } from '@/lib/logo'
 import { SITE, whatsappLink } from '@/lib/site'
@@ -26,11 +26,21 @@ import './homepage-v3.css'
 // refines the existing styles; see DESIGN.md.
 import './workshop-depth.css'
 
-// Solar Forge type system: Inter for body/UI, Poppins for display headings,
-// Barlow Condensed for 2027 industrial-editorial headlines (.ngx).
-const bodyFont = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
-const headingFont = Poppins({ subsets: ['latin'], weight: ['500', '600', '700', '800'], variable: '--font-heading', display: 'swap' })
-const displayFont = Barlow_Condensed({ subsets: ['latin'], weight: ['600', '700', '800', '900'], variable: '--ngx-display', display: 'swap' })
+// Solar Forge type system: locally bundled Inter for body/UI, Poppins for display headings,
+// and Barlow Condensed for 2027 industrial-editorial headlines (.ngx).
+const bodyFont = localFont({ src: '../../public/fonts/inter-latin-variable.woff2', weight: '100 900', variable: '--font-body', display: 'swap' })
+const headingFont = localFont({ src: [
+  { path: '../../public/fonts/poppins-500-normal.woff2', weight: '500' },
+  { path: '../../public/fonts/poppins-600-normal.woff2', weight: '600' },
+  { path: '../../public/fonts/poppins-700-normal.woff2', weight: '700' },
+  { path: '../../public/fonts/poppins-800-normal.woff2', weight: '800' },
+], variable: '--font-heading', display: 'swap' })
+const displayFont = localFont({ src: [
+  { path: '../../public/fonts/barlow-condensed-600-normal.woff2', weight: '600' },
+  { path: '../../public/fonts/barlow-condensed-700-normal.woff2', weight: '700' },
+  { path: '../../public/fonts/barlow-condensed-800-normal.woff2', weight: '800' },
+  { path: '../../public/fonts/barlow-condensed-900-normal.woff2', weight: '900' },
+], variable: '--ngx-display', display: 'swap' })
 
 const FACEBOOK_URL = 'https://www.facebook.com/p/Nextgen-Solar-Maintenance-Solutions-61590183304623/'
 const WHATSAPP_URL = whatsappLink()

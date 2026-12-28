@@ -80,7 +80,7 @@ test("next-step dates must be sensible", async () => {
 });
 
 test("the staging file list names real files and no public pages", () => {
-  const files = readFileSync(new URL("scripts/staging-files.txt", root), "utf8").split("\n").filter(Boolean);
+  const files = readFileSync(new URL("scripts/staging-files.txt", root), "utf8").split(/\r?\n/).filter(Boolean);
   for (const file of files) {
     assert.ok(existsSync(new URL(file.split("/").map(encodeURIComponent).join("/"), root)), file + " is missing");
     assert.doesNotMatch(file, /^(app\/\(site\)\/|public\/|components\/(home|site-header|PublicShell))/);
