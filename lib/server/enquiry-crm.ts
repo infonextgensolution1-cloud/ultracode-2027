@@ -206,9 +206,67 @@ async function quickAdd(input: Body, user: StaffUser, request: Request) {
   return detail(id);
 }
 
+/** Unified communication inbox, built from the existing enquiry timeline and WhatsApp receipt log. */
+async function communicationInbox() {
+  const items = await rows(`
+    SELECT * FROM (
+      SELECT a.id, e.id AS enquiry_id, e.reference, e.customer_name, e.phone, e.email, e.service, e.status,
+        CASE
+          WHEN a.kind IN ('whatsapp_out','whatsapp_tap') THEN 'whatsapp'
+          WHEN a.kind IN ('whatsapp_in') THEN 'whatsapp'
+          WHEN a.kind IN ('email','email_tap') THEN 'email'
+          WHEN a.kind IN ('call','call_tap') THEN 'call'
+          WHEN a.kind='note' THEN 'note'
+          ELSE 'activity'
+        END AS channel,
+        COALESCE(NULLIF(a.body,''), CONCAT('Recorded ', REPLACE(a.kind,'_',' '))) AS body,
+        a.created_at AS occurred_at, COALESCE(u.name,'') AS staff_name,
+        e.next_step, e.next_step_at, 'timeline' AS origin
+      FROM enquiry_activity a
+      INNER JOIN enquiries e ON e.id=a.enquiry_id
+      LEFT JOIN staff_users u ON u.id=a.created_by
+      UNION ALL
+      SELECT CONCAT('wa-',m.message_key) AS id, e.id AS enquiry_id, e.reference, e.customer_name, e.phone, e.email, e.service, e.status,
+        'whatsapp' AS channel,
+        IF(m.has_photo=1,'Incoming WhatsApp message with photo received','Incoming WhatsApp message received') AS body,
+        m.received_at AS occurred_at, 'Customer' AS staff_name,
+        e.next_step, e.next_step_at, 'inbound' AS origin
+      FROM whatsapp_messages m
+      INNER JOIN enquiries e ON e.id=m.enquiry_id
+    ) communication_events
+    ORDER BY occurred_at DESC LIMIT 500
+  `);
+  const enquiries = await rows("SELECT id,reference,customer_name,phone,email,service,status FROM enquiries ORDER BY created_at DESC LIMIT 500");
+  const summary = await row(`
+    SELECT
+      (SELECT COUNT(*) FROM enquiry_activity WHERE kind IN ('whatsapp_out','whatsapp_in','email','call')) AS logged,
+      (SELECT COUNT(*) FROM whatsapp_messages) AS inbound_whatsapp,
+      (SELECT COUNT(*) FROM enquiries WHERE status IN ('New','Contacted','Site visit','Quoted','On hold')) AS open_enquiries,
+      (SELECT COUNT(*) FROM enquiries WHERE status IN ('New','Contacted','Site visit','Quoted','On hold') AND next_step_at IS NOT NULL AND next_step_at < UTC_TIMESTAMP()) AS overdue_followups
+  `);
+  return { items, summary, enquiries };
+}
+
+async function addCommunication(input: Body, user: StaffUser, request: Request) {
+  const enquiryId = text(input.enquiry_id, 80);
+  if (!/^[0-9a-f-]{36}$/i.test(enquiryId)) throw new Error("Choose a valid enquiry.");
+  const channel = text(input.channel, 20);
+  const kindByChannel: Record<string, ActivityKind> = { whatsapp: "whatsapp_out", email: "email", call: "call", note: "note" };
+  const kind = kindByChannel[channel];
+  if (!kind) throw new Error("Choose WhatsApp, email, call or note.");
+  const body = text(input.body, 4000);
+  if (body.length < 2) throw new Error("Add a short summary before saving the interaction.");
+  if (!await row("SELECT id FROM enquiries WHERE id=?", [enquiryId])) return null;
+  await logEnquiryActivity(enquiryId, kind, body, user.id);
+  await audit(user, request, "communication_logged", enquiryId, { channel });
+  return { saved: true };
+}
+
 /** Enquiry inbox and enquiry page endpoints. Returns null for anything it does not handle. */
 export async function handleEnquiryCrm(request: Request, method: string, path: string[], input: Body, user: StaffUser): Promise<Response | null> {
   const [resource, id, action] = path;
+  if (resource === "communications" && !id && method === "GET") return json(await communicationInbox());
+  if (resource === "communications" && !id && method === "POST") { const saved = await addCommunication(input, user, request); return saved ? json(saved, 201) : json({ error: "Enquiry not found." }, 404); }
   if (resource !== "enquiries") return null;
   if (id === "inbox" && !action && method === "GET") return json(await inbox());
   if (id === "quick-add" && !action && method === "POST") return json(await quickAdd(input, user, request), 201);
