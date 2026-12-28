@@ -1,6 +1,6 @@
 name: Verify HostAfrica Deployment
 
-# Temporary one-time read-only verification for this release.
+# Temporary read-only verification for the NGMS customer communications HostAfrica release.
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
-      DEPLOY_TRIGGERED_AFTER: "2026-12-27T17:42:00Z"
+      DEPLOY_TRIGGERED_AFTER: "2026-12-28T06:49:00Z"
     steps:
       - name: Poll the protected deployment status on both domains
         shell: bash
