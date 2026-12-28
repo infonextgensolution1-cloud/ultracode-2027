@@ -18,14 +18,14 @@ export default function EnquiryInbox() {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("open");
   const [search, setSearch] = useState("");
-  const [adding, setAdding] = useState(params.get("add") === "1");
+  const [adding, setAdding] = useState(params?.get("add") === "1");
 
   const load = useCallback(async () => {
     try { setData(await api<InboxData>("enquiries/inbox")); setError(""); }
     catch (e) { setError(e instanceof Error ? e.message : "Enquiries could not be loaded."); }
   }, []);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => { if (params.get("add") === "1") setAdding(true); }, [params]);
+  useEffect(() => { if (params?.get("add") === "1") setAdding(true); }, [params]);
 
   const visible = useMemo(() => {
     const words = search.trim().toLowerCase();
@@ -55,10 +55,10 @@ export default function EnquiryInbox() {
         <h1>ENQUIRIES</h1>
         <p className="crm-summary">{data ? `${data.waiting_on_you} waiting on you · ${data.overdue} overdue · ${openCount} open` : "Loading…"}</p>
       </div>
-      <button type="button" className="crm-button crm-button-primary" onClick={() => { if (adding && params.get("add")) router.replace("/admin/enquiries"); setAdding(value => !value); }} aria-expanded={adding}>+ Add enquiry</button>
+      <button type="button" className="crm-button crm-button-primary" onClick={() => { if (adding && params?.get("add")) router.replace("/admin/enquiries"); setAdding(value => !value); }} aria-expanded={adding}>+ Add enquiry</button>
     </header>
 
-    {adding && <QuickAddForm onClose={() => { setAdding(false); if (params.get("add")) router.replace("/admin/enquiries"); }} />}
+    {adding && <QuickAddForm onClose={() => { setAdding(false); if (params?.get("add")) router.replace("/admin/enquiries"); }} />}
     {error && <p className="crm-error" role="alert">{error} <button type="button" className="crm-link" onClick={() => void load()}>Try again</button></p>}
 
     <div className="crm-filters">
