@@ -236,6 +236,7 @@ async function communicationInbox() {
     ) communication_events
     ORDER BY occurred_at DESC LIMIT 500
   `);
+  const enquiries = await rows("SELECT id,reference,customer_name,phone,email,service,status FROM enquiries ORDER BY created_at DESC LIMIT 500");
   const summary = await row(`
     SELECT
       (SELECT COUNT(*) FROM enquiry_activity WHERE kind IN ('whatsapp_out','whatsapp_in','email','call')) AS logged,
@@ -243,7 +244,7 @@ async function communicationInbox() {
       (SELECT COUNT(*) FROM enquiries WHERE status IN ('New','Contacted','Site visit','Quoted','On hold')) AS open_enquiries,
       (SELECT COUNT(*) FROM enquiries WHERE status IN ('New','Contacted','Site visit','Quoted','On hold') AND next_step_at IS NOT NULL AND next_step_at < UTC_TIMESTAMP()) AS overdue_followups
   `);
-  return { items, summary };
+  return { items, summary, enquiries };
 }
 
 async function addCommunication(input: Body, user: StaffUser, request: Request) {
