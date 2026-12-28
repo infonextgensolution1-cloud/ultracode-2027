@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
-      DEPLOY_TRIGGERED_AFTER: "2026-12-28T06:49:00Z"
+      DEPLOY_TRIGGERED_AFTER: "2026-12-28T06:58:00Z"
     steps:
       - name: Poll the protected deployment status on both domains
         shell: bash
